@@ -65,6 +65,11 @@ export function instagramHandle(handle: string): string {
   return `@${instagramUser(handle)}`;
 }
 
+/** A work's position as a two-digit Persian index: faIndex(1) → «۰۱», faIndex(17) → «۱۷». */
+export function faIndex(n: number): string {
+  return faNum(String(n).padStart(2, "0"));
+}
+
 /** A count with its noun in Persian digits: faCount(24) → «۲۴ کار». */
 export function faCount(n: number, noun = "کار"): string {
   return `${faNum(n)} ${noun}`;

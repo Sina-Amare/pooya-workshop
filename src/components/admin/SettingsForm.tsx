@@ -155,7 +155,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="flex min-h-11 shrink-0 items-center rounded-lg border border-line-strong bg-surface px-3.5 text-[0.9375rem] font-bold text-ink hover:border-ink"
+            className="flex min-h-11 shrink-0 items-center rounded-lg border border-line-strong bg-surface px-3.5 text-[0.9375rem] font-bold text-espresso hover:border-espresso"
           >
             {s.label}
           </a>
@@ -185,7 +185,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               {phoneOk && !errors.phone && (
                 <Preview>
                   روی سایت:{" "}
-                  <span dir="ltr" className={`font-semibold text-ink ${isolate}`}>
+                  <span dir="ltr" className={`font-semibold text-espresso ${isolate}`}>
                     {formatPhone(normalizePhone(form.phone))}
                   </span>
                 </Preview>
@@ -211,7 +211,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               {whatsappOk && !errors.whatsapp && (
                 <Preview>
                   روی سایت:{" "}
-                  <span dir="ltr" className={`font-semibold text-ink ${isolate}`}>
+                  <span dir="ltr" className={`font-semibold text-espresso ${isolate}`}>
                     {formatPhone(normalizePhone(form.whatsapp ?? ""))}
                   </span>
                 </Preview>
@@ -271,7 +271,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       <div id="s-more" className="scroll-mt-4">
         <Section
           title="راه‌های ارتباطی دیگر"
-          description="مثلاً تلگرام، ایتا، ایمیل یا لوکیشن کارگاه روی نقشه. هر کدام را که اضافه کنید، در صفحه تماس و پایین همه صفحه‌های سایت می‌آید."
+          description="مثلاً تلگرام، ایتا، ایمیل یا جای کارگاه روی نقشه. هر کدام را که اضافه کنید، در صفحه تماس و پایین همه صفحه‌های سایت می‌آید."
         >
           <ContactLinksEditor
             links={links}
@@ -355,6 +355,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                 onBusyChange={setPortraitBusy}
                 multiple={false}
                 name={`عکس ${owner}`}
+                framingExample={`مثلاً صورت ${owner}`}
               />
             </div>
             <div>
@@ -372,6 +373,8 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                 onBusyChange={setHeroBusy}
                 multiple={false}
                 name="عکس کنار لینک سایت"
+                // Instagram, WhatsApp and Telegram crop this one themselves.
+                framing={false}
               />
             </div>
           </div>

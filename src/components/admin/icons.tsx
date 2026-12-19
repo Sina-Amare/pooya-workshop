@@ -212,3 +212,29 @@ export const TextIcon = (p: IconProps) =>
       <path d="M4 18h10" />
     </>,
   );
+
+/** Frame corners around a dot: «تنظیم کادر» (choose the photo's focus point). */
+export const FocusIcon = (p: IconProps) =>
+  base(
+    p,
+    <>
+      <path d="M3 8V5a2 2 0 0 1 2-2h3" />
+      <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+      <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+      <circle cx="12" cy="12" r="2.6" />
+    </>,
+  );
+
+/** Crosshair: «وسط عکس» (focus point back to the centre). */
+export const CenterIcon = (p: IconProps) =>
+  base(
+    p,
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 2v4" />
+      <path d="M12 18v4" />
+      <path d="M2 12h4" />
+      <path d="M18 12h4" />
+    </>,
+  );

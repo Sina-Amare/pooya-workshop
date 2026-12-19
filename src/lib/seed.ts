@@ -26,7 +26,7 @@ export const seedContent: SiteContent = {
     aboutBody:
       "کافی‌بار و پاتختی هم کار می‌کنم. هر کار را به اندازه همان جایی درست می‌کنم که قرار است برود؛ طرح آماده و کاتالوگی کار نمی‌کنم.\n\nهمه کارها را در کارگاه خودم می‌سازم و از برش تا نصب، خودم بالای سر کار هستم.",
     portrait: photo("portrait-pooya", "پویا پشت میز کار در کارگاهش، با مداد روی درِ گردویی یک کابینت علامت می‌زند."),
-    // Link-preview photo for shared links; empty = public/og.jpg (plaque + portrait + a kitchen).
+    // Link-preview photo for shared links; empty = public/og.jpg (dark wordmark card with a work photo; scripts/make-og.mjs).
     heroImage: null,
     phone: "09123456789",
     whatsapp: "09123456789",
@@ -55,7 +55,7 @@ export const seedContent: SiteContent = {
     },
     {
       id: "cat_coffeebar",
-      title: "کافی‌بار خانگی",
+      title: "کافی‌بار",
       slug: "کافی-بار-خانگی",
       description: "گوشه‌ای برای لوازم قهوه و چای؛ ساده با درِ حصیری یا نئوکلاسیک با ویترین.",
       cover: photo("coffee-bar-neo-niche", "کافی‌بار نئوکلاسیک با طاق چوبی"),
@@ -108,7 +108,7 @@ export const seedContent: SiteContent = {
       categoryId: "cat_kitchen",
       summary: "درهای کرم براق با قاب گردو و نور مخفی بالای کابینت.",
       description:
-        "درهای کرم براق را با قاب گردو کار کردم. نور خطی بالای کابینت، سقف را بلندتر نشان می‌دهد.",
+        "درهای کرم براق را با قاب گردو کار کردم. نور مخفی بالای کابینت، سقف را بلندتر نشان می‌دهد.",
       materials: ["ام‌دی‌اف کرم", "روکش گردو"],
       featured: false,
       order: 4,
@@ -381,7 +381,7 @@ export const seedContent: SiteContent = {
     },
     {
       id: "prj_nightstand_gray",
-      title: "پاتختی طوسی پایه‌فلزی",
+      title: "پاتختی طوسی با پایه فلزی",
       slug: "پاتختی-طوسی-پایه-فلزی",
       categoryId: "cat_nightstand",
       summary: "دوکشو با روکش بافت‌دار طوسی و پایه‌های فلزی مورب.",

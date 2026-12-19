@@ -21,16 +21,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "نمونه‌کارها", description };
 }
 
+/**
+ * «نمونه‌کارها» (spec §8.2): the big page title and its lead, then the
+ * explorer (sticky category filter, «عکس‌ها | فهرست» view switch, the
+ * chapters of plates or the catalogue index).
+ */
 export default async function WorksPage() {
   const { categories, projects } = await getContent();
   const used = categories.filter((c) => projects.some((p) => p.categoryId === c.id)).length;
 
   return (
     <>
-      <div className="container-site pt-5 pb-4 sm:pt-8 lg:pt-12 lg:pb-6">
-        <h1 className="type-h1">نمونه‌کارها</h1>
+      <div className="page-wrap pt-8 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-gap lg:pt-12">
+        <h1 className="type-display-xl text-fg lg:col-span-7">نمونه‌کارها</h1>
         {projects.length > 0 && (
-          <p className="type-body mt-2 max-w-[40rem] text-ink-2 lg:mt-3">
+          <p className="type-body mt-4 max-w-[40ch] text-fg-2 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:mb-4">
             {used > 1
               ? `${faNum(projects.length)} کار در ${faNum(used)} دسته. `
               : `${faNum(projects.length)} کار. `}
@@ -41,7 +46,7 @@ export default async function WorksPage() {
       {projects.length > 0 ? (
         <WorksExplorer projects={projects} categories={categories} />
       ) : (
-        <p className="container-site type-lead pt-4 pb-16 text-ink-2">هنوز کاری نگذاشته‌ام.</p>
+        <p className="page-wrap type-lead pt-12 text-fg-2">هنوز کاری نگذاشته‌ام.</p>
       )}
     </>
   );

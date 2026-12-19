@@ -49,7 +49,7 @@ export async function PATCH(request: NextRequest) {
       if (field === "phone" || field === "whatsapp") trimmed = trimmed && normalizePhone(trimmed);
       if (field === "instagram") trimmed = normalizeInstagram(trimmed);
       if ((field === "businessName" || field === "ownerName" || field === "phone") && !trimmed) {
-        return jsonError("اسم سایت، اسم و شماره تلفن را خالی نگذارید.");
+        return jsonError("اسم سایت، اسم پویا و شماره تلفن را خالی نگذارید.");
       }
       // Cleared fields are stored as "" (not undefined) so they survive JSON
       // serialization and are not resurrected from the seed defaults.

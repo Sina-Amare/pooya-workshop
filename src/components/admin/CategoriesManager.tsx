@@ -28,6 +28,7 @@ import {
 } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
 import { faNum } from "@/lib/fa";
+import { focusPosition } from "@/lib/image-focus";
 import { categoryHref } from "@/lib/routes";
 import type { Category, Project } from "@/lib/types";
 
@@ -66,7 +67,8 @@ export default function CategoriesManager({ initialCategories, projects }: Props
     editor &&
       (editor.title !== (original?.title ?? "") ||
         editor.description !== (original?.description ?? "") ||
-        editor.cover?.src !== original?.cover?.src),
+        editor.cover?.src !== original?.cover?.src ||
+        focusPosition(editor.cover) !== focusPosition(original?.cover)),
   );
   useUnsavedWarning(editorDirty || uploading);
 
@@ -207,7 +209,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
         <Field
           label="یک خط درباره این دسته"
           optional
-          hint="در صفحه نمونه‌کارها، وقتی این دسته را انتخاب کنند، بالای کارهایش دیده می‌شود. مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
+          hint="در صفحه اول و صفحه نمونه‌کارها، همراه اسم این دسته دیده می‌شود. مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
         >
           <TextArea
             rows={2}
@@ -222,7 +224,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             عکس دسته <span className="ms-1.5 text-sm font-normal text-muted">(اختیاری)</span>
           </p>
           <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-            در صفحه اول، بالای اسم این دسته دیده می‌شود. اگر خالی بماند، عکس یکی از کارهای همین دسته می‌آید.
+            در صفحه اول و منوی سایت، همراه اسم این دسته دیده می‌شود. اگر خالی بماند، عکس یکی از کارهای همین دسته می‌آید.
           </p>
           <ImageUploader
             images={editor.cover ? [editor.cover] : []}
@@ -269,7 +271,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
         <div className="mb-4">
           <h1 className="text-2xl font-extrabold leading-10">ترتیب دسته‌ها</h1>
           <p className="mt-1 text-base leading-7 text-muted">
-            با دکمه‌های بالاتر و پایین‌تر جای هر دسته را عوض کنید. هر تغییر همان لحظه
+            با فلش‌های بالا و پایین، جای هر دسته را عوض کنید. هر تغییر همان لحظه
             ذخیره می‌شود و در سایت هم همین ترتیب دیده می‌شود.
           </p>
           <div className="mt-3 flex items-center gap-3">
@@ -288,7 +290,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             <span className="text-sm text-muted" aria-live="polite">
               {savingOrder ? (
                 <span className="flex items-center gap-2">
-                  <Spinner /> ذخیره…
+                  <Spinner /> در حال ذخیره…
                 </span>
               ) : orderSaved ? (
                 "ترتیب ذخیره شد."
@@ -334,7 +336,14 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             >
               <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-cream sm:h-[4.5rem] sm:w-24">
                 {category.cover ? (
-                  <Image src={category.cover.src} alt="" fill sizes="96px" className="object-cover" />
+                  <Image
+                    src={category.cover.src}
+                    alt=""
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                    style={{ objectPosition: focusPosition(category.cover) }}
+                  />
                 ) : (
                   <span className="grid h-full place-items-center text-muted">
                     <GridIcon size={20} />
@@ -351,7 +360,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                     type="button"
                     onClick={() => move(i, -1)}
                     disabled={i === 0 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30"
+                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
                     aria-label={`${category.title}: بالاتر`}
                     title="بالاتر"
                   >
@@ -361,7 +370,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                     type="button"
                     onClick={() => move(i, 1)}
                     disabled={i === categories.length - 1 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30"
+                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
                     aria-label={`${category.title}: پایین‌تر`}
                     title="پایین‌تر"
                   >
@@ -374,7 +383,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                   onClick={() => openEditor(category)}
                   disabled={Boolean(editor)}
                   aria-label={`ویرایش ${category.title}`}
-                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3.5 text-[0.9375rem] font-bold text-ink transition-colors hover:border-ink disabled:opacity-40"
+                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3.5 text-[0.9375rem] font-bold text-espresso transition-colors hover:border-espresso disabled:opacity-40"
                 >
                   <PencilIcon size={17} />
                   ویرایش
@@ -392,7 +401,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             setOrdering(true);
             window.scrollTo({ top: 0, behavior: "instant" });
           }}
-          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-ink hover:border-ink"
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-espresso hover:border-espresso"
         >
           <SortIcon size={18} />
           تغییر ترتیب دسته‌ها

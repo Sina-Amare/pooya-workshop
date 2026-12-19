@@ -323,7 +323,7 @@ export default function ProjectForm({ categories: initialCategories, project }: 
                       className={`flex min-h-12 items-center gap-1.5 rounded-lg border px-4 text-base font-bold transition-colors ${
                         selected
                           ? "border-copper bg-copper text-white"
-                          : "border-line-strong bg-surface text-ink hover:border-ink"
+                          : "border-line-strong bg-surface text-espresso hover:border-espresso"
                       }`}
                     >
                       {selected && <CheckIcon size={17} />}
@@ -406,7 +406,7 @@ export default function ProjectForm({ categories: initialCategories, project }: 
             </span>
             <ChevronDownIcon
               size={22}
-              className="shrink-0 text-ink-2 transition-transform group-open:rotate-180"
+              className="shrink-0 text-muted transition-transform group-open:rotate-180"
             />
           </summary>
           <div className="space-y-7 border-t border-line px-4 py-5 sm:px-6">
@@ -475,8 +475,8 @@ export default function ProjectForm({ categories: initialCategories, project }: 
       {project && (
         <section className="mt-10 rounded-lg border border-[#a3271b]/30 bg-surface p-4 sm:p-6">
           <h2 className="text-lg font-extrabold leading-8">حذف این کار</h2>
-          <p className="mt-1 text-base leading-7 text-ink-2">
-            کار با همه عکس‌هایش از سایت پاک می‌شود و دیگر برنمی‌گردد.
+          <p className="mt-1 text-base leading-7 text-muted">
+            این کار با همه عکس‌هایش از سایت پاک می‌شود و دیگر برنمی‌گردد.
           </p>
           <Button variant="danger" onClick={() => setConfirmDelete(true)} className="mt-4">
             <TrashIcon size={18} />

@@ -1,21 +1,20 @@
+import type { ReactNode } from "react";
 import { contactDir, contactDisplay, contactHref, contactLabel } from "@/lib/contact-links";
 import type { ContactLink } from "@/lib/types";
 
-interface Props {
-  links?: ContactLink[];
-  /** "rows": ruled label/value rows that continue a ContactFacts list (contact page).
-   *  "compact": one wrapped line of links (footer). */
-  variant?: "rows" | "compact";
-  tone?: "light" | "ink";
-  className?: string;
+/** One ruled label/value row (spec §5.3 footer facts): label 7rem | value, 16px padding, 1px rule under. */
+export function FactRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-4 border-b border-hair py-4">
+      <dt className="text-caption leading-loose text-fg-3">{label}</dt>
+      <dd className="type-body min-w-0 text-fg [overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
 }
 
-/**
- * The extra contacts added in the admin (Telegram, Eitaa, e-mail, map…).
- * A link is shown only when it can be made into a safe href.
- */
-export default function ContactLinks({ links, variant = "rows", tone = "light", className }: Props) {
-  const items = (links ?? []).flatMap((link) => {
+/** The admin's extra contacts that can be linked safely (tel:, mailto:, http(s) only). */
+export function contactLinkItems(links?: ContactLink[]) {
+  return (links ?? []).flatMap((link) => {
     const href = contactHref(link);
     if (!href) return [];
     return [
@@ -30,23 +29,49 @@ export default function ContactLinks({ links, variant = "rows", tone = "light", 
       },
     ];
   });
-  if (items.length === 0) return null;
+}
 
-  const ink = tone === "ink";
-  const linkCls = `underline decoration-1 underline-offset-[5px] ${
-    ink ? "decoration-on-ink-muted hover:text-white" : "decoration-rule-strong hover:text-plaque"
-  }`;
-  const ext = (external: boolean) =>
-    external ? { target: "_blank", rel: "noopener noreferrer" } : {};
+const ext = (external: boolean) => (external ? { target: "_blank", rel: "noopener noreferrer" } : {});
+
+/** Extra contact rows WITHOUT the <dl> wrapper, to continue a ContactFacts list. */
+export function ContactLinkRows({ links }: { links?: ContactLink[] }) {
+  return contactLinkItems(links).map((it) => (
+    <FactRow key={it.id} label={it.label}>
+      <a href={it.href} {...ext(it.external)} className="link hit inline-block">
+        <span dir={it.dir} className="[unicode-bidi:isolate]">
+          {it.text}
+        </span>
+      </a>
+    </FactRow>
+  ));
+}
+
+interface Props {
+  links?: ContactLink[];
+  /** "rows": ruled label/value rows in their own <dl> (same look as ContactFacts).
+   *  "compact": one wrapped line of «label value» links. */
+  variant?: "rows" | "compact";
+  className?: string;
+}
+
+/**
+ * The extra contacts added in the admin («راه‌های ارتباطی دیگر»: Telegram,
+ * Eitaa, e-mail, map…). A link is shown only when it can be made into a safe
+ * href. To show them inside the main facts list, pass `links` to ContactFacts
+ * instead (one <dl>, one rhythm).
+ */
+export default function ContactLinks({ links, variant = "rows", className }: Props) {
+  const items = contactLinkItems(links);
+  if (items.length === 0) return null;
 
   if (variant === "compact") {
     return (
-      <ul className={`flex flex-wrap items-center gap-x-5 ${className ?? ""}`}>
+      <ul className={`flex flex-wrap items-center gap-x-6 ${className ?? ""}`}>
         {items.map((it) => (
           <li key={it.id}>
-            <a href={it.href} {...ext(it.external)} className="inline-flex min-h-11 items-center gap-1.5">
-              {!it.map && <span className={ink ? "text-on-ink-muted" : "text-ink-2"}>{it.label}</span>}
-              <span dir={it.dir} className={`[unicode-bidi:isolate] ${linkCls}`}>
+            <a href={it.href} {...ext(it.external)} className="inline-flex min-h-11 items-center gap-2">
+              {!it.map && <span className="text-caption text-fg-3">{it.label}</span>}
+              <span dir={it.dir} className="link text-fg [unicode-bidi:isolate]">
                 {it.text}
               </span>
             </a>
@@ -58,27 +83,7 @@ export default function ContactLinks({ links, variant = "rows", tone = "light", 
 
   return (
     <dl className={className}>
-      {items.map((it) => (
-        <div
-          key={it.id}
-          className={`flex min-h-12 items-center gap-4 border-t py-2 ${ink ? "border-ink-line" : "border-rule"}`}
-        >
-          <dt className={`type-small w-[6.5rem] shrink-0 ${ink ? "text-on-ink-muted" : "text-ink-2"}`}>
-            {it.label}
-          </dt>
-          <dd
-            className={`min-w-0 text-base leading-[1.6] font-semibold [overflow-wrap:anywhere] ${
-              ink ? "text-wall" : "text-ink"
-            }`}
-          >
-            <a href={it.href} {...ext(it.external)} className={`-my-2 inline-flex min-h-11 items-center ${linkCls}`}>
-              <span dir={it.dir} className="[unicode-bidi:isolate]">
-                {it.text}
-              </span>
-            </a>
-          </dd>
-        </div>
-      ))}
+      <ContactLinkRows links={links} />
     </dl>
   );
 }

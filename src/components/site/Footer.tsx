@@ -1,66 +1,63 @@
 import Link from "next/link";
 import ContactFacts from "@/components/site/ContactFacts";
-import ContactLinks from "@/components/site/ContactLinks";
-import PhonePlaque from "@/components/site/PhonePlaque";
-import { jalaliYear } from "@/lib/fa";
+import { faNum, jalaliYear } from "@/lib/fa";
 import { categoryHref } from "@/lib/routes";
-import type { Category, SiteSettings } from "@/lib/types";
+import type { NavCategory } from "@/lib/site-nav";
+import type { SiteSettings } from "@/lib/types";
 
 interface Props {
   settings: SiteSettings;
-  categories: Category[];
+  /** Categories with counts (navCategories()). */
+  categories: NavCategory[];
 }
 
+/**
+ * Site footer (spec §5.3): the "end credits". The big «پویا چوب» wordmark,
+ * the tagline, the plain contact facts (plus the admin's extra contact links)
+ * and the category list with counts; then «© ۱۴۰۵ پویا چوب» and «بالای صفحه».
+ * No buttons, no call-to-action. It is the contact block of every page, so it
+ * carries id="contact" (spec): pages must not use that id for anything else.
+ */
 export default function Footer({ settings, categories }: Props) {
   return (
-    <footer className="on-ink bg-ink text-wall">
-      <div className="container-site grid gap-x-10 gap-y-8 pt-10 pb-6 md:grid-cols-2 md:pt-14 lg:grid-cols-[1fr_1.15fr_1fr]">
-        <div>
-          <Link href="/" className="type-wordmark inline-flex min-h-11 items-center text-white">
-            {settings.businessName}
-          </Link>
-          {settings.tagline && (
-            <p className="mt-1 text-[0.9375rem] leading-7 text-on-ink-muted">{settings.tagline}</p>
-          )}
-          {settings.phone && (
-            <PhonePlaque phone={settings.phone} size="sm" className="mt-5 w-full max-w-[22rem]" />
+    <footer id="contact" className="mt-section border-t border-hair bg-ground-deep pt-24">
+      <div className="page-wrap">
+        <p className="type-display-xl text-fg">{settings.businessName}</p>
+        {settings.tagline && <p className="type-body mt-3 text-fg-2">{settings.tagline}</p>}
+
+        <div className="mt-16 grid gap-16 xl:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] xl:gap-x-24">
+          <ContactFacts settings={settings} links={settings.contactLinks} columns={2} />
+
+          {categories.length > 0 && (
+            <nav aria-labelledby="footer-works">
+              <h2 id="footer-works" className="mb-3 text-caption leading-loose text-fg-3">
+                نمونه‌کارها
+              </h2>
+              <ul>
+                {categories.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={categoryHref(c.slug)}
+                      className="flex min-h-11 items-center gap-2 text-body leading-loose text-fg-2 transition-colors duration-200 hover:text-fg"
+                    >
+                      {c.title}
+                      <sup className="count-sup">{faNum(c.count)}</sup>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
         </div>
 
-        <div className="min-w-0 lg:pt-1">
-          <ContactFacts settings={settings} tone="ink" />
-          {/* Extra contacts added in the admin (Telegram, e-mail, map…), one wrapped line. */}
-          <ContactLinks
-            links={settings.contactLinks}
-            variant="compact"
-            tone="ink"
-            className="border-t border-ink-line pt-1"
-          />
+        <div className="mt-24 flex items-center justify-between gap-4 border-t border-hair py-6 text-caption leading-loose text-fg-3">
+          <p>
+            © {jalaliYear()} {settings.businessName}
+          </p>
+          <a href="#top" className="link inline-flex min-h-11 items-center">
+            بالای صفحه
+          </a>
         </div>
-
-        {categories.length > 0 && (
-          <nav aria-label="دسته‌های نمونه‌کارها" className="md:col-span-2 lg:col-span-1 lg:pt-1">
-            <p className="type-small text-on-ink-muted">نمونه‌کارها</p>
-            <ul className="mt-1 flex flex-wrap items-center gap-x-6">
-              {categories.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    href={categoryHref(c.slug)}
-                    className="inline-flex min-h-11 items-center text-[0.9375rem] text-wall underline decoration-ink-line decoration-1 underline-offset-[6px] hover:decoration-wall"
-                  >
-                    {c.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </div>
-
-      <div className="container-site">
-        <p className="type-small border-t border-ink-line py-5 text-on-ink-muted">
-          © {jalaliYear()} {settings.businessName}
-        </p>
       </div>
     </footer>
   );

@@ -18,6 +18,7 @@ import { useToast } from "@/components/admin/Toast";
 import { Button, LinkButton, PageHeader, Spinner } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
 import { faNum } from "@/lib/fa";
+import { focusPosition } from "@/lib/image-focus";
 import type { Category, Project } from "@/lib/types";
 
 interface Props {
@@ -116,7 +117,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
             </div>
           </div>
           <p className="mb-4 mt-3 text-base leading-7 text-muted">
-            با دکمه‌های بالاتر و پایین‌تر جای هر کار را عوض کنید. هر تغییر همان لحظه
+            با فلش‌های بالا و پایین، جای هر کار را عوض کنید. هر تغییر همان لحظه
             ذخیره می‌شود و در سایت هم همین ترتیب دیده می‌شود.
           </p>
         </>
@@ -147,8 +148,8 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
                       onClick={() => setFilter(chip.id)}
                       className={`flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-[0.9375rem] font-bold transition-colors ${
                         active
-                          ? "border-ink bg-ink text-white"
-                          : "border-line-strong bg-surface text-ink hover:border-ink"
+                          ? "border-espresso bg-espresso text-white"
+                          : "border-line-strong bg-surface text-espresso hover:border-espresso"
                       }`}
                     >
                       {chip.title}
@@ -184,7 +185,14 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
           const thumb = (
             <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-cream sm:h-[4.5rem] sm:w-24">
               {cover ? (
-                <Image src={cover.src} alt="" fill sizes="96px" className="object-cover" />
+                <Image
+                  src={cover.src}
+                  alt=""
+                  fill
+                  sizes="96px"
+                  className="object-cover"
+                  style={{ objectPosition: focusPosition(cover) }}
+                />
               ) : (
                 <span className="grid h-full place-items-center text-muted">
                   <ImageIcon size={20} />
@@ -222,7 +230,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
                     type="button"
                     onClick={() => move(index, -1)}
                     disabled={index === 0 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30"
+                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
                     aria-label={`${project.title}: بالاتر`}
                     title="بالاتر"
                   >
@@ -232,7 +240,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
                     type="button"
                     onClick={() => move(index, 1)}
                     disabled={index === projects.length - 1 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30"
+                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
                     aria-label={`${project.title}: پایین‌تر`}
                     title="پایین‌تر"
                   >
@@ -270,7 +278,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
             setOrdering(true);
             window.scrollTo({ top: 0, behavior: "instant" });
           }}
-          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-ink hover:border-ink sm:hidden"
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-espresso hover:border-espresso sm:hidden"
         >
           <SortIcon size={18} />
           تغییر ترتیب کارها

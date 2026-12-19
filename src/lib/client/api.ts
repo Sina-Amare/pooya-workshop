@@ -32,7 +32,7 @@ export async function apiFetch<T>(
 
   if (!response.ok) {
     const message =
-      (data as { error?: string } | null)?.error ?? "کار انجام نشد. دوباره امتحان کنید.";
+      (data as { error?: string } | null)?.error ?? "انجام نشد. دوباره امتحان کنید.";
     throw new Error(message);
   }
   return data as T;

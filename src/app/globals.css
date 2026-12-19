@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
-/* ---------- Fonts (self-hosted) ---------- */
+/* =====================================================================
+   پویا چوب: v3 "Dark cinematic atelier".
+   The public site (everything inside the `.site` wrapper that
+   src/components/site/SiteShell.tsx renders) is dark; the admin keeps its own
+   LIGHT palette through the alias tokens (paper, surface, cream…).
+   Mock-up source of truth: scratchpad/v3/atelier/atelier.css.
+   Token and utility reference for page work: scratchpad/v3/build/FOUNDATION.md.
+   ===================================================================== */
 
-/* Body / UI face: Vazirmatn (variable, 100–900). */
+/* ---------- Fonts (self-hosted, public/fonts) ---------- */
+
+/* UI / body face: Vazirmatn (variable, 100–900). */
 @font-face {
   font-family: "Vazirmatn Variable";
   font-style: normal;
@@ -17,69 +26,171 @@
   font-display: swap;
   font-weight: 100 900;
   src: url("/fonts/vazirmatn-latin-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2190-21FF, U+2212;
 }
-/* Sign face: Lalezar (single weight 400, Persian/Arabic glyphs only; Latin,
-   spaces and « » fall back to Vazirmatn). Used only through the `sign`
-   utility: wordmark, page H1s, plaque digits. */
+/* Display face: Markazi Text (variable, 400–700), Arabic subset only. The file
+   also carries the space and no-break space, which the range includes so word
+   spacing in display text is Markazi's own (as in the mock-up). Latin and « »
+   fall back to Vazirmatn. Used through font-display / the type-* utilities. */
 @font-face {
-  font-family: "Lalezar";
+  font-family: "Markazi Text Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/lalezar-arabic-400-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E, U+2010-2011;
+  font-weight: 400 700;
+  src: url("/fonts/markazi-text-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0020, U+00A0, U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
 
 /* ---------- Design tokens ---------- */
 
 @theme {
+  /* Families. font-body: Vazirmatn (UI, body, captions, the admin).
+     font-display: Markazi Text (site display type only; the admin never uses it). */
   --font-body:
-    "Vazirmatn Variable", Vazirmatn, ui-sans-serif, system-ui, "Segoe UI",
-    Tahoma, sans-serif;
-  /* Admin headings use font-display: keep it on Vazirmatn (never Lalezar). */
-  --font-display:
-    "Vazirmatn Variable", Vazirmatn, ui-sans-serif, system-ui, "Segoe UI",
-    Tahoma, sans-serif;
-  --font-sign: "Lalezar", "Vazirmatn Variable", sans-serif;
+    "Vazirmatn Variable", Vazirmatn, ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Markazi Text Variable", "Markazi Text", "Vazirmatn Variable", Vazirmatn, serif;
 
-  /* Public palette: plaster wall, ink, Tehran enamel-plaque blue */
-  --color-wall: #f5f4f0;
-  --color-tile: #eae8e2;
-  --color-ink: #151619;
-  --color-ink-2: #45474d;
-  --color-rule: #d6d3cc;
-  --color-rule-strong: #8e8b84;
-  --color-plaque: #1e4c9a;
-  --color-plaque-deep: #173d7d;
-  --color-on-ink-muted: #a9abb1;
-  --color-ink-line: #3a3c42;
+  /* --- Site palette (dark). Spec name in brackets where it differs. --- */
+  --color-ground: #141210; /* page background */
+  --color-ground-deep: #0f0d0b; /* footer, mobile menu, lightbox */
+  --color-raised: #1b1815; /* [surface] button hover fill, toast */
+  --color-tile: #221e1a; /* flat placeholder behind every image */
+  --color-hair: #2e2924; /* [line] 1px rules */
+  --color-hair-strong: #4a433b; /* [line-strong] link base underline, «·» and «/» separators */
+  --color-control: #6b6359; /* button borders (3.2:1) */
+  --color-fg: #eee7db; /* [text] primary text, display type (15.2:1) */
+  --color-fg-2: #b3aca1; /* [text-2] secondary UI text, body paragraphs, nav (8.3:1) */
+  --color-fg-3: #958e84; /* [text-3] captions, materials, labels, meta (5.8:1) */
+  --color-brass: #cbb287; /* [accent] index digits, counts, active rule, focus ring only */
+  --color-glow: #1d1915; /* top-of-page spotlight */
+  --color-scrim: rgb(15 13 11 / 0.72); /* behind icons on photos */
 
-  /* Admin aliases (old token names, new values) */
-  --color-paper: #f5f4f0;
+  /* --- Type scale (fluid 390 → 1440). Prefer the type-* utilities below,
+     which also set family, weight and letter-spacing. text-<name> sets only
+     size + line-height. --- */
+  --text-display-xl: clamp(3.75rem, 1.986rem + 7.238vw, 8.5rem);
+  --text-display-xl--line-height: 1.05;
+  --text-hero: clamp(2.875rem, 1.9rem + 4vw, 5.5rem);
+  --text-hero--line-height: 1.18;
+  --text-display: clamp(2.375rem, 1.771rem + 2.476vw, 4rem);
+  --text-display--line-height: 1.18;
+  --text-title: clamp(1.75rem, 1.379rem + 1.524vw, 2.75rem);
+  --text-title--line-height: 1.3;
+  --text-lead: clamp(1.375rem, 1.189rem + 0.762vw, 1.875rem);
+  --text-lead--line-height: 1.65;
+  --text-card: clamp(1.3125rem, 1.196rem + 0.476vw, 1.625rem);
+  --text-card--line-height: 1.3;
+  --text-body: clamp(1rem, 0.977rem + 0.095vw, 1.0625rem);
+  --text-body--line-height: 2;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.7;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.7;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.7;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1;
+
+  /* --- Spacing / layout (spec §3). px-margin, -mx-margin, gap-x-gap,
+     pt-section, mt-section, h-header, lg:h-header-lg, max-h-img-max,
+     max-w-page. The 4px scale covers s-1…s-10 (1, 2, 3, 4, 6, 8, 12, 16, 24, 32). --- */
+  --spacing-margin: clamp(1.25rem, 0.229rem + 4.19vw, 4rem); /* page side margin 20 → 64 */
+  --spacing-gap: clamp(0.75rem, 0.471rem + 1.143vw, 1.5rem); /* column gutter 12 → 24 */
+  --spacing-section: clamp(5.5rem, 3.457rem + 8.381vw, 11rem); /* above each home section 88 → 176 */
+  --spacing-header: 3.75rem; /* 60 */
+  --spacing-header-lg: 5.5rem; /* 88 */
+  --spacing-img-max: 88svh; /* no desktop frame taller than this */
+  --container-page: 90rem; /* 1440 */
+
+  --ease-atelier: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  /* --- Admin palette (LIGHT; admin only). Warm neutrals, walnut accent.
+     copper on white 8.0:1, muted on paper 8.3:1. --- */
+  --color-paper: #f5f3ef;
   --color-surface: #ffffff;
-  --color-cream: #eae8e2;
-  --color-muted: #45474d;
-  --color-line: #d6d3cc;
-  --color-line-strong: #8e8b84;
-  --color-copper: #1e4c9a;
-  --color-copper-deep: #173d7d;
-  --color-espresso: #151619;
-  --color-espresso-2: #26282d;
-  --color-bone: #f5f4f0;
-  --color-bone-dim: #a9abb1;
+  --color-cream: #ece8e1;
+  --color-muted: #4d4741;
+  --color-line: #dcd6cd;
+  --color-line-strong: #8c857b;
+  --color-copper: #6b4a2b;
+  --color-copper-deep: #563b22;
+  --color-espresso: #1c1917;
+  --color-espresso-2: #2b2724;
+  --color-bone: #f5f3ef;
+  --color-bone-dim: #a39c92;
 
-  /* Kept for the admin only (public pages use no shadows). */
-  --shadow-card: 0 0 0 1px rgb(21 22 25 / 0.08);
-  --shadow-card-lg: 0 0 0 1px rgb(21 22 25 / 0.1), 0 12px 32px rgb(21 22 25 / 0.12);
-
-  /* Public shapes: rounded-img / rounded-btn / rounded-plaque */
-  --radius-img: 3px;
-  --radius-btn: 8px;
-  --radius-plaque: 10px;
+  /* Admin only (the public site has no shadows and no rounded corners). */
+  --shadow-card: 0 0 0 1px rgb(28 25 23 / 0.08);
+  --shadow-card-lg: 0 0 0 1px rgb(28 25 23 / 0.1), 0 12px 32px rgb(28 25 23 / 0.12);
 }
 
 /* ---------- Base ---------- */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Default (admin): light paper. */
+  body {
+    font-family: var(--font-body);
+    background: var(--color-paper);
+    color: var(--color-espresso);
+    line-height: 1.85;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Behind the public site, html and body are dark too, so overscroll and
+     short pages never flash light. The admin has no .site, so it stays light. */
+  :root:has(.site),
+  :root:has(.site) body {
+    background-color: var(--color-ground);
+    color: var(--color-fg);
+    color-scheme: dark;
+  }
+  :root:has(.site) body {
+    overflow-x: clip; /* safety net only; layouts must not overflow */
+  }
+
+  /* Persian has no hyphenation; avoid one-word widow lines in paragraphs */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Focus ring: walnut in the admin, brass on the site. Never removed. */
+  :focus-visible {
+    outline: 2px solid var(--color-copper);
+    outline-offset: 3px;
+  }
+  .site :focus-visible {
+    outline-color: var(--color-brass);
+  }
+
+  ::selection {
+    background: var(--color-copper);
+    color: #fff;
+  }
+  .site ::selection {
+    background: var(--color-brass);
+    color: var(--color-ground);
+  }
+
+  /* Bold inside site UI text is 500, never 700. */
+  .site :where(b, strong) {
+    font-weight: 500;
+  }
+
+  /* Form fields draw their own focus border (admin). */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -87,36 +198,8 @@
   }
 }
 
-body {
-  font-family: var(--font-body);
-  background: var(--color-wall);
-  color: var(--color-ink);
-  line-height: 1.85;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Persian has no hyphenation; avoid one-word widow lines in paragraphs */
-p {
-  text-wrap: pretty;
-}
-
-::selection {
-  background: var(--color-plaque);
-  color: #fff;
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-plaque);
-  outline-offset: 3px;
-}
-
-/* On dark (ink) areas the focus ring turns white. Add `on-ink` to the
-   dark container (footer, mobile menu, any ink band). */
-.on-ink :focus-visible {
-  outline-color: #fff;
-}
-
+/* Motion safety (spec §6): everything near-instant, no hover transforms
+   (the hover transforms below are written inside no-preference queries). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -124,17 +207,87 @@ p {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-  }
-  .plaque-link:active,
-  .btn:active {
-    transform: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* ---------- Layout ---------- */
+/* ---------- Site shell ---------- */
 
-/* Page container: 16px side padding on phones, 24px from 640px, 40px from
-   1024px; content max 75rem (1200px). Also used by the admin. */
+@layer components {
+  /* The public site wrapper (SiteShell). Dark ground with the top spotlight,
+     Vazirmatn body text 16 → 17px / 2.0, fg colour. */
+  .site {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background:
+      radial-gradient(120% 70svh at 50% 0%, var(--color-glow) 0%, transparent 70%) no-repeat,
+      var(--color-ground);
+    color: var(--color-fg);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 2;
+    letter-spacing: 0;
+  }
+
+  /* Mobile menu open animation: fade + 8px rise, 200ms. Reduced motion: fade only. */
+  .menu-overlay {
+    animation: menu-in 200ms var(--ease-atelier) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-overlay {
+      animation-name: menu-fade;
+    }
+  }
+
+  /* Share toast (ShareButton): fades up. */
+  .toast-in {
+    animation: menu-in 200ms var(--ease-atelier) both;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Layout utilities ---------- */
+
+/* Page container: max 1440, side margin 20 → 64 (spec .wrap). */
+@utility page-wrap {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-margin);
+}
+
+/* 6-column grid below lg, 12 columns at lg+, column gap 12 → 24 (spec .grid).
+   RTL: column 1 is on the right; use col-start-* / col-span-* as usual. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--spacing-gap);
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Admin container: 16/24/40px sides, max 1200. */
 @utility container-site {
   width: 100%;
   max-width: 75rem;
@@ -148,7 +301,7 @@ p {
   }
 }
 
-/* Horizontal scroll rows (filter chips, strips) without a visible scrollbar. */
+/* Horizontal scroll rows (filter bar, rails) without a visible scrollbar. */
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -156,315 +309,420 @@ p {
   }
 }
 
-/* ---------- Type ---------- */
+/* ---------- Type utilities (spec §2). letter-spacing is always 0. ---------- */
 
-/* Lalezar sign lettering. Never bold, never below 22px, never inside
-   overflow-hidden / line-clamp, never for Latin text or « ». */
-@utility sign {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1.22;
+/* «نمونه‌کارها» page title, footer wordmark: Markazi 500, 60 → 136px / 1.05. */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-display-xl);
+  line-height: 1.05;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
-/* Wordmark «پویا چوب»: Lalezar 26px → 28px (md). */
-@utility type-wordmark {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  font-synthesis: none;
-  font-size: 1.625rem;
-  line-height: 1;
-  white-space: nowrap;
-  @media (width >= 48rem) {
-    font-size: 1.75rem;
-  }
-}
-
-/* Home H1: Lalezar 28–34px on phones → 44px (sm) → 56px (lg). */
+/* Home H1: Markazi 500 / 1.18. Capped so «ساخت کابینت آشپزخانه،» stays on one
+   line: min(hero, 11.4vw) on phones (44.5px at 390), min(hero, 6.8vw − 1rem)
+   at lg (82px at 1440). Wrap each phrase in <span class="inline-block">. */
 @utility type-hero {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  font-synthesis: none;
-  font-size: clamp(1.75rem, 8.6vw, 2.125rem);
-  line-height: 1.22;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: min(var(--text-hero), 11.4vw);
+  line-height: 1.18;
+  letter-spacing: 0;
   text-wrap: balance;
-  @media (width >= 40rem) {
-    font-size: 2.75rem;
-    line-height: 1.18;
-  }
   @media (width >= 64rem) {
-    font-size: 3.5rem;
-    line-height: 1.15;
+    font-size: min(var(--text-hero), calc(6.8vw - 1rem));
   }
 }
 
-/* Page H1 (works / about / contact / project / 404): Lalezar 32px → 40px (sm) → 52px (lg). */
-@utility type-h1 {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  font-synthesis: none;
-  font-size: 2rem;
-  line-height: 1.25;
+/* Section H2, work-page H1, chapter titles: Markazi 500, 38 → 64px / 1.18. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-display);
+  line-height: 1.18;
+  letter-spacing: 0;
   text-wrap: balance;
-  @media (width >= 40rem) {
-    font-size: 2.5rem;
-    line-height: 1.2;
-  }
-  @media (width >= 64rem) {
-    font-size: 3.25rem;
-    line-height: 1.15;
-  }
 }
 
-/* H2: Vazirmatn 800, 24px → 32px (lg). */
-@utility type-h2 {
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 1.5rem;
-  line-height: 1.45;
-  text-wrap: balance;
-  @media (width >= 64rem) {
-    font-size: 2rem;
-    line-height: 1.4;
-  }
-}
-
-/* H3 / list-item titles: Vazirmatn 700, 17px → 18px (lg). */
+/* Category names, feature title, prev/next titles (md+), «همه ۲۳ کار»: Markazi 500, 28 → 44px / 1.3. */
 @utility type-title {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-title);
+  line-height: 1.3;
+  letter-spacing: 0;
   text-wrap: balance;
-  @media (width >= 64rem) {
-    font-size: 1.125rem;
-  }
 }
 
-/* Lead / intro paragraph: 17px/1.85 → 20px/1.9 (lg). */
+/* About intro, work summary, feature description: Markazi 400, 22 → 30px / 1.65. */
 @utility type-lead {
+  font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.0625rem;
-  line-height: 1.85;
+  font-size: var(--text-lead);
+  line-height: 1.65;
+  letter-spacing: 0;
   text-wrap: pretty;
-  @media (width >= 64rem) {
-    font-size: 1.25rem;
-    line-height: 1.9;
-  }
 }
 
-/* Body text: 16px/1.85 → 17px/1.9 (lg). */
+/* Card titles under photos: Markazi 500, 21 → 26px / 1.3 (override the size
+   with text-[19px] / text-[20px] where the spec asks). */
+@utility type-card {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-card);
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* Paragraphs, footer facts: Vazirmatn 400, 16 → 17px / 2.0. */
 @utility type-body {
+  font-family: var(--font-body);
   font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.85;
+  font-size: var(--text-body);
+  line-height: 2;
+  letter-spacing: 0;
   text-wrap: pretty;
-  @media (width >= 64rem) {
-    font-size: 1.0625rem;
-    line-height: 1.9;
-  }
 }
 
-/* Captions, labels, card titles: 600 15px/1.5. */
-@utility type-caption {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-/* Small print (materials line, dt labels, breadcrumb, hours): 400 14px/1.6.
-   14px is the minimum text size anywhere. */
-@utility type-small {
+/* Nav, filter, buttons, spec values: Vazirmatn 400, 15px / 1.7. */
+@utility type-ui {
+  font-family: var(--font-body);
   font-weight: 400;
-  font-size: 0.875rem;
-  line-height: 1.6;
+  font-size: var(--text-ui);
+  line-height: 1.7;
+  letter-spacing: 0;
 }
 
-/* Admin headings (kept names, now Vazirmatn). */
-@utility heading-display {
+/* Byline, category / chapter descriptions: Vazirmatn 400, 14px / 1.7
+   (add leading-loose = 2.0 for paragraphs). */
+@utility type-small {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-small);
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+/* Materials, labels («شرح کار»), crumbs, photo captions: Vazirmatn 400, 13px / 1.7. */
+@utility type-caption {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-caption);
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+/* Index digits «۰۱», superscript counts: Vazirmatn 400, 12px / 1, tabular. */
+@utility type-micro {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-micro);
+  line-height: 1;
+  letter-spacing: 0;
+  font-feature-settings: "tnum";
+}
+
+/* Wordmark «پویا چوب»: Markazi 600, 30px → 34px (lg), line-height 1. */
+@utility type-wordmark {
   font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-@utility heading-section {
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-
-/* ---------- Links & buttons ---------- */
-
-/* Blue text link with a 2px underline. */
-@utility link {
-  color: var(--color-plaque);
   font-weight: 600;
-  text-decoration-line: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-  transition: color 150ms ease;
-  &:hover {
-    color: var(--color-plaque-deep);
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  @media (width >= 64rem) {
+    font-size: 2.125rem;
   }
 }
 
-/* Button base: 52px tall, 8px radius, bold 15px. Combine with btn-ink,
-   btn-outline or btn-outline-light. */
+/* ---------- Small typographic pieces ---------- */
+
+/* Index number «۰۱» before a title: 12px brass, tabular, raised .25em. */
+@utility idx {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-micro);
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--color-brass);
+  font-feature-settings: "tnum";
+}
+
+/* «·» or «/» separator between inline items (aria-hidden it). */
+@utility sep {
+  color: var(--color-hair-strong);
+  margin-inline: 0.5em;
+}
+
+/* Count after a name, in brass: «کمد دیواری ۹» (use on <sup>). Inside a
+   flex row (footer, menu tiles, filter: as in the mock-up) it sits centred
+   on the text; in running text it is raised .6em. Cancels preflight's top:-.5em. */
+@utility count-sup {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-micro);
+  color: var(--color-brass);
+  vertical-align: 0.6em;
+  line-height: 0;
+  top: 0;
+  margin-inline-start: 0.2em;
+  font-feature-settings: "tnum";
+}
+
+/* Phone numbers, @handles, Latin inside Persian lines. */
+@utility ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* ---------- Links & buttons (spec §5.12) ---------- */
+
+/* Refined link: quiet 1px hair-strong base line; a currentColor line grows
+   over it from the right (reading start) on hover, colour goes to fg.
+   Use display:inline-block (class inline-block) on single-line links. */
+@utility link {
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(var(--color-hair-strong), var(--color-hair-strong));
+  background-size:
+    0% 1px,
+    100% 1px;
+  background-position:
+    right 100%,
+    right 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 3px;
+  transition:
+    background-size 350ms var(--ease-atelier),
+    color 200ms;
+  &:hover,
+  &:focus-visible {
+    background-size:
+      100% 1px,
+      100% 1px;
+    color: var(--color-fg);
+  }
+}
+
+/* Underline reveal for titles inside cards and rows: no base line; on the
+   parent <a>'s hover (or keyboard focus) a 1px currentColor line grows from the right. */
+@utility u-reveal {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: right 100%;
+  background-repeat: no-repeat;
+  transition: background-size 350ms var(--ease-atelier);
+  &:hover,
+  a:hover &,
+  a:focus-visible & {
+    background-size: 100% 1px;
+  }
+}
+
+/* Tap area of at least 44×44 for a small single-line link (spec §1: 44px
+   targets), without changing its layout: an invisible box centred on it.
+   Only where the space around the link is free (ruled rows, bylines). */
+@utility hit {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Text + 20px forward arrow (ArrowLink renders it). The arrow nudges 4px
+   forward on hover. Change the arrow size with [--arrow-size:28px]. */
+@utility arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: var(--text-ui);
+  line-height: 1.7;
+  color: var(--color-fg);
+  & svg {
+    width: var(--arrow-size, 20px);
+    height: var(--arrow-size, 20px);
+    flex: none;
+    transition: transform 350ms var(--ease-atelier);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover svg {
+      transform: translateX(-4px);
+    }
+  }
+}
+
+/* Outline button (ShareButton, any site action): 48px tall, 24px sides,
+   1px control border, 15px fg, square, no fill. Hover: brass border + raised fill. */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 3.25rem;
-  padding: 0.5rem 1.25rem;
-  border: 2px solid transparent;
-  border-radius: var(--radius-btn);
-  font-weight: 700;
-  font-size: 0.9375rem;
-  line-height: 1.4;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding-inline: 1.5rem;
+  border: 1px solid var(--color-control);
+  background-color: transparent;
+  color: var(--color-fg);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-ui);
+  line-height: 1.7;
   text-align: center;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 120ms ease;
-  &:active {
-    transform: scale(0.985);
-  }
-}
-
-/* Filled ink button (white text). */
-@utility btn-ink {
-  background-color: var(--color-ink);
-  border-color: var(--color-ink);
-  color: #fff;
+    border-color 200ms,
+    background-color 200ms;
   &:hover {
-    background-color: #26282d;
-    border-color: #26282d;
+    border-color: var(--color-brass);
+    background-color: var(--color-raised);
   }
-}
-
-/* 2px ink outline button on light backgrounds. */
-@utility btn-outline {
-  background-color: transparent;
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-  &:hover {
-    background-color: var(--color-ink);
-    color: #fff;
-  }
-}
-
-/* 2px light outline button on ink backgrounds. */
-@utility btn-outline-light {
-  background-color: transparent;
-  border-color: var(--color-wall);
-  color: #fff;
-  &:hover {
-    background-color: var(--color-wall);
-    color: var(--color-ink);
-  }
-}
-
-/* ---------- Plaque (Tehran blue enamel house plate) ---------- */
-
-/* The enamel look only: blue plate, 10px radius, white ring inset from the
-   edge. Tune the ring with --ring-at (inset, default 5px) and --ring-w
-   (thickness, default 2px), e.g. class "[--ring-at:6px] [--ring-w:3px]".
-   PhonePlaque uses it; the 404 house plaque can use it directly. Keep the ring: on ink backgrounds it is what
-   makes the plate readable as a control. */
-@utility plaque-plate {
-  background-color: var(--plate, var(--color-plaque));
-  color: #fff;
-  border-radius: var(--radius-plaque);
-  box-shadow:
-    inset 0 0 0 var(--ring-at, 5px) var(--plate, var(--color-plaque)),
-    inset 0 0 0 calc(var(--ring-at, 5px) + var(--ring-w, 2px)) #fff;
-}
-
-/* Interactive plaque (link): darker plate on hover, slight press. */
-@utility plaque-link {
-  transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease,
-    transform 120ms ease;
-  &:hover {
-    --plate: var(--color-plaque-deep);
-  }
-  &:active {
-    transform: scale(0.985);
+  & svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
   }
 }
 
 /* ---------- Images ---------- */
 
-/* A photo box sized to the photo: keeps the photo's own aspect ratio and
-   derives its width from a max height, centred, so no photo is taller than
-   the screen (75svh on phones, min(80vh, 720px) from 1024px). Set --ar to
-   width/height (a number) and optionally --mh / --mh-lg to change the caps.
-   PhotoBox / photoBoxStyle() set these for you. */
-@utility photo-box {
+/* Image frame: tile colour while loading, crops its child (img via
+   SmartImage fill), never taller than 88svh at lg+. Give it an aspect ratio
+   (aspect-[4/5], aspect-(--ar)…). Inside an <a>, the photo scales to 1.03 over
+   600ms on hover (not with reduced motion). */
+@utility media {
   position: relative;
-  aspect-ratio: var(--ar, 1.3333);
-  width: min(100%, calc(var(--mh, 75svh) * var(--ar, 1.3333)));
-  margin-inline: auto;
+  display: block;
+  overflow: hidden;
   background-color: var(--color-tile);
+  & img {
+    transition: transform 600ms var(--ease-atelier);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a:hover & img,
+    &:is(a):hover img {
+      transform: scale(1.03);
+    }
+  }
   @media (width >= 64rem) {
-    width: min(100%, calc(var(--mh-lg, min(80vh, 720px)) * var(--ar, 1.3333)));
+    max-height: var(--spacing-img-max);
   }
 }
 
-/* ---------- Mobile menu ---------- */
+/* ---------- PhotoSwipe lightbox (work page) ---------- */
 
-@keyframes menu-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.menu-overlay {
-  animation: menu-in 150ms ease-out;
-}
-
-/* ---------- PhotoSwipe lightbox ---------- */
-
-/* PhotoSwipe has no RTL support: force its internal layout to LTR so the
-   slide track and counter position correctly (arrows still work both ways). */
-.pswp {
+/* ProjectGallery styles the lightbox: ground-deep, «عکس ۱ از ۲» on the right
+   of the top bar, «بستن ×» (text + icon) on the left, 48px scrim squares for
+   the arrows. PhotoSwipe has no RTL support, so its slide track stays LTR
+   (the arrows and the swipe move the same way). The rules are :root-prefixed
+   so they win over photoswipe/style.css, which loads later with the page. */
+:root .pswp {
   direction: ltr;
-  --pswp-bg: #151619;
-}
-
-/* Lightbox controls as dark chips so they stay visible over light photos. */
-.pswp__button {
-  border-radius: 6px;
-  background: rgba(21, 22, 25, 0.78) !important;
-  margin: 4px;
-}
-.pswp__button--arrow {
-  width: 48px;
-  height: 56px;
-}
-.pswp__counter {
-  background: rgba(21, 22, 25, 0.78);
-  border-radius: 6px;
-  height: auto;
-  padding: 6px 12px;
-  margin: 12px;
+  --pswp-bg: #0f0d0b;
+  --pswp-placeholder-bg: #221e1a;
+  --pswp-icon-color: #eee7db;
+  --pswp-icon-color-secondary: #0f0d0b;
+  --pswp-bg-opacity: 1;
   font-family: var(--font-body);
-  font-size: 14px;
+  letter-spacing: 0;
+}
+:root .pswp :focus-visible {
+  outline: 2px solid #cbb287;
+  outline-offset: 3px;
+}
+:root .pswp__top-bar {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: auto;
+  padding: 12px;
+}
+:root .pswp__counter {
+  direction: rtl;
+  height: auto;
+  margin: 0;
+  padding: 10px 14px;
+  background: rgb(15 13 11 / 0.72);
+  font-size: 13px;
+  line-height: 1.7;
+  color: #eee7db;
+  text-shadow: none;
   opacity: 1;
 }
-
-/* Form fields draw their own focus border; the global outline would
-   double up (this un-layered rule is needed to beat the base :focus-visible). */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: none;
+:root .pswp__button {
+  opacity: 1;
+}
+/* «بستن ×» */
+:root .pswp__button--close-text,
+:root .pswp__button--close-text:hover,
+:root .pswp__button--close-text:active,
+:root .pswp__button--close-text:focus {
+  direction: rtl;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  background: rgb(15 13 11 / 0.72);
+  color: #eee7db;
+  font-size: 15px;
+  line-height: 1.7;
+  transition: color 200ms;
+}
+:root .pswp__button--close-text:hover {
+  color: #cbb287;
+}
+:root .pswp__button--close-text svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+/* Arrows: 48px scrim squares, a 24px line chevron (brass on hover). */
+:root .pswp__button--arrow,
+:root .pswp__button--arrow:hover,
+:root .pswp__button--arrow:active,
+:root .pswp__button--arrow:focus {
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  background: rgb(15 13 11 / 0.72);
+}
+:root .pswp__button--arrow--prev {
+  left: 12px;
+}
+:root .pswp__button--arrow--next {
+  right: 12px;
+}
+:root .pswp__button--arrow .pswp__icn,
+:root .pswp__button--arrow--next .pswp__icn {
+  top: 12px;
+  left: 12px;
+  right: auto;
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #eee7db;
+  transition: stroke 200ms;
+}
+:root .pswp__button--arrow:hover .pswp__icn {
+  stroke: #cbb287;
+}
+/* PhotoSwipe hides the arrows on touch screens; keep them, so swiping is never the only way. */
+:root .pswp--touch .pswp__button--arrow {
+  visibility: visible;
+}
+:root .pswp--one-slide .pswp__button--arrow {
+  display: none;
 }

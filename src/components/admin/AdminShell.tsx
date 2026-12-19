@@ -97,7 +97,7 @@ export default function AdminShell({
                 if (!guard(e, "logout")) logout();
               }}
               disabled={leaving}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-ink-2 transition-colors hover:bg-cream hover:text-ink"
+              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-muted transition-colors hover:bg-cream hover:text-espresso"
             >
               {leaving ? <Spinner /> : <LogOutIcon size={19} />}
               خروج
@@ -119,7 +119,7 @@ export default function AdminShell({
                 className={`flex min-h-12 items-center gap-2 border-b-[3px] px-4 text-base font-bold transition-colors ${
                   active
                     ? "border-copper text-copper"
-                    : "border-transparent text-ink-2 hover:text-ink"
+                    : "border-transparent text-muted hover:text-espresso"
                 }`}
               >
                 <Icon size={19} />
@@ -171,7 +171,7 @@ export default function AdminShell({
                     onClick={(e) => guard(e, item.href)}
                     aria-current={active ? "page" : undefined}
                     className={`flex h-full flex-col items-center justify-center gap-0.5 text-sm font-bold transition-colors ${
-                      active ? "text-copper" : "text-ink-2"
+                      active ? "text-copper" : "text-muted"
                     }`}
                   >
                     <span

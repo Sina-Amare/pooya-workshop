@@ -97,7 +97,7 @@ export default function LoginForm({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "login-error" : undefined}
           dir="ltr"
-          className="block min-h-12 w-full rounded-lg border border-line-strong bg-surface py-2.5 pe-3.5 ps-14 text-base text-ink placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25 aria-[invalid=true]:border-[#a3271b]"
+          className="block min-h-12 w-full rounded-lg border border-line-strong bg-surface py-2.5 pe-3.5 ps-14 text-base text-espresso placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25 aria-[invalid=true]:border-[#a3271b]"
         />
         {/* In the ltr field the eye sits on the left edge (start). */}
         <button
@@ -105,7 +105,7 @@ export default function LoginForm({
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "پنهان کردن رمز" : "نشان دادن رمز"}
           aria-pressed={visible}
-          className="absolute inset-y-0 left-0 grid w-12 place-items-center rounded-l-lg text-ink-2 hover:text-ink"
+          className="absolute inset-y-0 left-0 grid w-12 place-items-center rounded-l-lg text-muted hover:text-espresso"
         >
           {visible ? <EyeOffIcon size={20} /> : <EyeIcon size={20} />}
         </button>

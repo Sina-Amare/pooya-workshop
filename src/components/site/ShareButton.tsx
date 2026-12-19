@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ShareIcon } from "@/components/site/SiteIcons";
 
 type Status = "idle" | "copied" | "failed";
 
@@ -14,9 +15,11 @@ interface Props {
 }
 
 /**
- * «اشتراک‌گذاری»: opens the phone's share sheet (Web Share API) with this
- * page's link. Where there is no share sheet (desktop, some in-app browsers)
- * it copies the link and says so in a small note under the button.
+ * «اشتراک‌گذاری» (spec §5.11): an outline `btn` with the share icon. It opens
+ * the phone's share sheet (Web Share API) with this page's title and link.
+ * Where there is no share sheet (desktop, some in-app browsers) it copies the
+ * link and says so in a quiet toast at the bottom centre of the screen
+ * (role="status", «لینک کپی شد», 2.5s; on failure a hint for 6s).
  */
 export default function ShareButton({ className }: Props) {
   const [status, setStatus] = useState<Status>("idle");
@@ -49,24 +52,23 @@ export default function ShareButton({ className }: Props) {
   }
 
   return (
-    <div className={`relative shrink-0 ${className ?? ""}`}>
-      <button
-        type="button"
-        onClick={onClick}
-        className="inline-flex min-h-11 items-center gap-2 rounded-btn border-2 border-ink px-3.5 text-sm font-bold text-ink transition-colors hover:bg-ink hover:text-white active:scale-[0.985]"
-      >
+    <>
+      <button type="button" onClick={onClick} className={`btn ${className ?? ""}`}>
         <ShareIcon />
         اشتراک‌گذاری
       </button>
       {/* Always in the DOM so screen readers announce the change. */}
-      <p role="status" className="absolute end-0 top-full z-10 mt-2">
+      <p
+        role="status"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-margin"
+      >
         {status !== "idle" && (
-          <span className="block w-max max-w-[15rem] rounded-[6px] bg-ink px-3 py-2 text-sm leading-6 font-semibold text-white">
+          <span className="toast-in block max-w-[22rem] border border-hair bg-raised px-4 py-2.5 text-caption leading-[1.7] text-fg">
             {MESSAGES[status]}
           </span>
         )}
       </p>
-    </div>
+    </>
   );
 }
 
@@ -95,25 +97,4 @@ async function copyText(text: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-function ShareIcon() {
-  return (
-    <svg
-      width={18}
-      height={18}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.9}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-    </svg>
-  );
 }

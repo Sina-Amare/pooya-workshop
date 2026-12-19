@@ -1,5 +1,8 @@
-import Link from "next/link";
-import ProjectGrid from "@/components/site/ProjectGrid";
+import ArrowLink from "@/components/site/ArrowLink";
+import Plate from "@/components/site/editorial/Plate";
+import SectionHead from "@/components/site/SectionHead";
+import { catalogueNumber } from "@/lib/catalogue";
+import { suggestedWorks } from "@/lib/home-selection";
 import type { Category, Project } from "@/lib/types";
 
 interface Props {
@@ -8,52 +11,50 @@ interface Props {
 }
 
 /**
- * The 404 content: a Tehran house plaque «پلاک ۴۰۴», a plain line, the way
- * back, then up to 4 works (featured first) so a lost visitor still sees work.
+ * The 404 content in the atelier language: a big quiet «۴۰۴», the plain line
+ * «این کوچه پلاک ۴۰۴ ندارد.», the way back, then up to 4 works as catalogue
+ * plates (featured first, one per category) so a lost visitor still sees work.
  * Used by app/not-found.tsx (unknown URLs) and (site)/not-found.tsx (notFound()).
  */
 export default function NotFoundView({ projects, categories }: Props) {
-  const picks = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].slice(
-    0,
-    4,
-  );
+  const picks = suggestedWorks({ projects, categories }, 4);
+  const catById = new Map(categories.map((c) => [c.id, c]));
   return (
-    <div className="container-site pt-10 pb-16 lg:pt-16 lg:pb-24">
-      <div className="flex flex-col items-center text-center">
-        {/* A Tehran house plaque reading «پلاک ۴۰۴» (decorative). */}
-        <div
+    <div className="page-wrap pt-8 lg:pt-12">
+      <div className="page-grid gap-y-6 lg:items-end">
+        <p
           aria-hidden="true"
-          className="plaque-plate grid h-[150px] w-[220px] place-items-center rounded-[14px] [--ring-at:6px] [--ring-w:3px] lg:h-[210px] lg:w-[320px]"
+          className="col-span-full font-display text-[clamp(8rem,4.6rem+14vw,17rem)] leading-[0.9] font-medium text-hair-strong lg:col-span-5"
         >
-          <div className="flex flex-col items-center">
-            <span className="text-[15px] leading-6 font-semibold lg:text-[17px]">پلاک</span>
-            <span className="sign mt-1 text-[84px] leading-[0.9] lg:text-[120px]">۴۰۴</span>
+          ۴۰۴
+        </p>
+        <div className="col-span-full lg:col-span-6 lg:col-start-7 lg:pb-6">
+          <h1 className="type-display text-fg">این کوچه پلاک ۴۰۴ ندارد.</h1>
+          <p className="type-body mt-4 text-fg-2">شاید نشانی عوض شده باشد.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-2">
+            <ArrowLink href="/works">نمونه‌کارها</ArrowLink>
+            <ArrowLink href="/">صفحه اول</ArrowLink>
           </div>
-        </div>
-        <h1 className="type-h1 mt-8 lg:mt-10">این کوچه پلاک ۴۰۴ ندارد.</h1>
-        <p className="type-lead mt-3 text-ink-2">شاید نشانی عوض شده باشد.</p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-          <Link href="/works" className="btn btn-ink">
-            نمونه‌کارها
-          </Link>
-          <Link href="/" className="link inline-flex min-h-11 items-center">
-            صفحه اول
-          </Link>
         </div>
       </div>
 
       {picks.length > 0 && (
-        <section aria-labelledby="picks-heading" className="pt-14 lg:pt-20">
-          <h2 id="picks-heading" className="type-h2">
-            شاید دنبال این‌ها بودید
-          </h2>
-          <ProjectGrid
-            projects={picks}
-            categories={categories}
-            priorityCount={2}
-            // 4 cards: 2×2 on phones, one row from 1024px; the 3-column tablet grid shows 3 (no orphan).
-            className={`mt-5 lg:mt-8 ${picks.length === 4 ? "sm:[&>li:nth-child(4)]:hidden lg:[&>li:nth-child(4)]:block" : ""}`}
-          />
+        <section aria-labelledby="picks-heading" className="mt-24 border-t border-hair pt-12 lg:mt-32 lg:pt-16">
+          <SectionHead title="شاید دنبال یکی از این کارها بودید" id="picks-heading" size="title" />
+          <div className="page-grid gap-y-12">
+            {picks.map((p, i) => (
+              <Plate
+                key={p.id}
+                project={p}
+                number={catalogueNumber(projects, p.id)}
+                category={catById.get(p.categoryId)}
+                frame="portrait"
+                titleSize="compact"
+                sizes="(min-width: 1024px) 22vw, 50vw"
+                className={`col-span-3 ${i % 2 === 1 ? "max-lg:mt-16" : ""} lg:col-span-3`}
+              />
+            ))}
+          </div>
         </section>
       )}
     </div>

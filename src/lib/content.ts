@@ -1,5 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { withSafeFocus } from "./image-focus";
 import { seedContent } from "./seed";
 import { readStoredContent, writeStoredContent } from "./storage";
 import type { Category, LoadedContent, Project, SiteContent } from "./types";
@@ -15,21 +16,29 @@ export async function getContent(): Promise<LoadedContent> {
 
 /** Defensive normalization so a hand-edited or older content file can't crash pages. */
 function normalize(content: SiteContent): SiteContent {
+  // Missing keys fall back to seed defaults; deliberately cleared values
+  // ("" / null) survive the merge and stay cleared.
+  const settings = { ...seedContent.settings, ...content.settings };
   return {
     updatedAt: content.updatedAt ?? new Date().toISOString(),
-    // Missing keys fall back to seed defaults; deliberately cleared values
-    // ("" / null) survive the merge and stay cleared.
-    settings: { ...seedContent.settings, ...content.settings },
+    settings: {
+      ...settings,
+      // Focus points («مهم‌ترین قسمت عکس») are clamped to 0–100 or dropped.
+      portrait: settings.portrait && withSafeFocus(settings.portrait),
+      heroImage: settings.heroImage && withSafeFocus(settings.heroImage),
+    },
     categories: (content.categories ?? [])
       .filter((c) => Boolean(c && c.id && c.title && c.slug))
-      .slice()
+      .map((c) => (c.cover ? { ...c, cover: withSafeFocus(c.cover) } : c))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     projects: (content.projects ?? [])
       .filter((p) => Boolean(p && p.id && p.title && p.slug))
       .map((p) => ({
         ...p,
         featured: Boolean(p.featured),
-        images: Array.isArray(p.images) ? p.images.filter((img) => img?.src) : [],
+        images: Array.isArray(p.images)
+          ? p.images.filter((img) => img?.src).map(withSafeFocus)
+          : [],
       }))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
   };

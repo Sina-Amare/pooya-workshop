@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import JobSheet from "@/components/site/JobSheet";
-import PhotoBox from "@/components/site/PhotoBox";
+import ArrowLink from "@/components/site/ArrowLink";
+import { FactRow } from "@/components/site/ContactLinks";
+import SmartImage from "@/components/site/SmartImage";
+import { plateRatio, plateVars } from "@/lib/catalogue";
 import { getContent } from "@/lib/content";
 import { faNum, paragraphs } from "@/lib/fa";
 
@@ -16,6 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/**
+ * «درباره من»: the portrait big, the about texts (a Markazi lead, then
+ * Vazirmatn body), a few plain facts and the way to the works. Phones: title,
+ * the portrait full-bleed, the text. Desktop: text on the right, the portrait
+ * on the left, staying in view while the text scrolls.
+ */
 export default async function AboutPage() {
   const { settings, projects, categories } = await getContent();
   const intro = settings.aboutIntro.trim();
@@ -24,68 +32,74 @@ export default async function AboutPage() {
   const years = settings.experienceYears?.trim();
   const usedCategories = categories.filter((c) => projects.some((p) => p.categoryId === c.id));
 
+  const facts = [
+    { label: "سابقه", value: years ? `${faNum(years)} سال` : null },
+    { label: "محدوده کار", value: settings.serviceArea?.trim() },
+    { label: "کارگاه", value: settings.address?.trim() },
+    {
+      label: "نمونه‌کارها",
+      value:
+        projects.length > 0 ? (
+          <Link href="/works" className="link hit inline-block">
+            {usedCategories.length > 1
+              ? `${faNum(projects.length)} کار در ${faNum(usedCategories.length)} دسته`
+              : `${faNum(projects.length)} کار`}
+          </Link>
+        ) : null,
+    },
+  ].filter((f) => Boolean(f.value));
+
   return (
-    <div className="container-site pt-4 pb-16 lg:pt-12 lg:pb-24">
-      <div
-        className={
-          portrait
-            ? "grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-16 xl:grid-cols-[minmax(0,1fr)_26rem]"
-            : ""
-        }
-      >
+    <div className="page-wrap pt-8 lg:pt-12">
+      <div className="page-grid gap-y-10 lg:gap-y-0">
+        <h1 className="type-display-xl col-span-full text-fg lg:col-span-6 lg:col-start-1 lg:row-start-1">
+          درباره من
+        </h1>
+
         {portrait && (
-          <div className="-mx-4 sm:mx-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:self-start">
-            <PhotoBox
-              image={portrait}
-              priority
-              sizes="(min-width: 1280px) 416px, (min-width: 1024px) 352px, 100vw"
-              maxHLg="calc(100vh - 8rem)"
-              className="sm:rounded-img"
-              imgClassName="[object-position:50%_22%]"
-            />
+          <div className="col-span-full -mx-margin sm:mx-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+            <div className="lg:sticky lg:top-8">
+              <div
+                className="media aspect-(--plate) max-h-[88svh] sm:max-w-(--max-w) lg:w-[min(100%,calc(88svh*var(--plate)),var(--max-w))]"
+                style={plateVars(portrait)}
+              >
+                <SmartImage
+                  image={portrait}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 90vw, 100vw"
+                  frame={plateRatio(portrait)}
+                  className="[object-position:50%_22%]"
+                />
+              </div>
+            </div>
           </div>
         )}
 
-        <div className="max-w-[40rem] lg:col-start-1 lg:row-start-1">
-          <h1 className="type-h1">درباره من</h1>
-          {intro && <p className="type-lead mt-4 text-ink">{intro}</p>}
-          {body.length > 0 && (
-            <div className="mt-4 space-y-4">
-              {body.map((p, i) => (
-                <p key={i} className="type-body whitespace-pre-line text-ink-2">
-                  {p}
-                </p>
+        <div className="col-span-full lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:pt-12">
+          {intro && <p className="type-lead max-w-[30ch] text-fg">{intro}</p>}
+          {body.map((p, i) => (
+            <p key={i} className="type-body mt-6 max-w-[46ch] whitespace-pre-line text-fg-2">
+              {p}
+            </p>
+          ))}
+
+          {facts.length > 0 && (
+            <dl className="mt-12 border-t border-hair lg:mt-16">
+              {facts.map((f) => (
+                <FactRow key={f.label} label={f.label}>
+                  {f.value}
+                </FactRow>
               ))}
-            </div>
+            </dl>
           )}
 
-          <JobSheet
-            className="mt-8"
-            rows={[
-              { label: "سابقه", value: years ? `${faNum(years)} سال` : null },
-              { label: "محدوده کار", value: settings.serviceArea?.trim() },
-              { label: "کارگاه", value: settings.address?.trim() },
-              {
-                label: "نمونه‌کارها",
-                value:
-                  projects.length > 0 ? (
-                    <Link
-                      href="/works"
-                      className="-my-2.5 inline-flex min-h-11 items-center tabular-nums underline decoration-rule-strong decoration-1 underline-offset-[5px] hover:text-plaque hover:decoration-plaque"
-                    >
-                      {usedCategories.length > 1
-                        ? `${faNum(projects.length)} کار در ${faNum(usedCategories.length)} دسته`
-                        : `${faNum(projects.length)} کار`}
-                    </Link>
-                  ) : null,
-              },
-            ]}
-          />
-
           {projects.length > 0 && (
-            <Link href="/works" className="btn btn-outline mt-8 w-full sm:w-auto">
-              دیدن نمونه‌کارها
-            </Link>
+            <div className="mt-12 lg:mt-16">
+              <ArrowLink href="/works" size="title">
+                دیدن نمونه‌کارها
+              </ArrowLink>
+            </div>
           )}
         </div>
       </div>

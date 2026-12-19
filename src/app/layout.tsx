@@ -49,8 +49,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/* The public site (and the root 404) is dark; src/app/admin/layout.tsx sets the admin's light colour. */
 export const viewport: Viewport = {
-  themeColor: "#f5f4f0",
+  themeColor: "#141210",
   width: "device-width",
   initialScale: 1,
 };

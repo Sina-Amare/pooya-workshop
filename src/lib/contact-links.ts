@@ -32,7 +32,7 @@ export const CONTACT_KIND_NAMES: Record<ContactKind, string> = {
   rubika: "روبیکا",
   email: "ایمیل",
   website: "وب‌سایت",
-  map: "لوکیشن روی نقشه (نشان / بلد / گوگل‌مپ)",
+  map: "جای کارگاه روی نقشه (نشان، بلد یا گوگل‌مپ)",
   other: "سایر",
 };
 

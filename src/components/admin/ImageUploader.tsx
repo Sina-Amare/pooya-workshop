@@ -6,14 +6,17 @@ import {
   CameraIcon,
   ChevronDownIcon,
   ChevronUpIcon,
+  FocusIcon,
   StarIcon,
   TrashIcon,
 } from "@/components/admin/icons";
+import FocusSheet, { FocusMarker } from "@/components/admin/FocusPicker";
 import { useToast } from "@/components/admin/Toast";
 import { Spinner } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
 import { compressImage } from "@/lib/client/compress";
 import { faNum } from "@/lib/fa";
+import { focusPosition, sanitizeFocus, type FocusPoint } from "@/lib/image-focus";
 import type { ImageRef } from "@/lib/types";
 
 interface UploadingItem {
@@ -33,12 +36,17 @@ interface Props {
   /** Multiple mode: alt text that was filled in automatically (the work's
    *  name). Photos whose alt equals it show an empty «توضیح عکس» box. */
   autoAlt?: string;
+  /** Offer «تنظیم کادر» (mark the photo's most important spot). Default on;
+   *  off for a photo the site never crops itself (the link-preview photo). */
+  framing?: boolean;
+  /** Example in the «تنظیم کادر» sheet; default «مثلاً خودِ کمد یا کابینت». */
+  framingExample?: string;
 }
 
 let uploadCounter = 0;
 
 const iconBtn =
-  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-ink transition-colors hover:border-ink disabled:opacity-35 disabled:hover:border-line-strong";
+  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-espresso transition-colors hover:border-espresso disabled:opacity-35 disabled:hover:border-line-strong";
 
 export default function ImageUploader({
   images,
@@ -47,12 +55,16 @@ export default function ImageUploader({
   onBusyChange,
   name,
   autoAlt,
+  framing = true,
+  framingExample,
 }: Props) {
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<UploadingItem[]>([]);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [dragOver, setDragOver] = useState(false);
+  /** src of the photo whose «تنظیم کادر» sheet is open. */
+  const [framingSrc, setFramingSrc] = useState<string | null>(null);
   // Keep the latest images in a ref so back-to-back uploads append correctly.
   const imagesRef = useRef(images);
   imagesRef.current = images;
@@ -143,7 +155,71 @@ export default function ImageUploader({
     onChange(images.map((img, i) => (i === index ? { ...img, alt: value || undefined } : img)));
   }
 
+  function setFocus(src: string, focus: FocusPoint | undefined) {
+    onChange(
+      imagesRef.current.map((img) => {
+        if (img.src !== src) return img;
+        const next = { ...img };
+        if (focus) next.focus = focus;
+        else delete next.focus;
+        return next;
+      }),
+    );
+  }
+
   const openPicker = () => inputRef.current?.click();
+
+  // «تنظیم کادر» sheet for the photo being framed (outside the photo list).
+  const framingIndex = framingSrc ? images.findIndex((img) => img.src === framingSrc) : -1;
+  const framingSheet = framingIndex >= 0 && (
+    <FocusSheet
+      key={framingSrc}
+      image={images[framingIndex]}
+      label={multiple ? `عکس ${faNum(framingIndex + 1)}` : name}
+      example={framingExample}
+      onChange={(focus) => setFocus(images[framingIndex].src, focus)}
+      onClose={() => setFramingSrc(null)}
+    />
+  );
+
+  /** Thumbnail cropped like the site crops it, with a dot on the chosen spot. */
+  const thumbnail = (image: ImageRef) => {
+    const focus = sanitizeFocus(image.focus);
+    return (
+      <>
+        <Image
+          src={image.src}
+          alt=""
+          fill
+          sizes="96px"
+          className="object-cover"
+          style={{ objectPosition: focusPosition(image) }}
+        />
+        {framing && focus && <FocusMarker point={focus} small />}
+      </>
+    );
+  };
+  // Tapping a thumbnail opens «تنظیم کادر» too (a bigger view of the photo).
+  // Kept out of the tab order: the labelled «تنظیم کادر» button does the same.
+  const thumbBox = (
+    target: ImageRef | undefined,
+    className: string,
+    children: React.ReactNode,
+  ) =>
+    framing && target ? (
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        title="تنظیم کادر"
+        onClick={() => setFramingSrc(target.src)}
+        className={className}
+      >
+        {children}
+      </button>
+    ) : (
+      <div className={className}>{children}</div>
+    );
 
   const fileInput = (
     <input
@@ -179,19 +255,21 @@ export default function ImageUploader({
       <div>
         {image || busy ? (
           <div className="flex items-center gap-4 rounded-lg border border-line bg-paper p-3">
-            <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-cream sm:size-24">
-              {image && (
-                <Image src={image.src} alt="" fill sizes="96px" className="object-cover" />
-              )}
-              {busy && (
-                <span className="absolute inset-0 grid place-items-center bg-white/60">
-                  <Spinner className="size-6 text-ink" />
-                </span>
-              )}
-            </div>
+            {thumbBox(
+              busy ? undefined : image,
+              "relative size-20 shrink-0 overflow-hidden rounded-md bg-cream sm:size-24",
+              <>
+                {image && thumbnail(image)}
+                {busy && (
+                  <span className="absolute inset-0 grid place-items-center bg-white/60">
+                    <Spinner className="size-6 text-espresso" />
+                  </span>
+                )}
+              </>,
+            )}
             <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
               {busy ? (
-                <p className="text-base font-semibold text-ink-2" aria-live="polite">
+                <p className="text-base font-semibold text-muted" aria-live="polite">
                   در حال فرستادن عکس…
                 </p>
               ) : (
@@ -204,10 +282,21 @@ export default function ImageUploader({
                     <CameraIcon size={19} />
                     عوض کردن عکس
                   </button>
+                  {framing && image && (
+                    <button
+                      type="button"
+                      onClick={() => setFramingSrc(image.src)}
+                      aria-label={name ? `تنظیم کادر ${name}` : undefined}
+                      className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-base font-semibold text-muted hover:bg-cream hover:text-espresso"
+                    >
+                      <FocusIcon size={18} />
+                      تنظیم کادر
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => remove(0)}
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-ink-2 hover:bg-cream hover:text-[#a3271b]"
+                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-muted hover:bg-cream hover:text-[#a3271b]"
                   >
                     <TrashIcon size={18} />
                     حذف عکس
@@ -233,6 +322,7 @@ export default function ImageUploader({
           </button>
         )}
         {fileInput}
+        {framingSheet}
       </div>
     );
   }
@@ -254,9 +344,11 @@ export default function ImageUploader({
                 }`}
               >
                 <div className="flex gap-3">
-                  <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-md bg-cream sm:w-24">
-                    <Image src={image.src} alt="" fill sizes="96px" className="object-cover" />
-                  </div>
+                  {thumbBox(
+                    image,
+                    "relative aspect-square w-20 shrink-0 self-start overflow-hidden rounded-md bg-cream sm:w-24",
+                    thumbnail(image),
+                  )}
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <p className="pt-1.5 text-base font-bold leading-7">
@@ -283,7 +375,7 @@ export default function ImageUploader({
                         <button
                           type="button"
                           onClick={() => makeMain(i)}
-                          className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] font-bold text-ink transition-colors hover:border-ink"
+                          className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] font-bold text-espresso transition-colors hover:border-espresso"
                           aria-label={`عکس ${n} را اصلی کن`}
                         >
                           <StarIcon size={16} />
@@ -314,6 +406,18 @@ export default function ImageUploader({
                           </button>
                         </>
                       )}
+                      {/* Last, so on a phone it wraps onto its own line. */}
+                      {framing && (
+                        <button
+                          type="button"
+                          onClick={() => setFramingSrc(image.src)}
+                          className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] font-bold text-espresso transition-colors hover:border-espresso"
+                          aria-label={`تنظیم کادر عکس ${n}`}
+                        >
+                          <FocusIcon size={17} />
+                          تنظیم کادر
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -323,7 +427,7 @@ export default function ImageUploader({
                   onChange={(e) => setCaption(i, e.target.value)}
                   aria-label={`توضیح عکس ${n}`}
                   placeholder="توضیح عکس (اختیاری)، مثلاً: داخل کمد"
-                  className="mt-2.5 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25"
+                  className="mt-2.5 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-espresso placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25"
                 />
               </li>
             );
@@ -333,7 +437,7 @@ export default function ImageUploader({
 
       {uploading.length > 0 && (
         <div className="mb-3">
-          <p className="mb-2 flex items-center gap-2 text-base font-semibold text-ink-2" aria-live="polite">
+          <p className="mb-2 flex items-center gap-2 text-base font-semibold text-muted" aria-live="polite">
             <Spinner />
             در حال فرستادن عکس‌ها…
             {progress.total > 1 && ` (${faNum(current)} از ${faNum(progress.total)})`}
@@ -379,6 +483,7 @@ export default function ImageUploader({
         </span>
       </button>
       {fileInput}
+      {framingSheet}
     </div>
   );
 }

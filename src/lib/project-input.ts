@@ -1,9 +1,10 @@
+import { sanitizeFocus } from "./image-focus";
 import { isValidImageSrc } from "./storage";
 import type { ImageRef } from "./types";
 
 /**
  * Validate and normalize client-supplied images: allow-listed src only,
- * numeric dimensions, and a guaranteed alt text.
+ * numeric dimensions, a guaranteed alt text and a checked focus point.
  */
 export function sanitizeImages(images: unknown, fallbackAlt: string): ImageRef[] {
   if (!Array.isArray(images)) return [];
@@ -24,6 +25,8 @@ export function sanitizeImages(images: unknown, fallbackAlt: string): ImageRef[]
         img.blurDataURL.startsWith("data:image/")
           ? img.blurDataURL
           : undefined,
+      // «مهم‌ترین قسمت عکس»: clamped to 0–100; missing or invalid = centre.
+      focus: sanitizeFocus(img.focus),
     });
   }
   return result;

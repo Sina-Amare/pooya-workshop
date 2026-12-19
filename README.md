@@ -1,11 +1,12 @@
 # Pooya Choob — Carpentry Portfolio Site
 
-**Live demo:** https://pooya-choob.cpt-n3m0.workers.dev (read-only demo on Cloudflare Workers)
+**Live site:** https://pooya-choob.vercel.app
 
 A Persian (RTL) portfolio website for a carpentry / cabinet-making workshop, with a **simple Persian admin panel** for adding categories, works, and photos. Image quality and size are optimized automatically on upload.
 
 - Framework: Next.js 16 (App Router) + Tailwind CSS 4
-- Fonts: Estedad (headings) and Vazirmatn (body) — self-hosted
+- Fonts: Markazi Text (display) and Vazirmatn (UI and body), self-hosted
+- Design: the v3 "dark cinematic atelier" system, documented in [DESIGN.md](DESIGN.md)
 - Storage: Vercel Blob in production; local files in development
 - Hosting: free on Vercel
 

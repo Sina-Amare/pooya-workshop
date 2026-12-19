@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ContactLinkRows, contactLinkItems, FactRow } from "@/components/site/ContactLinks";
 import {
   formatPhone,
   instagramHandle,
@@ -6,35 +7,38 @@ import {
   telHref,
   whatsappHref,
 } from "@/lib/fa";
-import type { SiteSettings } from "@/lib/types";
+import type { ContactLink, SiteSettings } from "@/lib/types";
 
 export type ContactFact = "phone" | "whatsapp" | "instagram" | "hours" | "serviceArea" | "address";
 
-const DEFAULT_FACTS: ContactFact[] = ["whatsapp", "instagram", "hours", "serviceArea", "address"];
+/** Spec order: «تلفن · واتساپ · اینستاگرام · ساعت کاری · محدوده کار · نشانی کارگاه». */
+export const ALL_FACTS: ContactFact[] = ["phone", "whatsapp", "instagram", "hours", "serviceArea", "address"];
 
 interface Props {
   settings: SiteSettings;
-  /** Which rows, in order. Each row renders only if its field is set. */
+  /** Which rows, in order. Each row renders only if its field is set. Default ALL_FACTS. */
   facts?: ContactFact[];
-  /** "light" on wall/white backgrounds, "ink" inside the footer / ink bands. */
-  tone?: "light" | "ink";
+  /** Extra contacts from the admin (settings.contactLinks), appended as rows in the same list. */
+  links?: ContactLink[];
+  /** 2 = two columns from lg, 48px apart (footer; narrower columns would break the hours line). Default 1. */
+  columns?: 1 | 2;
   className?: string;
 }
 
 /**
- * Plain contact facts as a ruled list: label then value, one per row.
- * No pitch, no promises: the same facts the contact page and footer show.
+ * Plain contact facts as a ruled <dl> (spec §5.3): a 1px rule on top, then
+ * one row per fact, label (13px fg-3, 7rem) and value (body, fg). Phone,
+ * WhatsApp, Instagram and the extra links are refined `.link`s. No pitch, no
+ * buttons: the same facts the footer and the contact page show.
  */
 export default function ContactFacts({
   settings,
-  facts = DEFAULT_FACTS,
-  tone = "light",
+  facts = ALL_FACTS,
+  links,
+  columns = 1,
   className,
 }: Props) {
-  const ink = tone === "ink";
-  const linkCls = `underline decoration-1 underline-offset-[5px] ${
-    ink ? "decoration-on-ink-muted hover:text-white" : "decoration-rule-strong hover:text-plaque"
-  }`;
+  const linkCls = "link hit inline-block";
 
   const rows: { key: ContactFact; label: string; value: ReactNode }[] = [];
   for (const key of facts) {
@@ -46,9 +50,7 @@ export default function ContactFacts({
             label: "تلفن",
             value: (
               <a href={telHref(settings.phone)} className={linkCls}>
-                <span dir="ltr" className="[unicode-bidi:isolate]">
-                  {formatPhone(settings.phone)}
-                </span>
+                <span className="ltr">{formatPhone(settings.phone)}</span>
               </a>
             ),
           });
@@ -65,9 +67,7 @@ export default function ContactFacts({
                 rel="noopener noreferrer"
                 className={linkCls}
               >
-                <span dir="ltr" className="[unicode-bidi:isolate]">
-                  {formatPhone(settings.whatsapp)}
-                </span>
+                <span className="ltr">{formatPhone(settings.whatsapp)}</span>
               </a>
             ),
           });
@@ -84,9 +84,7 @@ export default function ContactFacts({
                 rel="noopener noreferrer"
                 className={linkCls}
               >
-                <span dir="ltr" className="[unicode-bidi:isolate]">
-                  {instagramHandle(settings.instagram)}
-                </span>
+                <span className="ltr">{instagramHandle(settings.instagram)}</span>
               </a>
             ),
           });
@@ -103,29 +101,21 @@ export default function ContactFacts({
         break;
     }
   }
-  if (rows.length === 0) return null;
+  const hasLinks = contactLinkItems(links).length > 0;
+  if (rows.length === 0 && !hasLinks) return null;
 
   return (
-    <dl className={className}>
-      {rows.map((row, i) => (
-        <div
-          key={row.key}
-          className={`flex min-h-12 items-center gap-4 py-2 ${
-            i > 0 ? (ink ? "border-t border-ink-line" : "border-t border-rule") : ""
-          }`}
-        >
-          <dt className={`type-small w-[6.5rem] shrink-0 ${ink ? "text-on-ink-muted" : "text-ink-2"}`}>
-            {row.label}
-          </dt>
-          <dd
-            className={`min-w-0 text-base leading-[1.6] font-semibold [overflow-wrap:anywhere] ${
-              ink ? "text-wall" : "text-ink"
-            }`}
-          >
-            {row.value}
-          </dd>
-        </div>
+    <dl
+      className={`grid grid-cols-1 border-t border-hair ${
+        columns === 2 ? "lg:grid-cols-2 lg:gap-x-12" : ""
+      } ${className ?? ""}`}
+    >
+      {rows.map((row) => (
+        <FactRow key={row.key} label={row.label}>
+          {row.value}
+        </FactRow>
       ))}
+      <ContactLinkRows links={links} />
     </dl>
   );
 }

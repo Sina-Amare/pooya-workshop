@@ -62,7 +62,7 @@ const FIELD: Record<
     ltr: true,
   },
   map: {
-    label: "لینک لوکیشن",
+    label: "لینک نقشه",
     hint: "در نشان، بلد یا گوگل‌مپ روی «اشتراک‌گذاری» بزنید، لینک را کپی کنید و اینجا بگذارید.",
     inputMode: "url",
     ltr: true,
@@ -98,7 +98,7 @@ function newId() {
 }
 
 const iconBtn =
-  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-ink transition-colors hover:border-ink disabled:opacity-35";
+  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-espresso transition-colors hover:border-espresso disabled:opacity-35";
 
 export default function ContactLinksEditor({
   links,
@@ -148,7 +148,7 @@ export default function ContactLinksEditor({
           {links.map((link, i) => {
             const field = FIELD[link.kind];
             const href = contactHref(link);
-            // «لوکیشن روی نقشه (نشان / بلد / گوگل‌مپ)» → «لوکیشن روی نقشه» as a title.
+            // «جای کارگاه روی نقشه (نشان، بلد یا گوگل‌مپ)» → «جای کارگاه روی نقشه» as a title.
             const name = CONTACT_KIND_NAMES[link.kind].replace(/\s*\(.*\)$/, "");
             return (
               <li key={link.id} className="rounded-lg border border-line bg-paper p-3 sm:p-4">
@@ -252,7 +252,7 @@ export default function ContactLinksEditor({
                 key={kind}
                 type="button"
                 onClick={() => add(kind)}
-                className={`flex min-h-12 items-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-start text-base font-bold text-ink transition-colors hover:border-copper hover:text-copper ${
+                className={`flex min-h-12 items-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-start text-base font-bold text-espresso transition-colors hover:border-copper hover:text-copper ${
                   kind === "phone" || kind === "map" || kind === "other" ? "col-span-2" : ""
                 }`}
               >
@@ -266,8 +266,8 @@ export default function ContactLinksEditor({
         </div>
       ) : full ? (
         <p className="text-sm leading-6 text-muted">
-          بیشتر از {faNum(MAX_CONTACT_LINKS)} راه ارتباطی نمی‌شود گذاشت. برای افزودن، یکی را
-          حذف کنید.
+          بیشتر از {faNum(MAX_CONTACT_LINKS)} راه ارتباطی نمی‌شود گذاشت. برای گذاشتن راه تازه، اول
+          یکی را حذف کنید.
         </p>
       ) : (
         <button

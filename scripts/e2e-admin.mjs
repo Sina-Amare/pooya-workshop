@@ -189,6 +189,7 @@ try {
 
   let originalPhone = "";
   let originalInstagram = "";
+  let originalExperience = "";
   await step("settings: edit phone, Instagram and experience", async () => {
     await page.goto(`${base}/admin/settings`, { waitUntil: "networkidle" });
     await page.waitForTimeout(600);
@@ -196,6 +197,7 @@ try {
     const instagram = page.getByLabel(/^آیدی اینستاگرام/);
     originalPhone = await phone.inputValue();
     originalInstagram = await instagram.inputValue();
+    originalExperience = await page.getByLabel(/^سال‌های سابقه/).inputValue();
     // typed with Persian digits and spaces, saved as 09121112233
     await phone.fill("۰۹۱۲ ۱۱۱ ۲۲۳۳");
     await page.waitForSelector("text=۰۹۱۲ ۱۱۱ ۲۲۳۳", { timeout: 5000 });
@@ -233,16 +235,18 @@ try {
     expectEqual(links, [{ kind: "telegram", value: "e2e_test" }], "saved contact links");
   });
 
-  await step("settings: delete the contact link and restore phone/Instagram", async () => {
+  await step("settings: delete the contact link and restore phone/Instagram/experience", async () => {
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForTimeout(600);
     await page.getByRole("button", { name: "حذف تلگرام" }).click();
     await page.getByLabel(/^شماره تلفن/).fill(originalPhone);
     await page.getByLabel(/^آیدی اینستاگرام/).fill(originalInstagram);
+    await page.getByLabel(/^سال‌های سابقه/).fill(originalExperience);
     await saveSettings();
     const saved = await savedSettings();
     expectEqual(saved.contactLinks ?? [], [], "contact links after delete");
     expectEqual(saved.instagram, originalInstagram, "instagram restored");
+    expectEqual(saved.experienceYears, originalExperience, "experience restored");
   });
 
   await step("delete test project", async () => {

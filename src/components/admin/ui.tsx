@@ -51,7 +51,7 @@ export function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-base font-bold text-ink">
+      <label htmlFor={id} className="block text-base font-bold text-espresso">
         {label}
         <FieldMark optional={optional} required={required} />
       </label>
@@ -91,7 +91,7 @@ export function FieldError({ id, children }: { id?: string; children: React.Reac
 }
 
 const inputClass =
-  "block w-full min-h-12 rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-base leading-7 text-ink placeholder:text-[#6e7076] transition-colors focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25 aria-[invalid=true]:border-[#a3271b]";
+  "block w-full min-h-12 rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-base leading-7 text-espresso placeholder:text-[#6e7076] transition-colors focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25 aria-[invalid=true]:border-[#a3271b]";
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
@@ -158,12 +158,12 @@ const variants: Record<ButtonVariant, string> = {
   primary:
     "border border-copper bg-copper text-white hover:border-copper-deep hover:bg-copper-deep",
   secondary:
-    "border border-line-strong bg-surface text-ink hover:border-ink",
+    "border border-line-strong bg-surface text-espresso hover:border-espresso",
   danger:
     "border border-[#a3271b]/45 bg-surface text-[#a3271b] hover:border-[#a3271b] hover:bg-[#a3271b] hover:text-white",
   "danger-solid":
     "border border-[#a3271b] bg-[#a3271b] text-white hover:border-[#861f15] hover:bg-[#861f15]",
-  ghost: "border border-transparent text-ink-2 hover:bg-cream hover:text-ink",
+  ghost: "border border-transparent text-muted hover:bg-cream hover:text-espresso",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
@@ -311,7 +311,7 @@ export function Notice({
       className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm leading-7 ${
         tone === "warning"
           ? "border-[#d9b25c] bg-[#fbf3de] text-[#5c4205]"
-          : "border-line bg-cream text-ink"
+          : "border-line bg-cream text-espresso"
       }`}
     >
       <WarningIcon size={18} className="mt-1 shrink-0" />

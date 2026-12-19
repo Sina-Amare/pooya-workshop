@@ -4,6 +4,13 @@ export interface ImageRef {
   height: number;
   alt?: string;
   blurDataURL?: string;
+  /**
+   * The most important spot of the photo, chosen in the admin («تنظیم کادر»):
+   * percentages from the left and from the top (0–100). When a frame crops
+   * the photo (object-fit: cover), this spot stays in view. Missing = centre.
+   * Read it with focusPosition() from src/lib/image-focus.ts.
+   */
+  focus?: { x: number; y: number };
 }
 
 export interface Category {

@@ -54,12 +54,12 @@ export default function ConfirmDialog({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-surface p-5 text-ink shadow-[var(--shadow-card-lg)] backdrop:bg-espresso/50 sm:p-6"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-surface p-5 text-espresso shadow-[var(--shadow-card-lg)] backdrop:bg-espresso/50 sm:p-6"
     >
       <h2 id={titleId} className="text-lg font-extrabold leading-8">
         {title}
       </h2>
-      <p id={descId} className="mt-2 text-base leading-7 text-ink-2">
+      <p id={descId} className="mt-2 text-base leading-7 text-muted">
         {description}
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
