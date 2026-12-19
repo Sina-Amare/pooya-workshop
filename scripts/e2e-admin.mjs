@@ -55,7 +55,7 @@ try {
   });
 
   await step("create category with cover image", async () => {
-    await page.goto(`${base}/admin/categories`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/admin/categories`, { waitUntil: "networkidle" });
     await page.click("text=دسته جدید");
     await page.fill('input[placeholder*="کابینت آشپزخانه"]', TEST_CAT);
     const chooser = page.waitForEvent("filechooser");
@@ -105,7 +105,7 @@ try {
   });
 
   await step("project appears on public works page", async () => {
-    await page.goto(`${base}/works`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/works`, { waitUntil: "networkidle" });
     await page.waitForSelector(`text=${TEST_PROJECT}`, { timeout: 15000 });
   });
 
@@ -117,13 +117,13 @@ try {
   });
 
   await step("category filter shows the project", async () => {
-    await page.goto(`${base}/works`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/works`, { waitUntil: "networkidle" });
     await page.click(`button:has-text("${TEST_CAT}")`);
     await page.waitForSelector(`text=${TEST_PROJECT}`, { timeout: 10000 });
   });
 
   await step("edit project title", async () => {
-    await page.goto(`${base}/admin/projects`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/admin/projects`, { waitUntil: "networkidle" });
     await page.click(`[aria-label="ویرایش ${TEST_PROJECT}"]`);
     await page.waitForSelector('input[placeholder*="آشپزخانه سفید"]', { timeout: 15000 });
     await page.fill('input[placeholder*="آشپزخانه سفید"]', RENAMED_PROJECT);
@@ -133,21 +133,21 @@ try {
   });
 
   await step("settings save roundtrip", async () => {
-    await page.goto(`${base}/admin/settings`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/admin/settings`, { waitUntil: "networkidle" });
     await page.fill('input[placeholder="15"]', "18");
     await page.click("text=ذخیره همه تنظیمات");
     await page.waitForSelector("text=ذخیره شد و روی سایت رفت", { timeout: 15000 });
   });
 
   await step("delete test project", async () => {
-    await page.goto(`${base}/admin/projects`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/admin/projects`, { waitUntil: "networkidle" });
     await page.click(`[aria-label="حذف ${RENAMED_PROJECT}"]`);
     await page.click("text=بله، حذف کن");
     await page.waitForSelector(`text=${RENAMED_PROJECT}`, { state: "hidden", timeout: 15000 });
   });
 
   await step("delete test category", async () => {
-    await page.goto(`${base}/admin/categories`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/admin/categories`, { waitUntil: "networkidle" });
     await page.click(`[aria-label="حذف ${TEST_CAT}"]`);
     await page.click("text=بله، حذف کن");
     await page.waitForSelector(`text=${TEST_CAT}`, { state: "hidden", timeout: 15000 });
