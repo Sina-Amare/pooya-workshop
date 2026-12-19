@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { getContent } from "@/lib/content";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(siteUrl()),
     title: {
       default: `${settings.businessName} — ${settings.tagline}`,
       template: `%s — ${settings.businessName}`,

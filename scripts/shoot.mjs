@@ -29,7 +29,10 @@ const viewports = [
   ["mobile", { width: 390, height: 844 }],
 ];
 
-const browser = await chromium.launch();
+// PW_CHROMIUM: optional path to a Chromium binary (e.g. a pre-installed one).
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+);
 
 for (const [vpName, viewport] of viewports) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });

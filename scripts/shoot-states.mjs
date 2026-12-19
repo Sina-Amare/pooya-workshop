@@ -12,7 +12,10 @@ mkdirSync(outDir, { recursive: true });
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const demoImage = (n) => path.join(root, "public", "demo", n);
 
-const browser = await chromium.launch();
+// PW_CHROMIUM: optional path to a Chromium binary (e.g. a pre-installed one).
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+);
 
 async function snap(page, name) {
   await page.screenshot({ path: path.join(outDir, `${name}.png`), fullPage: false });

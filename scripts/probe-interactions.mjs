@@ -1,7 +1,10 @@
 import { chromium } from "@playwright/test";
 
 const base = "http://localhost:3000";
-const browser = await chromium.launch();
+// PW_CHROMIUM: optional path to a Chromium binary (e.g. a pre-installed one).
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+);
 const out = [];
 const ok = (n) => out.push(`PASS ${n}`);
 const bad = (n, e) => out.push(`FAIL ${n}: ${e}`);
