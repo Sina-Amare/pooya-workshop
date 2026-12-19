@@ -19,18 +19,18 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
     body = await request.json();
   } catch {
-    return jsonError("درخواست نامعتبر است.");
+    return jsonError("چیزی درست به سایت نرسید. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
   }
 
   const content = await getEditableContent();
   const category = content.categories.find((c) => c.id === id);
-  if (!category) return jsonError("دسته‌بندی پیدا نشد.", 404);
+  if (!category) return jsonError("این دسته پیدا نشد؛ شاید قبلاً حذف شده باشد.", 404);
 
   if (body.title !== undefined) {
     const title = body.title.trim();
-    if (!title) return jsonError("نام دسته‌بندی نمی‌تواند خالی باشد.");
+    if (!title) return jsonError("اسم دسته را بنویسید.");
     if (content.categories.some((c) => c.id !== id && c.title === title)) {
-      return jsonError("دسته‌ای با همین نام از قبل وجود دارد.");
+      return jsonError("دسته‌ای با همین اسم هست. اسم دیگری بنویسید.");
     }
     category.title = title;
   }
@@ -66,12 +66,12 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
 
   const content = await getEditableContent();
   const category = content.categories.find((c) => c.id === id);
-  if (!category) return jsonError("دسته‌بندی پیدا نشد.", 404);
+  if (!category) return jsonError("این دسته پیدا نشد؛ شاید قبلاً حذف شده باشد.", 404);
 
   const used = content.projects.filter((p) => p.categoryId === id).length;
   if (used > 0) {
     return jsonError(
-      `این دسته ${faNum(used)} پروژه دارد. اول پروژه‌ها را جابه‌جا یا حذف کنید.`,
+      `این دسته هنوز ${faNum(used)} کار دارد. اول آن کارها را به دسته دیگری ببرید یا حذفشان کنید.`,
       409,
     );
   }

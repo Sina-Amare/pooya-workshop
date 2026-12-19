@@ -10,11 +10,11 @@ export function jsonError(message: string, status = 400) {
 /** Guard for admin API routes: returns a response to short-circuit with, or null. */
 export async function guardAdmin(): Promise<NextResponse | null> {
   if (!(await isAuthenticated())) {
-    return jsonError("برای انجام این کار باید وارد شوید.", 401);
+    return jsonError("برای ادامه، دوباره وارد شوید.", 401);
   }
   if (storageMode() === "readonly") {
     return jsonError(
-      "فضای ذخیره‌سازی هنوز فعال نشده است. در تنظیمات Vercel یک Blob Store بسازید.",
+      "این نسخه از سایت فقط برای دیدن است و تغییرها ذخیره نمی‌شود.",
       503,
     );
   }

@@ -9,7 +9,7 @@ import { storageMode } from "@/lib/storage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "پنل مدیریت",
+  title: { default: "مدیریت سایت", template: "%s | مدیریت سایت" },
   robots: { index: false },
 };
 

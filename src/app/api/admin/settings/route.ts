@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardAdmin, jsonError } from "@/lib/api-utils";
 import { getEditableContent, saveContent } from "@/lib/content";
+import {
+  normalizeInstagram,
+  normalizePhone,
+  sanitizeContactLinks,
+} from "@/lib/contact-links";
 import { sanitizeImages } from "@/lib/project-input";
 import { isDeletableImage, removeImage } from "@/lib/storage";
 import type { SiteSettings } from "@/lib/types";
@@ -30,7 +35,7 @@ export async function PATCH(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return jsonError("درخواست نامعتبر است.");
+    return jsonError("چیزی درست به سایت نرسید. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
   }
 
   const content = await getEditableContent();
@@ -39,14 +44,21 @@ export async function PATCH(request: NextRequest) {
   for (const field of STRING_FIELDS) {
     const value = body[field];
     if (typeof value === "string") {
-      const trimmed = value.trim();
+      let trimmed = value.trim();
+      // Same number or handle however it was typed (Persian digits, +98, @, a profile link…)
+      if (field === "phone" || field === "whatsapp") trimmed = trimmed && normalizePhone(trimmed);
+      if (field === "instagram") trimmed = normalizeInstagram(trimmed);
       if ((field === "businessName" || field === "ownerName" || field === "phone") && !trimmed) {
-        return jsonError("نام کسب‌وکار، نام شما و شماره تماس نمی‌توانند خالی باشند.");
+        return jsonError("اسم سایت، اسم و شماره تلفن را خالی نگذارید.");
       }
       // Cleared fields are stored as "" (not undefined) so they survive JSON
       // serialization and are not resurrected from the seed defaults.
       (settings as unknown as Record<string, unknown>)[field] = trimmed;
     }
+  }
+
+  if (body.contactLinks !== undefined) {
+    settings.contactLinks = sanitizeContactLinks(body.contactLinks);
   }
 
   const oldPortrait = settings.portrait;

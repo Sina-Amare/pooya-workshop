@@ -13,7 +13,6 @@ await fs.mkdir(outDir, { recursive: true });
 // source file -> clean output name
 const MAP = {
   "IMG_4619.PNG": "kitchen-modern-island",
-  "IMG_4620.PNG": "kitchen-white-oak-frame",
   "IMG_4621.PNG": "kitchen-window-bench",
   "IMG_4622.PNG": "kitchen-cream-walnut",
   "IMG_4623.PNG": "kitchen-white-gray",

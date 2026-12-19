@@ -15,12 +15,12 @@ export async function apiFetch<T>(
       ...options,
     });
   } catch {
-    throw new Error("ارتباط با سرور برقرار نشد. اینترنت را بررسی کنید.");
+    throw new Error("اینترنت وصل نیست یا سایت جواب نمی‌دهد. کمی بعد دوباره امتحان کنید.");
   }
 
   if (response.status === 401) {
     window.location.href = "/admin/login";
-    throw new Error("نشست شما منقضی شده؛ دوباره وارد شوید.");
+    throw new Error("برای ادامه، دوباره وارد شوید.");
   }
 
   let data: unknown = null;
@@ -32,7 +32,7 @@ export async function apiFetch<T>(
 
   if (!response.ok) {
     const message =
-      (data as { error?: string } | null)?.error ?? "خطای غیرمنتظره‌ای رخ داد.";
+      (data as { error?: string } | null)?.error ?? "کار انجام نشد. دوباره امتحان کنید.";
     throw new Error(message);
   }
   return data as T;

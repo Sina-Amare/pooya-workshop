@@ -42,7 +42,7 @@ export interface ProjectInput {
 }
 
 export function validateProjectInput(body: ProjectInput): string | null {
-  if (!body.title?.trim()) return "عنوان پروژه را بنویسید.";
-  if (!body.categoryId) return "دسته‌بندی پروژه را انتخاب کنید.";
+  if (!body.title?.trim()) return "اسم کار را بنویسید.";
+  if (!body.categoryId) return "یک دسته انتخاب کنید.";
   return null;
 }

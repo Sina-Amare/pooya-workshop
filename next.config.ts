@@ -10,7 +10,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
       { protocol: "https", hostname: "*.blob.vercel-storage.com" },
     ],
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF encodes slowly on the first request, which visitors
+    // saw as photos arriving late.
+    formats: ["image/webp"],
+    minimumCacheTTL: 2678400, // 31 days
+    // Few, well-spaced widths so phones get small files and caches stay warm.
+    deviceSizes: [640, 828, 1080, 1280, 1600],
+    imageSizes: [96, 128, 256, 384],
+    // next/image uses 75 when no quality is given.
     qualities: [60, 75, 85],
   },
 };

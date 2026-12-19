@@ -13,15 +13,15 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return jsonError("درخواست نامعتبر است.");
+    return jsonError("چیزی درست به سایت نرسید. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
   }
 
   const title = body.title?.trim();
-  if (!title) return jsonError("نام دسته‌بندی را بنویسید.");
+  if (!title) return jsonError("اسم دسته را بنویسید.");
 
   const content = await getEditableContent();
   if (content.categories.some((c) => c.title === title)) {
-    return jsonError("دسته‌ای با همین نام از قبل وجود دارد.");
+    return jsonError("دسته‌ای با همین اسم هست. اسم دیگری بنویسید.");
   }
 
   const category: Category = {
@@ -46,9 +46,9 @@ export async function PUT(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return jsonError("درخواست نامعتبر است.");
+    return jsonError("چیزی درست به سایت نرسید. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
   }
-  if (!Array.isArray(body.ids)) return jsonError("ترتیب نامعتبر است.");
+  if (!Array.isArray(body.ids)) return jsonError("ترتیب ذخیره نشد. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
 
   const content = await getEditableContent();
   const orderMap = new Map(body.ids.map((id, i) => [id, i + 1]));

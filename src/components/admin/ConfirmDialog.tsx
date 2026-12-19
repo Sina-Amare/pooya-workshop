@@ -8,6 +8,9 @@ interface Props {
   title: string;
   description: string;
   confirmLabel?: string;
+  cancelLabel?: string;
+  /** "danger" for deleting, "neutral" for leaving a form etc. */
+  tone?: "danger" | "neutral";
   confirmDisabled?: boolean;
   busy?: boolean;
   onConfirm: () => void;
@@ -16,13 +19,15 @@ interface Props {
 
 /**
  * Native <dialog>-based confirm: focus moves in on open and returns on close,
- * Escape closes, and the background is inert — all provided by the platform.
+ * Escape closes, and the background is inert, all provided by the platform.
  */
 export default function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "بله، حذف کن",
+  confirmLabel = "بله، حذف شود",
+  cancelLabel = "انصراف",
+  tone = "danger",
   confirmDisabled,
   busy,
   onConfirm,
@@ -30,6 +35,7 @@ export default function ConfirmDialog({
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const descId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -42,29 +48,33 @@ export default function ConfirmDialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      aria-describedby={descId}
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-2xl bg-surface p-6 text-ink shadow-[var(--shadow-card-lg)] backdrop:bg-espresso/40 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-surface p-5 text-ink shadow-[var(--shadow-card-lg)] backdrop:bg-espresso/50 sm:p-6"
     >
-      <h2 id={titleId} className="font-display text-lg font-bold">
+      <h2 id={titleId} className="text-lg font-extrabold leading-8">
         {title}
       </h2>
-      <p className="mt-2 text-[0.88rem] leading-7 text-muted">{description}</p>
-      <div className="mt-6 flex gap-3">
-        <Button
-          variant="danger"
-          busy={busy}
-          disabled={confirmDisabled}
-          onClick={onConfirm}
-          className="flex-1"
-        >
-          {confirmLabel}
-        </Button>
-        <Button variant="secondary" onClick={onClose} className="flex-1" autoFocus>
-          انصراف
+      <p id={descId} className="mt-2 text-base leading-7 text-ink-2">
+        {description}
+      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        {!confirmDisabled && (
+          <Button
+            variant={tone === "danger" ? "danger-solid" : "primary"}
+            busy={busy}
+            onClick={onConfirm}
+            className="sm:flex-1"
+          >
+            {confirmLabel}
+          </Button>
+        )}
+        <Button variant="secondary" onClick={onClose} className="sm:flex-1" autoFocus>
+          {confirmDisabled ? "باشه" : cancelLabel}
         </Button>
       </div>
     </dialog>

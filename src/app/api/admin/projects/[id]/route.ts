@@ -17,21 +17,21 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
     body = await request.json();
   } catch {
-    return jsonError("درخواست نامعتبر است.");
+    return jsonError("چیزی درست به سایت نرسید. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
   }
 
   const content = await getEditableContent();
   const project = content.projects.find((p) => p.id === id);
-  if (!project) return jsonError("پروژه پیدا نشد.", 404);
+  if (!project) return jsonError("این کار پیدا نشد؛ شاید قبلاً حذف شده باشد.", 404);
 
   if (body.title !== undefined) {
     const title = body.title.trim();
-    if (!title) return jsonError("عنوان پروژه نمی‌تواند خالی باشد.");
+    if (!title) return jsonError("اسم کار را بنویسید.");
     project.title = title;
   }
   if (body.categoryId !== undefined) {
     if (!content.categories.some((c) => c.id === body.categoryId)) {
-      return jsonError("دسته‌بندی انتخاب‌شده وجود ندارد.");
+      return jsonError("دسته‌ای که انتخاب کرده‌اید دیگر نیست. صفحه را تازه کنید و دسته را دوباره انتخاب کنید.");
     }
     project.categoryId = body.categoryId;
   }
@@ -68,7 +68,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
 
   const content = await getEditableContent();
   const project = content.projects.find((p) => p.id === id);
-  if (!project) return jsonError("پروژه پیدا نشد.", 404);
+  if (!project) return jsonError("این کار پیدا نشد؛ شاید قبلاً حذف شده باشد.", 404);
 
   content.projects = content.projects.filter((p) => p.id !== id);
   content.projects.forEach((p, i) => {

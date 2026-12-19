@@ -1,8 +1,6 @@
-import FloatingContact from "@/components/site/FloatingContact";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
 import { getContent } from "@/lib/content";
-import { phoneHref, whatsappHref } from "@/lib/fa";
 
 export default async function SiteLayout({
   children,
@@ -11,24 +9,31 @@ export default async function SiteLayout({
   const { settings } = content;
   return (
     <>
+      {/* Lalezar (wordmark, H1s, plaque digits) is on every public page; React hoists this into <head>. */}
+      <link
+        rel="preload"
+        href="/fonts/lalezar-arabic-400-normal.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-lg focus:bg-espresso focus:px-4 focus:py-2.5 focus:font-semibold focus:text-bone"
+        data-skip-link=""
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-[6px] focus:bg-ink focus:px-4 focus:py-2.5 focus:font-semibold focus:text-white"
       >
-        پرش به محتوای اصلی
+        رفتن به محتوای اصلی
       </a>
       <Header
         businessName={settings.businessName}
-        tagline={settings.tagline}
         phone={settings.phone}
+        hours={settings.hours}
+        categories={content.categories.map((c) => ({ title: c.title, slug: c.slug }))}
       />
-      <main id="main" className="min-h-[60vh]">{children}</main>
+      <main id="main" className="min-h-[60vh]">
+        {children}
+      </main>
       <Footer settings={settings} categories={content.categories} />
-      <FloatingContact
-        whatsapp={settings.whatsapp}
-        phoneHref={phoneHref(settings.phone)}
-        whatsappHref={settings.whatsapp ? whatsappHref(settings.whatsapp) : undefined}
-      />
     </>
   );
 }

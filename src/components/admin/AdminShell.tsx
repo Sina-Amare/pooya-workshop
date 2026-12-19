@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   EyeIcon,
-  HomeIcon,
+  GridIcon,
   ImageIcon,
   LogOutIcon,
-  SettingsIcon,
-  WarningIcon,
-} from "@/components/icons";
+  UserIcon,
+} from "@/components/admin/icons";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { hasUnsavedChanges, Notice, Spinner } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
 import type { StorageMode } from "@/lib/storage";
 
@@ -21,9 +23,9 @@ interface Props {
 }
 
 const NAV = [
-  { href: "/admin", label: "خانه", icon: HomeIcon, exact: true },
-  { href: "/admin/projects", label: "کارهای من", icon: ImageIcon },
-  { href: "/admin/settings", label: "مشخصات و تماس", icon: SettingsIcon },
+  { href: "/admin/projects", label: "کارها", icon: ImageIcon },
+  { href: "/admin/categories", label: "دسته‌ها", icon: GridIcon },
+  { href: "/admin/settings", label: "تماس و معرفی", icon: UserIcon },
 ];
 
 export default function AdminShell({
@@ -34,54 +36,77 @@ export default function AdminShell({
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  // Where the person wanted to go while a form still had unsaved changes.
+  const [pending, setPending] = useState<string | null>(null);
 
   async function logout() {
+    setLeaving(true);
     try {
       await apiFetch("/api/admin/logout", { method: "POST" });
+    } catch {
+      // Even if the request failed, go to the login page.
     } finally {
       router.push("/admin/login");
       router.refresh();
     }
   }
 
-  const isActive = (item: (typeof NAV)[number]) =>
-    item.exact ? pathname === item.href : pathname.startsWith(item.href);
+  const isActive = (item: (typeof NAV)[number]) => pathname.startsWith(item.href);
+
+  /** Ask before leaving a form with unsaved changes; "logout" means خروج. */
+  function guard(e: React.MouseEvent, target: string) {
+    if (target === pathname || !hasUnsavedChanges()) return false;
+    e.preventDefault();
+    setPending(target);
+    return true;
+  }
+
+  // The work editor is a focused screen with its own save bar: no tab bar.
+  const inEditor = /^\/admin\/projects\/[^/]+$/.test(pathname);
 
   return (
-    <div className="min-h-dvh bg-paper">
+    <div
+      className={`min-h-dvh bg-paper ${
+        inEditor ? "[--admin-nav-h:0px]" : "[--admin-nav-h:4.25rem] md:[--admin-nav-h:0px]"
+      }`}
+    >
       <header className="border-b border-line bg-surface">
         <div className="container-site flex h-16 items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-md bg-espresso font-display text-lg font-bold text-bone">
-              پ
-            </span>
-            <div className="leading-tight">
-              <p className="font-display font-bold">{businessName}</p>
-              <p className="text-[0.7rem] text-muted">پنل مدیریت</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
+          <Link
+            href="/admin/projects"
+            onClick={(e) => guard(e, "/admin/projects")}
+            className="min-w-0 leading-tight"
+          >
+            <span className="block truncate text-lg font-extrabold">{businessName}</span>
+            <span className="block text-sm text-muted">مدیریت سایت</span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-1">
+            <a
               href="/"
               target="_blank"
-              aria-label="مشاهده سایت"
-              className="flex items-center gap-2 rounded-lg border border-line-strong px-3.5 py-2 text-[0.85rem] font-semibold transition-colors hover:border-copper/60 hover:text-copper"
+              rel="noopener"
+              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-copper transition-colors hover:bg-cream"
             >
-              <EyeIcon size={16} />
-              <span className="hidden sm:inline">مشاهده سایت</span>
-            </Link>
+              <EyeIcon size={19} />
+              دیدن سایت
+            </a>
             <button
               type="button"
-              onClick={logout}
-              aria-label="خروج از پنل"
-              className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-[0.85rem] font-semibold text-muted transition-colors hover:text-[#a03325]"
+              onClick={(e) => {
+                if (!guard(e, "logout")) logout();
+              }}
+              disabled={leaving}
+              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-ink-2 transition-colors hover:bg-cream hover:text-ink"
             >
-              <LogOutIcon size={16} />
-              <span className="hidden sm:inline">خروج</span>
+              {leaving ? <Spinner /> : <LogOutIcon size={19} />}
+              خروج
             </button>
           </div>
         </div>
-        <nav className="container-site -mb-px flex gap-1 overflow-x-auto" aria-label="بخش‌های مدیریت">
+
+        {/* Tabs under the header from tablet width up */}
+        <nav className="container-site -mb-px hidden gap-1 md:flex" aria-label="بخش‌های مدیریت">
           {NAV.map((item) => {
             const active = isActive(item);
             const Icon = item.icon;
@@ -89,14 +114,15 @@ export default function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={(e) => guard(e, item.href)}
                 aria-current={active ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-[0.9rem] font-semibold transition-colors ${
+                className={`flex min-h-12 items-center gap-2 border-b-[3px] px-4 text-base font-bold transition-colors ${
                   active
                     ? "border-copper text-copper"
-                    : "border-transparent text-muted hover:text-ink"
+                    : "border-transparent text-ink-2 hover:text-ink"
                 }`}
               >
-                <Icon size={17} />
+                <Icon size={19} />
                 {item.label}
               </Link>
             );
@@ -107,23 +133,78 @@ export default function AdminShell({
       {(storageMode === "readonly" || usingDefaultPassword) && (
         <div className="container-site mt-4 space-y-2">
           {storageMode === "readonly" && (
-            <p className="flex items-start gap-2.5 rounded-xl border border-copper/35 bg-[#f7efdf] px-4 py-3 text-[0.85rem] leading-7 text-[#6e4218]">
-              <WarningIcon size={18} className="mt-1 shrink-0 text-copper" />
-              این نسخه نمایشی است و ذخیره تغییرات در آن غیرفعال است؛ می‌توانید همه
-              بخش‌های پنل را ببینید.
-            </p>
+            <Notice tone="warning">
+              این نسخه از سایت فقط برای دیدن است و تغییرها ذخیره نمی‌شود.
+            </Notice>
           )}
           {usingDefaultPassword && (
-            <p className="flex items-start gap-2.5 rounded-xl border border-copper/35 bg-[#f7efdf] px-4 py-3 text-[0.85rem] leading-7 text-[#6e4218]">
-              <WarningIcon size={18} className="mt-1 shrink-0 text-copper" />
-              با رمز پیش‌فرض حالت توسعه وارد شده‌اید؛ این پیام روی سایت اصلی نمایش
-              داده نمی‌شود. قبل از انتشار، یک رمز اختصاصی (ADMIN_PASSWORD) تنظیم کنید.
-            </p>
+            <Notice>
+              این نسخه آزمایشی روی کامپیوتر سازنده سایت است و با رمز آزمایشی باز شده.
+              این پیام در سایت اصلی دیده نمی‌شود.
+            </Notice>
           )}
         </div>
       )}
 
-      <main className="container-site py-6 md:py-8">{children}</main>
+      <main
+        className={`container-site pt-5 md:pt-8 md:pb-16 ${
+          inEditor ? "pb-0" : "pb-[calc(var(--admin-nav-h)+2rem)]"
+        }`}
+      >
+        {children}
+      </main>
+
+      {/* Phone tab bar: always within thumb reach */}
+      {!inEditor && (
+        <nav
+          aria-label="بخش‌های مدیریت"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+          <ul className="grid h-[4.25rem] grid-cols-3">
+            {NAV.map((item) => {
+              const active = isActive(item);
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={(e) => guard(e, item.href)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex h-full flex-col items-center justify-center gap-0.5 text-sm font-bold transition-colors ${
+                      active ? "text-copper" : "text-ink-2"
+                    }`}
+                  >
+                    <span
+                      className={`grid h-7 w-12 place-items-center rounded-full ${
+                        active ? "bg-copper/10" : ""
+                      }`}
+                    >
+                      <Icon size={21} />
+                    </span>
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+
+      <ConfirmDialog
+        open={pending !== null}
+        tone="danger"
+        title="بدون ذخیره بیرون می‌روید؟"
+        description="تغییرها هنوز ذخیره نشده‌اند. اگر بیرون بروید، از بین می‌روند."
+        confirmLabel="بیرون رفتن"
+        cancelLabel="ماندن"
+        onConfirm={() => {
+          const target = pending;
+          setPending(null);
+          if (target === "logout") logout();
+          else if (target) router.push(target);
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

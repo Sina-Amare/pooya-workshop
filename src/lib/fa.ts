@@ -1,3 +1,5 @@
+import type { SiteSettings } from "./types";
+
 const FA_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
 /** Convert any latin digits in a string/number to Persian digits. */
@@ -12,7 +14,7 @@ export function enNum(value: string): string {
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 }
 
-/** Normalize a phone number for use in tel:/wa.me links. */
+/** Normalize a phone number to international form (+98…) for tel:/wa.me links. */
 export function phoneHref(phone: string): string {
   const digits = enNum(phone).replace(/[^\d+]/g, "");
   if (digits.startsWith("+")) return digits;
@@ -21,20 +23,79 @@ export function phoneHref(phone: string): string {
   return `+98${digits}`;
 }
 
-/** wa.me link from a phone number, with a prefilled greeting so the chat never starts blank. */
-export function whatsappHref(
-  phone: string,
-  text = "سلام، می‌خواهم درباره یک پروژه مشورت بگیرم.",
-): string {
-  const number = phoneHref(phone).replace("+", "");
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+/** Full `tel:` href for a phone number. */
+export function telHref(phone: string): string {
+  return `tel:${phoneHref(phone)}`;
 }
 
-/** Group phone digits for display: 0912 345 6789 (in Persian digits). */
+/** wa.me link for a phone number. The chat opens with a plain «سلام». */
+export function whatsappHref(phone: string, text = "سلام"): string {
+  const number = phoneHref(phone).replace("+", "");
+  return text
+    ? `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/${number}`;
+}
+
+/** Group phone digits for display: ۰۹۱۲ ۳۴۵ ۶۷۸۹ (Persian digits). Render it
+ *  inside <span dir="ltr" className="[unicode-bidi:isolate]">. */
 export function formatPhone(phone: string): string {
   const digits = enNum(phone).replace(/\D/g, "");
   if (digits.length === 11 && digits.startsWith("09")) {
     return faNum(`${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`);
   }
   return faNum(phone);
+}
+
+/** Bare Instagram username from whatever the admin typed (@name, a URL…). */
+function instagramUser(handle: string): string {
+  return handle
+    .trim()
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+    .replace(/^@/, "")
+    .replace(/[/?#].*$/, "");
+}
+
+/** Instagram profile URL. */
+export function instagramUrl(handle: string): string {
+  return `https://instagram.com/${instagramUser(handle)}`;
+}
+
+/** Instagram handle for display: «@pooyachoob» (Latin; render with dir="ltr"). */
+export function instagramHandle(handle: string): string {
+  return `@${instagramUser(handle)}`;
+}
+
+/** A count with its noun in Persian digits: faCount(24) → «۲۴ کار». */
+export function faCount(n: number, noun = "کار"): string {
+  return `${faNum(n)} ${noun}`;
+}
+
+/** Join non-empty items with the Persian comma: «ام‌دی‌اف مات، صفحه چوبی». */
+export function joinFa(items: (string | undefined | null | false)[], sep = "، "): string {
+  return items.filter(Boolean).join(sep);
+}
+
+/** Split a multi-paragraph field (blank-line separated) into paragraphs. */
+export function paragraphs(text: string | undefined): string[] {
+  return (text ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/** Current year in the Persian calendar, in Persian digits: «۱۴۰۵». */
+export function jalaliYear(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn", {
+    year: "numeric",
+  }).formatToParts(date);
+  return faNum(parts.find((p) => p.type === "year")?.value ?? "");
+}
+
+/** Default meta description, built from owner-editable fields:
+ *  «نمونه‌کارهای پویا چوب، ساخت کابینت و کمد دیواری در تهران؛ با عکس و شرح هر کار.» */
+export function siteDescription(settings: Pick<SiteSettings, "businessName" | "tagline">): string {
+  const tagline = settings.tagline.trim().replace(/[.،؛]+$/, "");
+  return tagline
+    ? `نمونه‌کارهای ${settings.businessName}، ${tagline}؛ با عکس و شرح هر کار.`
+    : `نمونه‌کارهای ${settings.businessName}؛ با عکس و شرح هر کار.`;
 }

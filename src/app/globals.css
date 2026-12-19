@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* ---------- Fonts (self-hosted, variable) ---------- */
+/* ---------- Fonts (self-hosted) ---------- */
 
+/* Body / UI face: Vazirmatn (variable, 100–900). */
 @font-face {
   font-family: "Vazirmatn Variable";
   font-style: normal;
@@ -18,21 +19,16 @@
   src: url("/fonts/vazirmatn-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212;
 }
+/* Sign face: Lalezar (single weight 400, Persian/Arabic glyphs only; Latin,
+   spaces and « » fall back to Vazirmatn). Used only through the `sign`
+   utility: wordmark, page H1s, plaque digits. */
 @font-face {
-  font-family: "Estedad Variable";
+  font-family: "Lalezar";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("/fonts/estedad-arabic-wght-normal.woff2") format("woff2-variations");
+  font-weight: 400;
+  src: url("/fonts/lalezar-arabic-400-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E, U+2010-2011;
-}
-@font-face {
-  font-family: "Estedad Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("/fonts/estedad-latin-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212;
 }
 
 /* ---------- Design tokens ---------- */
@@ -41,39 +37,59 @@
   --font-body:
     "Vazirmatn Variable", Vazirmatn, ui-sans-serif, system-ui, "Segoe UI",
     Tahoma, sans-serif;
-  --font-display: "Estedad Variable", "Vazirmatn Variable", Vazirmatn, sans-serif;
+  /* Admin headings use font-display: keep it on Vazirmatn (never Lalezar). */
+  --font-display:
+    "Vazirmatn Variable", Vazirmatn, ui-sans-serif, system-ui, "Segoe UI",
+    Tahoma, sans-serif;
+  --font-sign: "Lalezar", "Vazirmatn Variable", sans-serif;
 
-  /* Warm paper & wood palette */
-  --color-paper: #f8f4ed;
-  --color-cream: #f0e9dd;
-  --color-surface: #fffdf9;
-  --color-ink: #251e15;
-  --color-ink-2: #4c4136;
-  --color-muted: #6d5f4b;
-  --color-line: #e5dbcb;
-  --color-line-strong: #d3c5af;
-  --color-copper: #a05c2c;
-  --color-copper-deep: #7d4620;
-  --color-espresso: #1e1811;
-  --color-espresso-2: #2b231a;
-  --color-bone: #efe7da;
-  --color-bone-dim: #c9bda9;
+  /* Public palette: plaster wall, ink, Tehran enamel-plaque blue */
+  --color-wall: #f5f4f0;
+  --color-tile: #eae8e2;
+  --color-ink: #151619;
+  --color-ink-2: #45474d;
+  --color-rule: #d6d3cc;
+  --color-rule-strong: #8e8b84;
+  --color-plaque: #1e4c9a;
+  --color-plaque-deep: #173d7d;
+  --color-on-ink-muted: #a9abb1;
+  --color-ink-line: #3a3c42;
 
-  --shadow-card: 0 1px 2px rgba(64, 48, 28, 0.06), 0 8px 24px rgba(64, 48, 28, 0.07);
-  --shadow-card-lg: 0 2px 4px rgba(64, 48, 28, 0.08), 0 20px 48px rgba(64, 48, 28, 0.14);
+  /* Admin aliases (old token names, new values) */
+  --color-paper: #f5f4f0;
+  --color-surface: #ffffff;
+  --color-cream: #eae8e2;
+  --color-muted: #45474d;
+  --color-line: #d6d3cc;
+  --color-line-strong: #8e8b84;
+  --color-copper: #1e4c9a;
+  --color-copper-deep: #173d7d;
+  --color-espresso: #151619;
+  --color-espresso-2: #26282d;
+  --color-bone: #f5f4f0;
+  --color-bone-dim: #a9abb1;
 
-  --radius-photo: 0.625rem;
+  /* Kept for the admin only (public pages use no shadows). */
+  --shadow-card: 0 0 0 1px rgb(21 22 25 / 0.08);
+  --shadow-card-lg: 0 0 0 1px rgb(21 22 25 / 0.1), 0 12px 32px rgb(21 22 25 / 0.12);
+
+  /* Public shapes: rounded-img / rounded-btn / rounded-plaque */
+  --radius-img: 3px;
+  --radius-btn: 8px;
+  --radius-plaque: 10px;
 }
 
 /* ---------- Base ---------- */
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   font-family: var(--font-body);
-  background: var(--color-paper);
+  background: var(--color-wall);
   color: var(--color-ink);
   line-height: 1.85;
   text-rendering: optimizeLegibility;
@@ -86,20 +102,22 @@ p {
 }
 
 ::selection {
-  background: var(--color-copper);
+  background: var(--color-plaque);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-copper);
+  outline: 3px solid var(--color-plaque);
   outline-offset: 3px;
-  border-radius: 2px;
+}
+
+/* On dark (ink) areas the focus ring turns white. Add `on-ink` to the
+   dark container (footer, mobile menu, any ink band). */
+.on-ink :focus-visible {
+  outline-color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
@@ -107,47 +125,325 @@ p {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+  .plaque-link:active,
+  .btn:active {
+    transform: none !important;
+  }
 }
 
-/* ---------- Reusable pieces ---------- */
+/* ---------- Layout ---------- */
 
+/* Page container: 16px side padding on phones, 24px from 640px, 40px from
+   1024px; content max 75rem (1200px). Also used by the admin. */
 @utility container-site {
   width: 100%;
-  max-width: 76rem;
+  max-width: 75rem;
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: 1rem;
   @media (width >= 40rem) {
-    padding-inline: 2rem;
+    padding-inline: 1.5rem;
   }
   @media (width >= 64rem) {
     padding-inline: 2.5rem;
   }
 }
 
+/* Horizontal scroll rows (filter chips, strips) without a visible scrollbar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- Type ---------- */
+
+/* Lalezar sign lettering. Never bold, never below 22px, never inside
+   overflow-hidden / line-clamp, never for Latin text or « ». */
+@utility sign {
+  font-family: var(--font-sign);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+/* Wordmark «پویا چوب»: Lalezar 26px → 28px (md). */
+@utility type-wordmark {
+  font-family: var(--font-sign);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.625rem;
+  line-height: 1;
+  white-space: nowrap;
+  @media (width >= 48rem) {
+    font-size: 1.75rem;
+  }
+}
+
+/* Home H1: Lalezar 28–34px on phones → 44px (sm) → 56px (lg). */
+@utility type-hero {
+  font-family: var(--font-sign);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: clamp(1.75rem, 8.6vw, 2.125rem);
+  line-height: 1.22;
+  text-wrap: balance;
+  @media (width >= 40rem) {
+    font-size: 2.75rem;
+    line-height: 1.18;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.5rem;
+    line-height: 1.15;
+  }
+}
+
+/* Page H1 (works / about / contact / project / 404): Lalezar 32px → 40px (sm) → 52px (lg). */
+@utility type-h1 {
+  font-family: var(--font-sign);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 2rem;
+  line-height: 1.25;
+  text-wrap: balance;
+  @media (width >= 40rem) {
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.25rem;
+    line-height: 1.15;
+  }
+}
+
+/* H2: Vazirmatn 800, 24px → 32px (lg). */
+@utility type-h2 {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.45;
+  text-wrap: balance;
+  @media (width >= 64rem) {
+    font-size: 2rem;
+    line-height: 1.4;
+  }
+}
+
+/* H3 / list-item titles: Vazirmatn 700, 17px → 18px (lg). */
+@utility type-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: balance;
+  @media (width >= 64rem) {
+    font-size: 1.125rem;
+  }
+}
+
+/* Lead / intro paragraph: 17px/1.85 → 20px/1.9 (lg). */
+@utility type-lead {
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  text-wrap: pretty;
+  @media (width >= 64rem) {
+    font-size: 1.25rem;
+    line-height: 1.9;
+  }
+}
+
+/* Body text: 16px/1.85 → 17px/1.9 (lg). */
+@utility type-body {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.85;
+  text-wrap: pretty;
+  @media (width >= 64rem) {
+    font-size: 1.0625rem;
+    line-height: 1.9;
+  }
+}
+
+/* Captions, labels, card titles: 600 15px/1.5. */
+@utility type-caption {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Small print (materials line, dt labels, breadcrumb, hours): 400 14px/1.6.
+   14px is the minimum text size anywhere. */
+@utility type-small {
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Admin headings (kept names, now Vazirmatn). */
 @utility heading-display {
   font-family: var(--font-display);
-  font-weight: 650;
-  line-height: 1.3;
+  font-weight: 800;
+  line-height: 1.35;
   text-wrap: balance;
 }
 
 @utility heading-section {
   font-family: var(--font-display);
-  font-weight: 620;
-  line-height: 1.35;
+  font-weight: 700;
+  line-height: 1.4;
   text-wrap: balance;
 }
+
+/* ---------- Links & buttons ---------- */
+
+/* Blue text link with a 2px underline. */
+@utility link {
+  color: var(--color-plaque);
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition: color 150ms ease;
+  &:hover {
+    color: var(--color-plaque-deep);
+  }
+}
+
+/* Button base: 52px tall, 8px radius, bold 15px. Combine with btn-ink,
+   btn-outline or btn-outline-light. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: center;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Filled ink button (white text). */
+@utility btn-ink {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+  &:hover {
+    background-color: #26282d;
+    border-color: #26282d;
+  }
+}
+
+/* 2px ink outline button on light backgrounds. */
+@utility btn-outline {
+  background-color: transparent;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  &:hover {
+    background-color: var(--color-ink);
+    color: #fff;
+  }
+}
+
+/* 2px light outline button on ink backgrounds. */
+@utility btn-outline-light {
+  background-color: transparent;
+  border-color: var(--color-wall);
+  color: #fff;
+  &:hover {
+    background-color: var(--color-wall);
+    color: var(--color-ink);
+  }
+}
+
+/* ---------- Plaque (Tehran blue enamel house plate) ---------- */
+
+/* The enamel look only: blue plate, 10px radius, white ring inset from the
+   edge. Tune the ring with --ring-at (inset, default 5px) and --ring-w
+   (thickness, default 2px), e.g. class "[--ring-at:6px] [--ring-w:3px]".
+   PhonePlaque uses it; the 404 house plaque can use it directly. Keep the ring: on ink backgrounds it is what
+   makes the plate readable as a control. */
+@utility plaque-plate {
+  background-color: var(--plate, var(--color-plaque));
+  color: #fff;
+  border-radius: var(--radius-plaque);
+  box-shadow:
+    inset 0 0 0 var(--ring-at, 5px) var(--plate, var(--color-plaque)),
+    inset 0 0 0 calc(var(--ring-at, 5px) + var(--ring-w, 2px)) #fff;
+}
+
+/* Interactive plaque (link): darker plate on hover, slight press. */
+@utility plaque-link {
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 120ms ease;
+  &:hover {
+    --plate: var(--color-plaque-deep);
+  }
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* ---------- Images ---------- */
+
+/* A photo box sized to the photo: keeps the photo's own aspect ratio and
+   derives its width from a max height, centred, so no photo is taller than
+   the screen (75svh on phones, min(80vh, 720px) from 1024px). Set --ar to
+   width/height (a number) and optionally --mh / --mh-lg to change the caps.
+   PhotoBox / photoBoxStyle() set these for you. */
+@utility photo-box {
+  position: relative;
+  aspect-ratio: var(--ar, 1.3333);
+  width: min(100%, calc(var(--mh, 75svh) * var(--ar, 1.3333)));
+  margin-inline: auto;
+  background-color: var(--color-tile);
+  @media (width >= 64rem) {
+    width: min(100%, calc(var(--mh-lg, min(80vh, 720px)) * var(--ar, 1.3333)));
+  }
+}
+
+/* ---------- Mobile menu ---------- */
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.menu-overlay {
+  animation: menu-in 150ms ease-out;
+}
+
+/* ---------- PhotoSwipe lightbox ---------- */
 
 /* PhotoSwipe has no RTL support: force its internal layout to LTR so the
    slide track and counter position correctly (arrows still work both ways). */
 .pswp {
   direction: ltr;
+  --pswp-bg: #151619;
 }
 
-/* Unify lightbox controls as chips so they stay visible over light photos. */
+/* Lightbox controls as dark chips so they stay visible over light photos. */
 .pswp__button {
-  border-radius: 0.625rem;
-  background: rgba(30, 24, 17, 0.55) !important;
+  border-radius: 6px;
+  background: rgba(21, 22, 25, 0.78) !important;
   margin: 4px;
 }
 .pswp__button--arrow {
@@ -155,15 +451,17 @@ p {
   height: 56px;
 }
 .pswp__counter {
-  background: rgba(30, 24, 17, 0.55);
-  border-radius: 0.625rem;
+  background: rgba(21, 22, 25, 0.78);
+  border-radius: 6px;
   height: auto;
   padding: 6px 12px;
   margin: 12px;
   font-family: var(--font-body);
+  font-size: 14px;
+  opacity: 1;
 }
 
-/* Form fields draw their own copper focus border; the global outline would
+/* Form fields draw their own focus border; the global outline would
    double up (this un-layered rule is needed to beat the base :focus-visible). */
 input:focus-visible,
 textarea:focus-visible,
@@ -171,60 +469,21 @@ select:focus-visible {
   outline: none;
 }
 
-/* Hairline ring above photos so images blend into light backgrounds */
-.photo-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(30, 24, 17, 0.08);
-  pointer-events: none;
-}
+/* ---------- Deprecated (old pages only; delete once unused) ---------- */
 
-/* Small labelled rule above section titles */
-@utility eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--color-copper);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.eyebrow::before {
-  content: "";
-  width: 2rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.7;
-}
-
-/* Photo frame: consistent treatment for every photograph on the site */
+/* Old photo container. New code: a plain `relative overflow-hidden
+   rounded-img bg-tile` box, or PhotoBox. */
 @utility photo-frame {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-photo);
-  background: var(--color-cream);
-  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(30, 24, 17, 0.07);
+  border-radius: var(--radius-img);
+  background: var(--color-tile);
 }
 
-/* Scroll reveal (activated by <Reveal/>). Content stays visible without JS. */
-@media (scripting: enabled) {
-  .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 700ms cubic-bezier(0.2, 0.6, 0.2, 1),
-      transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-  .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
+/* Old eyebrow label (banned in new code). */
+@utility eyebrow {
+  display: block;
+  color: var(--color-ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
 }

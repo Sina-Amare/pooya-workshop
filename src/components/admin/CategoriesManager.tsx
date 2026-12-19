@@ -2,21 +2,33 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import {
+  CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
+  ExternalIcon,
   GridIcon,
   PencilIcon,
   PlusIcon,
+  SortIcon,
   TrashIcon,
-} from "@/components/icons";
-import ConfirmDialog from "@/components/admin/ConfirmDialog";
+} from "@/components/admin/icons";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { useToast } from "@/components/admin/Toast";
-import { Button, Card, Field, TextInput } from "@/components/admin/ui";
+import {
+  Button,
+  Field,
+  PageHeader,
+  Spinner,
+  TextArea,
+  TextInput,
+  useUnsavedWarning,
+} from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
 import { faNum } from "@/lib/fa";
+import { categoryHref } from "@/lib/routes";
 import type { Category, Project } from "@/lib/types";
 
 interface Props {
@@ -25,36 +37,77 @@ interface Props {
 }
 
 interface EditorState {
-  id: string | null; // null = creating
+  id: string | null; // null = a new category
   title: string;
   description: string;
   cover: Category["cover"];
 }
+
+const SAVE_FAILED = "ذخیره نشد. اینترنت را نگاه کنید و دوباره امتحان کنید.";
 
 export default function CategoriesManager({ initialCategories, projects }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [categories, setCategories] = useState(initialCategories);
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [titleError, setTitleError] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
+  const [orderSaved, setOrderSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Category | null>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
 
-  const projectCount = (id: string) =>
-    projects.filter((p) => p.categoryId === id).length;
+  const projectCount = (id: string) => projects.filter((p) => p.categoryId === id).length;
+
+  const original = editor?.id ? categories.find((c) => c.id === editor.id) : undefined;
+  const editorDirty = Boolean(
+    editor &&
+      (editor.title !== (original?.title ?? "") ||
+        editor.description !== (original?.description ?? "") ||
+        editor.cover?.src !== original?.cover?.src),
+  );
+  useUnsavedWarning(editorDirty || uploading);
+
+  // Bring the open editor into view (it opens in place of its row), only when
+  // a different editor opens, not on every keystroke.
+  const editorKey = editor ? (editor.id ?? "new") : null;
+  useEffect(() => {
+    if (editorKey) editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [editorKey]);
+
+  function openEditor(category: Category | null) {
+    setTitleError("");
+    setEditor(
+      category
+        ? {
+            id: category.id,
+            title: category.title,
+            description: category.description ?? "",
+            cover: category.cover,
+          }
+        : { id: null, title: "", description: "", cover: undefined },
+    );
+  }
 
   async function persistOrder(next: Category[]) {
     const previous = categories;
     setCategories(next);
     setSavingOrder(true);
+    setOrderSaved(false);
     try {
       await apiFetch("/api/admin/categories", {
         method: "PUT",
         body: JSON.stringify({ ids: next.map((c) => c.id) }),
       });
+      setOrderSaved(true);
       router.refresh();
     } catch (error) {
-      toast(error instanceof Error ? error.message : "ترتیب ذخیره نشد؛ دوباره امتحان کنید.", "error");
+      toast(
+        error instanceof Error ? error.message : "ترتیب ذخیره نشد. دوباره امتحان کنید.",
+        "error",
+      );
       setCategories(previous);
     } finally {
       setSavingOrder(false);
@@ -72,28 +125,27 @@ export default function CategoriesManager({ initialCategories, projects }: Props
 
   async function save() {
     if (!editor) return;
+    if (uploading) {
+      toast("چند لحظه صبر کنید تا فرستادن عکس تمام شود، بعد ذخیره کنید.", "error");
+      return;
+    }
     if (!editor.title.trim()) {
-      toast("اسم دسته را بنویسید.", "error");
+      setTitleError("اسم دسته را بنویسید.");
+      document.getElementById("category-title")?.focus();
       return;
     }
     setBusy(true);
     try {
       if (editor.id) {
-        const updated = await apiFetch<Category>(
-          `/api/admin/categories/${editor.id}`,
-          {
-            method: "PATCH",
-            body: JSON.stringify({
-              title: editor.title,
-              description: editor.description,
-              cover: editor.cover ?? null,
-            }),
-          },
-        );
-        setCategories((prev) =>
-          prev.map((c) => (c.id === editor.id ? updated : c)),
-        );
-        toast("دسته ویرایش شد.");
+        const updated = await apiFetch<Category>(`/api/admin/categories/${editor.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            title: editor.title,
+            description: editor.description,
+            cover: editor.cover ?? null,
+          }),
+        });
+        setCategories((prev) => prev.map((c) => (c.id === editor.id ? updated : c)));
       } else {
         const created = await apiFetch<Category>("/api/admin/categories", {
           method: "POST",
@@ -104,12 +156,12 @@ export default function CategoriesManager({ initialCategories, projects }: Props
           }),
         });
         setCategories((prev) => [...prev, created]);
-        toast("دسته جدید اضافه شد.");
       }
+      toast("ذخیره شد و روی سایت رفت.");
       setEditor(null);
       router.refresh();
     } catch (error) {
-      toast(error instanceof Error ? error.message : "ذخیره نشد؛ دوباره امتحان کنید.", "error");
+      toast(error instanceof Error ? error.message : SAVE_FAILED, "error");
     } finally {
       setBusy(false);
     }
@@ -120,167 +172,247 @@ export default function CategoriesManager({ initialCategories, projects }: Props
     try {
       await apiFetch(`/api/admin/categories/${category.id}`, { method: "DELETE" });
       setCategories((prev) => prev.filter((c) => c.id !== category.id));
-      toast("دسته حذف شد.");
+      toast(`دسته «${category.title}» حذف شد.`);
       setConfirmDelete(null);
+      setEditor(null);
       router.refresh();
     } catch (error) {
-      toast(error instanceof Error ? error.message : "حذف نشد؛ دوباره امتحان کنید.", "error");
+      toast(error instanceof Error ? error.message : "حذف نشد. دوباره امتحان کنید.", "error");
     } finally {
       setBusy(false);
     }
   }
 
+  const editorCard = editor && (
+    <div
+      ref={editorRef}
+      className="scroll-mt-4 rounded-lg border-2 border-copper bg-surface p-4 sm:p-6"
+    >
+      <h2 className="mb-5 text-lg font-extrabold leading-8">
+        {editor.id ? `ویرایش دسته «${original?.title ?? editor.title}»` : "دسته جدید"}
+      </h2>
+      <div className="space-y-7">
+        <Field label="اسم دسته" required error={titleError} hint="مثلاً: کابینت آشپزخانه">
+          <TextInput
+            id="category-title"
+            value={editor.title}
+            onChange={(e) => {
+              setTitleError("");
+              setEditor((prev) => (prev ? { ...prev, title: e.target.value } : prev));
+            }}
+            autoFocus={!editor.id}
+            enterKeyHint="done"
+          />
+        </Field>
+        <Field
+          label="یک خط درباره این دسته"
+          optional
+          hint="مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
+        >
+          <TextArea
+            rows={2}
+            value={editor.description}
+            onChange={(e) =>
+              setEditor((prev) => (prev ? { ...prev, description: e.target.value } : prev))
+            }
+          />
+        </Field>
+        <div>
+          <p className="text-base font-bold">
+            عکس دسته <span className="ms-1.5 text-sm font-normal text-muted">(اختیاری)</span>
+          </p>
+          <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
+            در صفحه اول، روی کارت این دسته دیده می‌شود.
+          </p>
+          <ImageUploader
+            images={editor.cover ? [editor.cover] : []}
+            onChange={(imgs) => setEditor((prev) => (prev ? { ...prev, cover: imgs[0] } : prev))}
+            onBusyChange={setUploading}
+            multiple={false}
+            name="عکس دسته"
+          />
+        </div>
+      </div>
+      <div className="mt-6 flex gap-3">
+        <Button busy={busy} disabled={uploading} onClick={save} className="flex-1 text-lg">
+          ذخیره
+        </Button>
+        <Button variant="secondary" onClick={() => setEditor(null)}>
+          انصراف
+        </Button>
+      </div>
+      {editor.id && original && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+          <a
+            href={categoryHref(original.slug)}
+            target="_blank"
+            rel="noopener"
+            className="-ms-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-bold text-copper hover:bg-cream"
+          >
+            <ExternalIcon size={18} />
+            دیدن در سایت
+          </a>
+          <Button variant="danger" onClick={() => setConfirmDelete(original)}>
+            <TrashIcon size={18} />
+            حذف این دسته
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
+  const deleteCount = confirmDelete ? projectCount(confirmDelete.id) : 0;
+
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      {editor && (
-        <Card title={editor.id ? "ویرایش دسته" : "دسته جدید"}>
-          <div className="space-y-4">
-            <Field label="اسم دسته" required>
-              <TextInput
-                value={editor.title}
-                onChange={(e) =>
-                  setEditor((prev) => (prev ? { ...prev, title: e.target.value } : prev))
-                }
-                placeholder="مثلاً: کابینت آشپزخانه"
-                autoFocus
-              />
-            </Field>
-            <Field label="توضیح کوتاه" hint="اختیاری">
-              <TextInput
-                value={editor.description}
-                onChange={(e) =>
-                  setEditor((prev) =>
-                    prev ? { ...prev, description: e.target.value } : prev,
-                  )
-                }
-                placeholder="یک جمله درباره این دسته"
-              />
-            </Field>
-            <ImageUploader
-              images={editor.cover ? [editor.cover] : []}
-              onChange={(imgs) =>
-                setEditor((prev) => (prev ? { ...prev, cover: imgs[0] } : prev))
-              }
-              multiple={false}
-              label="عکس دسته"
-              hint="در صفحه اول نمایش داده می‌شود"
-            />
-            <div className="flex gap-3 pt-1">
-              <Button busy={busy} onClick={save} className="flex-1">
-                {editor.id ? "ذخیره تغییرات" : "ثبت دسته"}
-              </Button>
-              <Button variant="secondary" onClick={() => setEditor(null)}>
-                انصراف
-              </Button>
-            </div>
+    <div className="mx-auto max-w-2xl">
+      {ordering ? (
+        <div className="mb-4">
+          <h1 className="text-2xl font-extrabold leading-10">ترتیب دسته‌ها</h1>
+          <p className="mt-1 text-base leading-7 text-muted">
+            با دکمه‌های بالاتر و پایین‌تر جای هر دسته را عوض کنید. هر تغییر همان لحظه
+            ذخیره می‌شود و در سایت هم همین ترتیب دیده می‌شود.
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <Button
+              onClick={() => {
+                setOrdering(false);
+                if (orderSaved) toast("ترتیب ذخیره شد.");
+                setOrderSaved(false);
+              }}
+              disabled={savingOrder}
+              className="flex-1 sm:flex-none"
+            >
+              <CheckIcon size={20} />
+              تمام شد
+            </Button>
+            <span className="text-sm text-muted" aria-live="polite">
+              {savingOrder ? (
+                <span className="flex items-center gap-2">
+                  <Spinner /> ذخیره…
+                </span>
+              ) : orderSaved ? (
+                "ترتیب ذخیره شد."
+              ) : null}
+            </span>
           </div>
-        </Card>
+        </div>
+      ) : (
+        <PageHeader
+          title="دسته‌ها"
+          lead="کارها در سایت با همین دسته‌ها جدا می‌شوند، مثلاً کابینت آشپزخانه، کمد دیواری."
+          action={
+            !editor && (
+              <Button onClick={() => openEditor(null)} className="w-full sm:w-auto">
+                <PlusIcon size={20} />
+                دسته جدید
+              </Button>
+            )
+          }
+        />
       )}
 
-      <div className="space-y-3">
-        {categories.map((category, i) => (
-          <div
-            key={category.id}
-            className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-3 sm:p-4"
-          >
-            <div className="flex flex-col gap-1">
-              <button
-                type="button"
-                onClick={() => move(i, -1)}
-                disabled={i === 0 || savingOrder}
-                className="grid size-8 place-items-center rounded-md border border-line text-muted transition-colors hover:border-copper/60 hover:text-copper disabled:opacity-30"
-                aria-label="انتقال به بالا"
-              >
-                <ChevronUpIcon size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={() => move(i, 1)}
-                disabled={i === categories.length - 1 || savingOrder}
-                className="grid size-8 place-items-center rounded-md border border-line text-muted transition-colors hover:border-copper/60 hover:text-copper disabled:opacity-30"
-                aria-label="انتقال به پایین"
-              >
-                <ChevronDownIcon size={15} />
-              </button>
-            </div>
+      {editor && !editor.id && <div className="mb-4">{editorCard}</div>}
 
-            <div className="relative hidden h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-cream sm:block">
-              {category.cover ? (
-                <Image
-                  src={category.cover.src}
-                  alt=""
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
+      {categories.length === 0 && !editor && (
+        <div className="rounded-lg border border-dashed border-line-strong bg-surface px-5 py-12 text-center">
+          <GridIcon size={40} className="mx-auto text-line-strong" />
+          <p className="mt-4 text-lg font-bold">هنوز دسته‌ای نساخته‌اید.</p>
+          <p className="mt-1 text-base leading-7 text-muted">
+            با دکمه «دسته جدید» اولین دسته را بسازید.
+          </p>
+        </div>
+      )}
+
+      <ul className="space-y-2.5">
+        {categories.map((category, i) => {
+          if (editor?.id === category.id) return <li key={category.id}>{editorCard}</li>;
+          const count = projectCount(category.id);
+          return (
+            <li
+              key={category.id}
+              className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 sm:gap-4"
+            >
+              <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-cream sm:h-[4.5rem] sm:w-24">
+                {category.cover ? (
+                  <Image src={category.cover.src} alt="" fill sizes="96px" className="object-cover" />
+                ) : (
+                  <span className="grid h-full place-items-center text-muted">
+                    <GridIcon size={20} />
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold leading-7 sm:text-[1.0625rem]">{category.title}</h2>
+                <p className="mt-0.5 text-sm leading-6 text-muted">{faNum(count)} کار</p>
+              </div>
+              {ordering ? (
+                <div className="flex shrink-0 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => move(i, -1)}
+                    disabled={i === 0 || savingOrder}
+                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30"
+                    aria-label={`${category.title}: بالاتر`}
+                    title="بالاتر"
+                  >
+                    <ChevronUpIcon size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(i, 1)}
+                    disabled={i === categories.length - 1 || savingOrder}
+                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-ink transition-colors hover:border-ink disabled:opacity-30"
+                    aria-label={`${category.title}: پایین‌تر`}
+                    title="پایین‌تر"
+                  >
+                    <ChevronDownIcon size={22} />
+                  </button>
+                </div>
               ) : (
-                <span className="grid h-full place-items-center text-muted">
-                  <GridIcon size={18} />
-                </span>
+                <button
+                  type="button"
+                  onClick={() => openEditor(category)}
+                  disabled={Boolean(editor)}
+                  aria-label={`ویرایش ${category.title}`}
+                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3.5 text-[0.9375rem] font-bold text-ink transition-colors hover:border-ink disabled:opacity-40"
+                >
+                  <PencilIcon size={17} />
+                  ویرایش
+                </button>
               )}
-            </div>
+            </li>
+          );
+        })}
+      </ul>
 
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate font-display text-[1.02rem] font-bold">
-                {category.title}
-              </h2>
-              <p className="mt-0.5 text-[0.8rem] text-muted">
-                {faNum(projectCount(category.id))} کار
-              </p>
-            </div>
-
-            <div className="flex shrink-0 gap-1.5">
-              <button
-                type="button"
-                onClick={() =>
-                  setEditor({
-                    id: category.id,
-                    title: category.title,
-                    description: category.description ?? "",
-                    cover: category.cover,
-                  })
-                }
-                className="grid size-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-copper/60 hover:text-copper"
-                title="ویرایش"
-                aria-label={`ویرایش ${category.title}`}
-              >
-                <PencilIcon size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(category)}
-                className="grid size-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-[#c8574a] hover:bg-[#a03325] hover:text-white"
-                title="حذف"
-                aria-label={`حذف ${category.title}`}
-              >
-                <TrashIcon size={16} />
-              </button>
-            </div>
-          </div>
-        ))}
-
-        {!editor && (
-          <button
-            type="button"
-            onClick={() => setEditor({ id: null, title: "", description: "", cover: undefined })}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong py-5 font-semibold text-muted transition-colors hover:border-copper/60 hover:text-copper"
-          >
-            <PlusIcon size={18} />
-            دسته جدید
-          </button>
-        )}
-      </div>
+      {!ordering && !editor && categories.length > 1 && (
+        <button
+          type="button"
+          onClick={() => {
+            setOrdering(true);
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }}
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-ink hover:border-ink"
+        >
+          <SortIcon size={18} />
+          تغییر ترتیب دسته‌ها
+        </button>
+      )}
 
       <ConfirmDialog
         open={Boolean(confirmDelete)}
-        title={`حذف «${confirmDelete?.title ?? ""}»؟`}
+        title={
+          deleteCount > 0
+            ? "این دسته هنوز کار دارد"
+            : `دسته «${confirmDelete?.title ?? ""}» حذف شود؟`
+        }
         description={
-          confirmDelete && projectCount(confirmDelete.id) > 0
-            ? `این دسته ${faNum(projectCount(confirmDelete.id))} کار دارد؛ اول باید کارهایش را جابه‌جا یا حذف کنید.`
-            : "این دسته برای همیشه حذف می‌شود."
+          deleteCount > 0
+            ? `این دسته هنوز ${faNum(deleteCount)} کار دارد. اول آن کارها را به دسته دیگری ببرید یا حذفشان کنید.`
+            : "این دسته کاری ندارد و فقط خودش پاک می‌شود."
         }
         busy={busy}
-        confirmDisabled={Boolean(confirmDelete && projectCount(confirmDelete.id) > 0)}
+        confirmDisabled={deleteCount > 0}
         onConfirm={() => confirmDelete && remove(confirmDelete)}
         onClose={() => setConfirmDelete(null)}
       />

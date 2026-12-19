@@ -1,19 +1,7 @@
-/** The workshop's four promises — shown on the home strip and the about page. */
-export const PRINCIPLES = [
-  {
-    title: "اندازه دقیق، برش دقیق",
-    text: "هر پروژه با اندازه‌گیری حضوری شروع می‌شود؛ خطای چند میلی‌متری در نصب، سال‌ها به چشم می‌آید.",
-  },
-  {
-    title: "متریال شناسنامه‌دار",
-    text: "ورق، یراق و اتصالات با برند و مشخصات روشن انتخاب می‌شوند و قبل از ساخت با شما نهایی می‌شوند.",
-  },
-  {
-    title: "قیمت شفاف",
-    text: "قبل از شروع کار، ریز هزینه‌ها را کتبی اعلام می‌کنم؛ وسط کار عدد جدیدی اضافه نمی‌شود.",
-  },
-  {
-    title: "نصب تمیز و تحویل سر وقت",
-    text: "زمان‌بندی از ابتدا مشخص است و محل کار بعد از نصب، تمیز تحویل داده می‌شود.",
-  },
-];
+/**
+ * @deprecated The site is a portfolio: it makes no promises (no free visit,
+ * written price, delivery date…). This empty export only keeps the old home
+ * and about pages compiling until they are rewritten. Do not import it in new
+ * code; delete this file once nothing imports it.
+ */
+export const PRINCIPLES: { title: string; text: string }[] = [];

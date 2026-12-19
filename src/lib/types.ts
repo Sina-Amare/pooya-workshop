@@ -31,6 +31,27 @@ export interface Project {
   images: ImageRef[];
 }
 
+/** Kinds of extra contact the admin can add (see src/lib/contact-links.ts). */
+export type ContactKind =
+  | "phone"
+  | "telegram"
+  | "eitaa"
+  | "bale"
+  | "rubika"
+  | "email"
+  | "website"
+  | "map"
+  | "other";
+
+/** An extra way to reach Pooya, added by the admin (max 10). */
+export interface ContactLink {
+  id: string;
+  kind: ContactKind;
+  /** Only used for kind "other" (e.g. «کارگاه دوم»). */
+  label?: string;
+  value: string;
+}
+
 export interface SiteSettings {
   businessName: string;
   ownerName: string;
@@ -49,6 +70,8 @@ export interface SiteSettings {
   serviceArea?: string;
   hours?: string;
   experienceYears?: string;
+  /** Extra contacts added in the admin; shown after the main facts. */
+  contactLinks?: ContactLink[];
 }
 
 export interface SiteContent {

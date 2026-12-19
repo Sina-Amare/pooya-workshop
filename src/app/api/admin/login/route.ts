@@ -16,7 +16,7 @@ const MAX_ATTEMPTS = 8;
 export async function POST(request: NextRequest) {
   if (!getAdminPassword()) {
     return jsonError(
-      "پنل مدیریت هنوز فعال نشده است. متغیر ADMIN_PASSWORD را در تنظیمات Vercel اضافه کنید.",
+      "ورود به مدیریت سایت هنوز راه نیفتاده است. لطفاً به کسی که سایت را ساخته خبر بدهید.",
       503,
     );
   }
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const now = Date.now();
   const entry = attempts.get(ip);
   if (entry && now - entry.last < WINDOW_MS && entry.count >= MAX_ATTEMPTS) {
-    return jsonError("تلاش بیش از حد؛ چند دقیقه بعد دوباره امتحان کنید.", 429);
+    return jsonError("چند بار پشت سر هم رمز اشتباه زده شد. ده دقیقه صبر کنید و دوباره امتحان کنید.", 429);
   }
 
   let password = "";
@@ -34,13 +34,13 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     password = typeof body?.password === "string" ? body.password : "";
   } catch {
-    return jsonError("درخواست نامعتبر است.");
+    return jsonError("چیزی درست به سایت نرسید. صفحه را یک بار تازه کنید و دوباره امتحان کنید.");
   }
 
   if (!checkPassword(password)) {
     const next = entry && now - entry.last < WINDOW_MS ? entry.count + 1 : 1;
     attempts.set(ip, { count: next, last: now });
-    return jsonError("رمز عبور درست نیست.", 401);
+    return jsonError("رمز اشتباه است. دوباره بنویسید.", 401);
   }
 
   attempts.delete(ip);

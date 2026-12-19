@@ -14,18 +14,18 @@ export async function POST(request: NextRequest) {
   try {
     form = await request.formData();
   } catch {
-    return jsonError("فایل دریافت نشد.");
+    return jsonError("عکس به سایت نرسید. دوباره امتحان کنید.");
   }
 
   const file = form.get("file");
   if (!(file instanceof File)) {
-    return jsonError("فایل تصویر پیدا نشد.");
+    return jsonError("عکسی نرسید. دوباره یک عکس انتخاب کنید.");
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return jsonError("حجم فایل بیش از ۱۰ مگابایت است. عکس کوچک‌تری انتخاب کنید.");
+    return jsonError("این عکس خیلی حجیم است. یک عکس دیگر انتخاب کنید.");
   }
   if (!file.type.startsWith("image/")) {
-    return jsonError("فقط فایل تصویری قابل بارگذاری است.");
+    return jsonError("این فایل عکس نیست. یک عکس انتخاب کنید.");
   }
 
   try {
@@ -35,6 +35,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(image);
   } catch (error) {
     console.error("upload failed:", error);
-    return jsonError("پردازش تصویر ناموفق بود. فایل دیگری را امتحان کنید.", 500);
+    return jsonError("این عکس باز نشد. یک عکس دیگر انتخاب کنید.", 500);
   }
 }

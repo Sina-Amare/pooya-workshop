@@ -1,65 +1,90 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CameraIcon,
   ChevronDownIcon,
   ChevronUpIcon,
+  StarIcon,
   TrashIcon,
-  UploadIcon,
-} from "@/components/icons";
+} from "@/components/admin/icons";
 import { useToast } from "@/components/admin/Toast";
 import { Spinner } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
 import { compressImage } from "@/lib/client/compress";
+import { faNum } from "@/lib/fa";
 import type { ImageRef } from "@/lib/types";
 
 interface UploadingItem {
   id: number;
-  name: string;
   previewUrl: string;
 }
 
 interface Props {
   images: ImageRef[];
   onChange: (images: ImageRef[]) => void;
-  /** single: one image slot (portrait, cover). multi: gallery with ordering. */
+  /** single: one photo slot (portrait, category photo). multiple: a work's photos, with ordering. */
   multiple?: boolean;
-  label?: string;
-  hint?: string;
+  /** Told whenever uploads start or finish, so a form can wait before saving. */
+  onBusyChange?: (busy: boolean) => void;
+  /** Accessible name for the picker in single mode, e.g. «عکس دسته». */
+  name?: string;
+  /** Multiple mode: alt text that was filled in automatically (the work's
+   *  name). Photos whose alt equals it show an empty «توضیح عکس» box. */
+  autoAlt?: string;
 }
 
 let uploadCounter = 0;
+
+const iconBtn =
+  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-ink transition-colors hover:border-ink disabled:opacity-35 disabled:hover:border-line-strong";
 
 export default function ImageUploader({
   images,
   onChange,
   multiple = true,
-  label,
-  hint,
+  onBusyChange,
+  name,
+  autoAlt,
 }: Props) {
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<UploadingItem[]>([]);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [dragOver, setDragOver] = useState(false);
-  // Keep latest images in a ref so parallel uploads append correctly.
+  // Keep the latest images in a ref so back-to-back uploads append correctly.
   const imagesRef = useRef(images);
   imagesRef.current = images;
+
+  const busy = uploading.length > 0;
+  useEffect(() => {
+    onBusyChange?.(busy);
+    if (!busy) setProgress({ done: 0, total: 0 });
+  }, [busy, onBusyChange]);
 
   const uploadFiles = useCallback(
     async (files: File[]) => {
       const accepted = files.filter((f) => f.type.startsWith("image/"));
       if (accepted.length === 0) {
-        toast("فقط می‌توانید عکس بارگذاری کنید.", "error");
+        toast("این فایل عکس نیست. یک عکس انتخاب کنید.", "error");
         return;
       }
       const batch = multiple ? accepted : accepted.slice(0, 1);
+      const items = batch.map((file) => ({
+        file,
+        id: ++uploadCounter,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      setProgress((p) => ({ ...p, total: p.total + items.length }));
+      setUploading((prev) => [
+        ...prev,
+        ...items.map(({ id, previewUrl }) => ({ id, previewUrl })),
+      ]);
 
-      for (const file of batch) {
-        const id = ++uploadCounter;
-        const previewUrl = URL.createObjectURL(file);
-        setUploading((prev) => [...prev, { id, name: file.name, previewUrl }]);
-
+      let failed = 0;
+      let lastError = "";
+      for (const { file, id, previewUrl } of items) {
         try {
           const compressed = await compressImage(file);
           const form = new FormData();
@@ -73,210 +98,287 @@ export default function ImageUploader({
             method: "POST",
             body: form,
           });
-          if (multiple) {
-            onChange([...imagesRef.current, image]);
-          } else {
-            onChange([image]);
-          }
+          onChange(multiple ? [...imagesRef.current, image] : [image]);
         } catch (error) {
-          toast(
-            error instanceof Error ? error.message : "عکس بارگذاری نشد؛ دوباره امتحان کنید.",
-            "error",
-          );
+          failed += 1;
+          lastError = error instanceof Error ? error.message : "";
         } finally {
           URL.revokeObjectURL(previewUrl);
           setUploading((prev) => prev.filter((u) => u.id !== id));
+          setProgress((p) => ({ ...p, done: p.done + 1 }));
         }
+      }
+      if (failed > 0) {
+        toast(
+          items.length === 1
+            ? lastError || "این عکس فرستاده نشد. دوباره امتحان کنید."
+            : `${faNum(failed)} عکس از ${faNum(items.length)} عکس فرستاده نشد. ${lastError || "دوباره امتحان کنید."}`,
+          "error",
+        );
       }
     },
     [multiple, onChange, toast],
   );
 
   function move(index: number, direction: -1 | 1) {
-    const next = [...images];
     const target = index + direction;
-    if (target < 0 || target >= next.length) return;
+    if (target < 0 || target >= images.length) return;
+    const next = [...images];
     [next[index], next[target]] = [next[target], next[index]];
     onChange(next);
+  }
+
+  function makeMain(index: number) {
+    if (index === 0) return;
+    const next = [...images];
+    const [picked] = next.splice(index, 1);
+    onChange([picked, ...next]);
   }
 
   function remove(index: number) {
     onChange(images.filter((_, i) => i !== index));
   }
 
-  // Single-image slot that already has a photo: compact row instead of a
-  // full dropzone above a floating thumbnail.
-  const filledSingle = !multiple && images.length > 0;
+  function setCaption(index: number, value: string) {
+    onChange(images.map((img, i) => (i === index ? { ...img, alt: value || undefined } : img)));
+  }
 
-  return (
-    <div>
-      {label && (
-        <p className="mb-1.5 flex items-baseline gap-2 text-[0.88rem] font-semibold">
-          {label}
-          {hint && <span className="text-[0.75rem] font-normal text-muted">{hint}</span>}
-        </p>
-      )}
+  const openPicker = () => inputRef.current?.click();
 
-      {filledSingle ? (
-        <div className="flex items-center gap-4 rounded-xl border border-line bg-paper p-3">
-          <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-lg bg-cream">
-            <Image
-              src={images[0].src}
-              alt={images[0].alt ?? ""}
-              fill
-              sizes="128px"
-              className="object-cover"
-            />
-            {uploading.length > 0 && (
-              <span className="absolute inset-0 grid place-items-center bg-white/50">
-                <Spinner className="text-espresso" />
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="flex items-center gap-2 rounded-lg border border-line-strong px-3.5 py-2 text-[0.85rem] font-semibold transition-colors hover:border-copper/60 hover:text-copper"
-            >
-              <UploadIcon size={15} />
-              تعویض عکس
-            </button>
-            <button
-              type="button"
-              onClick={() => remove(0)}
-              className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-[0.85rem] font-semibold text-muted transition-colors hover:text-[#a03325]"
-            >
-              <TrashIcon size={15} />
-              حذف عکس
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragOver(false);
-            uploadFiles(Array.from(e.dataTransfer.files));
-          }}
-          className={`grid w-full place-items-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors ${
-            dragOver
-              ? "border-copper bg-copper/5 text-copper"
-              : "border-line-strong bg-paper text-muted hover:border-copper/60 hover:text-copper"
-          }`}
-        >
-          <UploadIcon size={26} />
-          <span className="text-[0.92rem] font-semibold text-ink">
-            {multiple ? "عکس‌ها را انتخاب کنید یا همین‌جا رها کنید" : "عکس را انتخاب کنید"}
-          </span>
-          <span className="text-[0.78rem]">
-            کیفیت و حجم عکس به‌صورت خودکار برای سایت بهینه می‌شود
-          </span>
-        </button>
-      )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple={multiple}
-        hidden
-        onChange={(e) => {
-          if (e.target.files) uploadFiles(Array.from(e.target.files));
-          e.target.value = "";
-        }}
-      />
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept="image/*"
+      multiple={multiple}
+      hidden
+      onChange={(e) => {
+        if (e.target.files) void uploadFiles(Array.from(e.target.files));
+        e.target.value = "";
+      }}
+    />
+  );
 
-      {!filledSingle && (images.length > 0 || uploading.length > 0) && (
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {images.map((image, i) => (
-            <li
-              key={`${image.src}-${i}`}
-              className="group relative overflow-hidden rounded-lg border border-line bg-cream"
-            >
-              <div className="relative aspect-[4/3]">
-                <Image
-                  src={image.src}
-                  alt={image.alt ?? ""}
-                  fill
-                  sizes="200px"
-                  className="object-cover"
-                />
-              </div>
-              {multiple && i === 0 && (
-                <span className="absolute top-2 start-2 rounded-md bg-espresso/85 px-2 py-0.5 text-[0.68rem] font-semibold text-bone">
-                  عکس اصلی
+  const dropHandlers = {
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragOver(true);
+    },
+    onDragLeave: () => setDragOver(false),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragOver(false);
+      void uploadFiles(Array.from(e.dataTransfer.files));
+    },
+  };
+
+  /* ---------- One photo (portrait, category photo) ---------- */
+  if (!multiple) {
+    const image = images[0];
+    return (
+      <div>
+        {image || busy ? (
+          <div className="flex items-center gap-4 rounded-lg border border-line bg-paper p-3">
+            <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-cream sm:size-24">
+              {image && (
+                <Image src={image.src} alt="" fill sizes="96px" className="object-cover" />
+              )}
+              {busy && (
+                <span className="absolute inset-0 grid place-items-center bg-white/60">
+                  <Spinner className="size-6 text-ink" />
                 </span>
               )}
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/60 to-transparent p-1.5">
-                {multiple && images.length > 1 ? (
-                  <span className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => move(i, -1)}
-                      disabled={i === 0}
-                      className="grid size-7 place-items-center rounded-md bg-white/90 text-ink disabled:opacity-40"
-                      aria-label="جابه‌جایی به جلو"
-                      title="جلوتر"
-                    >
-                      <ChevronUpIcon size={14} className="rotate-90" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => move(i, 1)}
-                      disabled={i === images.length - 1}
-                      className="grid size-7 place-items-center rounded-md bg-white/90 text-ink disabled:opacity-40"
-                      aria-label="جابه‌جایی به عقب"
-                      title="عقب‌تر"
-                    >
-                      <ChevronDownIcon size={14} className="rotate-90" />
-                    </button>
-                  </span>
-                ) : (
-                  <span />
-                )}
-                <button
-                  type="button"
-                  onClick={() => remove(i)}
-                  className="grid size-7 place-items-center rounded-md bg-white/90 text-[#a03325]"
-                  aria-label="حذف عکس"
-                  title="حذف"
-                >
-                  <TrashIcon size={14} />
-                </button>
-              </div>
-            </li>
-          ))}
-          {uploading.map((item) => (
-            <li
-              key={item.id}
-              className="relative overflow-hidden rounded-lg border border-line"
-            >
-              <div className="relative aspect-[4/3] opacity-50">
-                {/* Local object URL preview while uploading */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.previewUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+              {busy ? (
+                <p className="text-base font-semibold text-ink-2" aria-live="polite">
+                  در حال فرستادن عکس…
+                </p>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={openPicker}
+                    className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-base font-bold text-copper hover:bg-cream"
+                  >
+                    <CameraIcon size={19} />
+                    عوض کردن عکس
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(0)}
+                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-ink-2 hover:bg-cream hover:text-[#a3271b]"
+                  >
+                    <TrashIcon size={18} />
+                    حذف عکس
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={openPicker}
+            aria-label={name ? `افزودن ${name}` : undefined}
+            {...dropHandlers}
+            className={`flex min-h-16 w-full items-center justify-center gap-2.5 rounded-lg border-2 border-dashed px-4 py-4 text-base font-bold transition-colors ${
+              dragOver
+                ? "border-copper bg-copper/5 text-copper"
+                : "border-line-strong bg-paper text-copper hover:border-copper"
+            }`}
+          >
+            <CameraIcon size={22} />
+            افزودن عکس
+          </button>
+        )}
+        {fileInput}
+      </div>
+    );
+  }
+
+  /* ---------- A work's photos ---------- */
+  const current = Math.min(progress.done + 1, progress.total);
+  return (
+    <div>
+      {images.length > 0 && (
+        <ol className="mb-3 space-y-2.5">
+          {images.map((image, i) => {
+            const n = faNum(i + 1);
+            const caption = image.alt && image.alt !== autoAlt ? image.alt : "";
+            return (
+              <li
+                key={`${image.src}-${i}`}
+                className={`rounded-lg border p-2.5 ${
+                  i === 0 ? "border-copper bg-copper/[0.04]" : "border-line bg-surface"
+                }`}
+              >
+                <div className="flex gap-3">
+                  <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-md bg-cream sm:w-24">
+                    <Image src={image.src} alt="" fill sizes="96px" className="object-cover" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="pt-1.5 text-base font-bold leading-7">
+                        عکس {n}
+                        {i === 0 && (
+                          <span className="ms-2 inline-flex items-center gap-1 rounded-md bg-copper px-2 py-0.5 text-sm font-bold text-white">
+                            <StarIcon size={13} fill="currentColor" />
+                            عکس اصلی
+                          </span>
+                        )}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => remove(i)}
+                        className={`${iconBtn} text-[#a3271b] hover:border-[#a3271b]`}
+                        aria-label={`حذف عکس ${n}`}
+                        title="حذف عکس"
+                      >
+                        <TrashIcon size={19} />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => makeMain(i)}
+                          className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] font-bold text-ink transition-colors hover:border-ink"
+                          aria-label={`عکس ${n} را اصلی کن`}
+                        >
+                          <StarIcon size={16} />
+                          اصلی کن
+                        </button>
+                      )}
+                      {images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => move(i, -1)}
+                            disabled={i === 0}
+                            className={iconBtn}
+                            aria-label={`عکس ${n}: یک عکس جلوتر`}
+                            title="جلوتر"
+                          >
+                            <ChevronUpIcon size={20} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => move(i, 1)}
+                            disabled={i === images.length - 1}
+                            className={iconBtn}
+                            aria-label={`عکس ${n}: یک عکس عقب‌تر`}
+                            title="عقب‌تر"
+                          >
+                            <ChevronDownIcon size={20} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  value={caption}
+                  onChange={(e) => setCaption(i, e.target.value)}
+                  aria-label={`توضیح عکس ${n}`}
+                  placeholder="توضیح عکس (اختیاری)، مثلاً: داخل کمد"
+                  className="mt-2.5 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25"
                 />
-              </div>
-              <div className="absolute inset-0 grid place-items-center bg-white/40">
-                <span className="flex items-center gap-2 rounded-full bg-espresso px-3 py-1.5 text-[0.75rem] font-semibold text-bone">
-                  <Spinner className="size-3" />
-                  در حال بارگذاری…
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+              </li>
+            );
+          })}
+        </ol>
       )}
+
+      {uploading.length > 0 && (
+        <div className="mb-3">
+          <p className="mb-2 flex items-center gap-2 text-base font-semibold text-ink-2" aria-live="polite">
+            <Spinner />
+            در حال فرستادن عکس‌ها…
+            {progress.total > 1 && ` (${faNum(current)} از ${faNum(progress.total)})`}
+          </p>
+          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {uploading.map((item) => (
+              <li
+                key={item.id}
+                className="relative aspect-square overflow-hidden rounded-md bg-cream"
+              >
+                {/* Local preview while the photo is sent */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.previewUrl} alt="" className="h-full w-full object-cover opacity-45" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={openPicker}
+        {...dropHandlers}
+        className={`flex w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-5 text-center transition-colors ${
+          dragOver ? "border-copper bg-copper/5" : "border-line-strong bg-paper hover:border-copper"
+        }`}
+      >
+        <span className="flex items-center gap-2.5 text-lg font-bold text-copper">
+          <CameraIcon size={24} />
+          افزودن عکس
+        </span>
+        <span className="text-sm leading-6 text-muted">
+          {/* Phone wording vs. computer wording (drag and drop only works there). */}
+          <span className="md:hidden">
+            {images.length === 0
+              ? "هنوز عکسی نگذاشته‌اید. از گالری گوشی انتخاب کنید؛ لازم نیست عکس را کوچک کنید."
+              : "می‌توانید چند عکس را با هم از گالری گوشی انتخاب کنید."}
+          </span>
+          <span className="hidden md:inline">
+            {images.length === 0 ? "هنوز عکسی نگذاشته‌اید. " : ""}
+            چند عکس را با هم انتخاب کنید، یا عکس‌ها را بکشید و اینجا بیندازید.
+          </span>
+        </span>
+      </button>
+      {fileInput}
     </div>
   );
 }

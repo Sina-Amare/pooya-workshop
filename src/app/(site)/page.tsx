@@ -1,36 +1,118 @@
+import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import {
-  ArrowLeftIcon,
-  CheckIcon,
-  HammerIcon,
-  PhoneIcon,
-  RulerIcon,
-  TruckIcon,
-} from "@/components/icons";
-import CategoryCard from "@/components/site/CategoryCard";
-import ContactBand from "@/components/site/ContactBand";
-import ProjectCard from "@/components/site/ProjectCard";
-import Reveal from "@/components/site/Reveal";
-import SectionHeading from "@/components/site/SectionHeading";
+import { ArrowLeftIcon } from "@/components/icons";
+import Byline from "@/components/site/Byline";
+import PhotoBox from "@/components/site/PhotoBox";
+import ProjectGrid from "@/components/site/ProjectGrid";
 import SmartImage from "@/components/site/SmartImage";
-import { getContent, projectsInCategory } from "@/lib/content";
-import { faNum, phoneHref } from "@/lib/fa";
-import { PRINCIPLES } from "@/lib/principles";
+import { getContent } from "@/lib/content";
+import { faCount, faNum, instagramUrl, joinFa, phoneHref, siteDescription } from "@/lib/fa";
+import { categoryHref } from "@/lib/routes";
+import { siteUrl } from "@/lib/site-url";
+import type { Category, ImageRef, Project } from "@/lib/types";
+
+/** Works on the home grid from 1024px (2 rows of 4); below 1024px the grid shows the first 6. */
+const HOME_WORKS = 8;
+
+/**
+ * Columns of category tiles for n categories: 2 on phones (an odd last tile
+ * spans the row), up to 4 from 640px, up to 6 in one row from 1024px.
+ */
+function tileLayout(n: number) {
+  const sm = n <= 2 ? 3 : n <= 4 ? n : 3;
+  const lg = n <= 2 ? 4 : n <= 6 ? n : ([4, 5, 3].find((c) => n % c === 0) ?? 4);
+  // Real tile widths: content is 100vw − 32px on phones, 100vw − 48px from
+  // 640px, at most 1120px from 1024px; gaps are 12px, then 16px.
+  const sizes = (wide: boolean) =>
+    [
+      `(min-width: 1024px) ${Math.ceil((1120 - (lg - 1) * 16) / lg)}px`,
+      `(min-width: 640px) ${Math.ceil(100 / sm)}vw`,
+      wide ? "100vw" : "50vw",
+    ].join(", ");
+  return { sm, lg, sizes };
+}
+
+/** Link previews (Instagram DMs, Telegram…) show the home image. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, projects } = await getContent();
+  const image =
+    settings.heroImage ?? projects.find((p) => p.featured)?.images[0] ?? settings.portrait;
+  if (!image) return {};
+  return {
+    openGraph: {
+      type: "website",
+      locale: "fa_IR",
+      siteName: settings.businessName,
+      images: [{ url: image.src, width: image.width, height: image.height, alt: image.alt ?? "" }],
+    },
+  };
+}
+
+interface Tile {
+  category: Category;
+  count: number;
+  image?: ImageRef;
+}
+
+/**
+ * The works on the home page: what the owner marked «در صفحه اول هم باشد»
+ * first, then the newest of each category in turn, so every kind of work
+ * shows up. A work whose photo is already a category tile goes last (it is
+ * on the page already, as that tile), so no photo appears twice on one screen.
+ */
+function pickHomeWorks(projects: Project[], tiles: Tile[], limit: number): Project[] {
+  const tileSrcs = new Set(tiles.map((t) => t.image?.src).filter(Boolean));
+  const repeats = projects.filter((p) => tileSrcs.has(p.images[0]?.src));
+  const fresh = projects.filter((p) => !tileSrcs.has(p.images[0]?.src));
+
+  const picked = fresh.filter((p) => p.featured).slice(0, limit);
+  const rest = fresh.filter((p) => !p.featured);
+  const order = [...new Set(rest.map((p) => p.categoryId))];
+  const queues = order.map((id) => rest.filter((p) => p.categoryId === id));
+  while (picked.length < limit && queues.some((q) => q.length > 0)) {
+    for (const queue of queues) {
+      const next = queue.shift();
+      if (next && picked.length < limit) picked.push(next);
+    }
+  }
+  return [...picked, ...repeats].slice(0, limit);
+}
 
 export default async function HomePage() {
   const content = await getContent();
   const { settings, categories, projects } = content;
-  const featured = projects.filter((p) => p.featured).slice(0, 4);
-  const shown = featured.length > 0 ? featured : projects.slice(0, 4);
 
+  // Category entry points: only categories that have work in them.
+  const tiles: Tile[] = categories
+    .map((category) => {
+      const items = projects.filter((p) => p.categoryId === category.id);
+      return {
+        category,
+        count: items.length,
+        image: category.cover ?? items.find((p) => p.images[0])?.images[0],
+      };
+    })
+    .filter((t) => t.count > 0);
+
+  const works = pickHomeWorks(projects, tiles, HOME_WORKS);
+  const layout = tileLayout(tiles.length);
+
+  const years = settings.experienceYears?.trim();
+  const bylineLine = joinFa([years && `${faNum(years)} سال سابقه`, settings.serviceArea], " · ");
+
+  const base = siteUrl();
   const schema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: settings.businessName,
-    description: settings.heroSubtitle,
-    telephone: phoneHref(settings.phone),
-    address: settings.address,
-    areaServed: settings.serviceArea,
+    description: siteDescription(settings),
+    url: base,
+    image: settings.portrait ? new URL(settings.portrait.src, `${base}/`).toString() : undefined,
+    telephone: settings.phone ? phoneHref(settings.phone) : undefined,
+    address: settings.address || undefined,
+    areaServed: settings.serviceArea || undefined,
+    sameAs: settings.instagram ? [instagramUrl(settings.instagram)] : undefined,
   };
 
   return (
@@ -44,250 +126,129 @@ export default async function HomePage() {
         }}
       />
 
-      {/* ---------- Hero: owner-first, editorial ---------- */}
-      <section className="relative overflow-hidden">
-        <div className="container-site grid items-center gap-12 py-12 md:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-20 lg:py-20">
-          <div>
-            <p className="eyebrow">{settings.tagline}</p>
-            <h1 className="heading-display mt-4 text-[2rem] leading-[1.35] sm:text-[2.6rem] lg:text-[3.1rem]">
-              {settings.heroTitle}
-            </h1>
-            <p className="mt-5 max-w-xl text-[1.02rem] leading-9 text-muted">
+      {/* ---------- Who: face, name, one line ---------- */}
+      <section className="container-site pt-3 sm:pt-8 lg:pt-10 xl:pt-14">
+        <Byline
+          name={settings.ownerName ? `${settings.ownerName}، نجار` : settings.businessName}
+          line={bylineLine}
+          portrait={settings.portrait}
+          priority
+        />
+        <div className="xl:grid xl:grid-cols-12 xl:items-end xl:gap-x-10">
+          <h1 className="type-hero mt-3.5 max-w-[18em] lg:mt-6 xl:col-span-7">
+            {settings.heroTitle}
+          </h1>
+          {settings.heroSubtitle && (
+            <p className="type-lead mt-2 max-w-[40rem] text-ink-2 lg:mt-3 xl:col-span-5 xl:mt-0 xl:pb-1.5">
               {settings.heroSubtitle}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/works"
-                className="group flex items-center gap-2.5 rounded-xl bg-espresso px-6 py-3.5 font-semibold text-bone transition-colors hover:bg-espresso-2"
-              >
-                مشاهده نمونه‌کارها
-                <ArrowLeftIcon
-                  size={18}
-                  className="transition-transform group-hover:-translate-x-1"
-                />
-              </Link>
-              <a
-                href={`tel:${phoneHref(settings.phone)}`}
-                className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-surface px-6 py-3.5 font-semibold text-ink transition-colors hover:border-copper/60 hover:text-copper"
-              >
-                <PhoneIcon size={18} />
-                مشاوره رایگان
-              </a>
-            </div>
-          </div>
+          )}
+        </div>
+      </section>
 
-          {/* Owner portrait composition */}
-          <div className="relative mx-auto w-full max-w-md pb-10 lg:max-w-xl">
+      {/* ---------- What he makes: one photo per category ---------- */}
+      {tiles.length > 0 && (
+        <section aria-labelledby="home-categories" className="container-site pt-8 lg:pt-14">
+          <h2 id="home-categories" className="type-h2">
+            کارهایی که می‌سازم
+          </h2>
+          <ul
+            className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(var(--sm-cols),minmax(0,1fr))] lg:mt-5 lg:grid-cols-[repeat(var(--lg-cols),minmax(0,1fr))] lg:gap-x-4"
+            style={{ "--sm-cols": layout.sm, "--lg-cols": layout.lg } as CSSProperties}
+          >
+            {tiles.map(({ category, count, image }, i) => {
+              // On phones an odd last tile takes the whole row (as a wide photo).
+              const wide = tiles.length % 2 === 1 && i === tiles.length - 1;
+              return (
+                <li key={category.id} className={`min-w-0 ${wide ? "max-sm:col-span-2" : ""}`}>
+                  <Link href={categoryHref(category.slug)} className="group block">
+                    <div
+                      className={`relative overflow-hidden rounded-img bg-tile ${
+                        wide ? "aspect-[2/1] sm:aspect-square" : "aspect-square"
+                      }`}
+                    >
+                      {image && (
+                        <SmartImage
+                          image={image}
+                          alt=""
+                          fill
+                          priority
+                          sizes={layout.sizes(wide)}
+                          className="object-cover"
+                        />
+                      )}
+                    </div>
+                    <h3 className="type-title mt-2 text-ink decoration-plaque decoration-2 underline-offset-[6px] group-hover:underline">
+                      {category.title}
+                    </h3>
+                    <p className="type-small tabular-nums text-ink-2">{faCount(count)}</p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {/* ---------- A few works, then all of them ---------- */}
+      {works.length > 0 && (
+        <section aria-labelledby="home-works" className="container-site pt-12 lg:pt-20">
+          <h2 id="home-works" className="type-h2">
+            چند نمونه کار
+          </h2>
+          <ProjectGrid
+            projects={works}
+            categories={categories}
+            // 6 works below 1024px (3 rows of 2, 2 rows of 3), 8 from 1024px (2 rows of 4).
+            className="mt-3 lg:mt-5 max-lg:[&>li:nth-child(n+7)]:hidden"
+          />
+          <Link
+            href="/works"
+            className="group mt-8 flex min-h-14 items-center justify-between gap-4 border-t-2 border-ink text-plaque transition-colors hover:text-plaque-deep lg:mt-10"
+          >
+            <span className="type-title decoration-2 underline-offset-[6px] group-hover:underline">
+              {projects.length > 1 ? `همه ${faCount(projects.length)}` : "نمونه‌کارها"}
+            </span>
+            <ArrowLeftIcon size={22} className="shrink-0" />
+          </Link>
+        </section>
+      )}
+
+      {/* ---------- Who made them ---------- */}
+      {settings.aboutIntro && (
+        <section
+          aria-labelledby="home-about"
+          className="container-site pt-12 pb-14 lg:pt-20 lg:pb-24"
+        >
+          <div className="grid gap-6 md:grid-cols-12 md:items-center md:gap-x-8 lg:gap-x-10">
             {settings.portrait && (
-              <div className="photo-frame relative aspect-[4/5] sm:aspect-[5/5.4]">
-                <SmartImage
+              <div className="md:col-span-5">
+                <PhotoBox
                   image={settings.portrait}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 90vw, 46vw"
-                  className="object-cover"
+                  sizes="(min-width: 1024px) 440px, (min-width: 768px) 290px, (min-width: 640px) 500px, 92vw"
+                  maxH="60svh"
+                  maxHLg="min(70vh, 560px)"
+                  className="rounded-img"
+                  imgClassName="[object-position:50%_22%]"
                 />
               </div>
             )}
-            <div className="absolute bottom-0 end-4 start-4 rounded-xl border border-line bg-surface/95 p-4 shadow-[var(--shadow-card-lg)] backdrop-blur-sm sm:end-auto sm:start-8 sm:max-w-xs">
-              <p className="font-display text-lg font-bold">{settings.ownerName}</p>
-              <p className="mt-0.5 text-[0.82rem] text-muted">
-                سازنده و مجری — همه سفارش‌ها زیر نظر خودم
-              </p>
-              <p className="mt-2 flex items-center gap-1.5 text-[0.78rem] font-medium text-copper">
-                <CheckIcon size={14} />
-                {settings.hours ?? "پاسخ‌گویی همه‌روزه"}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats strip */}
-        <div className="border-t border-line">
-          <div className="container-site grid grid-cols-3 gap-4 py-6 md:py-7">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
-              <p className="font-display text-lg font-bold text-ink md:text-2xl">
-                {faNum(settings.experienceYears ?? "15")}
-                <span className="text-copper">+</span> سال
-              </p>
-              <p className="text-[0.8rem] text-muted md:text-[0.88rem]">سابقه کار</p>
-            </div>
-            <div className="flex flex-col gap-1 justify-self-center sm:flex-row sm:items-baseline sm:gap-3">
-              <p className="font-display text-lg font-bold text-ink md:text-2xl">
-                رایگان
-              </p>
-              <p className="text-[0.8rem] text-muted md:text-[0.88rem]">
-                مشاوره و برآورد کتبی
-              </p>
-            </div>
-            <div className="flex flex-col gap-1 justify-self-end sm:flex-row sm:items-baseline sm:gap-3">
-              <p className="font-display text-lg font-bold text-ink md:text-2xl">
-                {settings.serviceArea ?? "تهران"}
-              </p>
-              <p className="text-[0.8rem] text-muted md:text-[0.88rem]">محدوده خدمات</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Categories ---------- */}
-      <section className="border-t border-line bg-cream/55">
-        <div className="container-site py-16 md:py-24">
-          <SectionHeading
-            eyebrow="میان‌بر به نمونه‌کارها"
-            title="دنبال چه فضایی هستید؟"
-            description="نمونه‌کارها بر اساس نوع فضا دسته‌بندی شده‌اند تا سریع به نمونه‌های نزدیک به سلیقه خودتان برسید."
-            href="/works"
-            linkLabel="همه نمونه‌کارها"
-          />
-          <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 scroll-ps-5 [mask-image:linear-gradient(to_right,transparent,black_1.5rem)] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:[mask-image:none] lg:[grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))]">
-            {categories.map((category, i) => (
-              <Reveal key={category.id} delay={i * 60}>
-                <CategoryCard
-                  category={category}
-                  count={projectsInCategory(content, category.id).length}
-                />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Featured projects ---------- */}
-      <section className="border-t border-line">
-        <div className="container-site py-16 md:py-24">
-          <SectionHeading
-            eyebrow="گلچینی از کارهای اخیر"
-            title="پروژه‌های شاخص"
-            description="هر پروژه پاسخی متفاوت به فضا، سلیقه و شیوه استفاده کارفرماست."
-            href="/works"
-            linkLabel="مشاهده همه"
-          />
-          <div className="grid gap-x-8 gap-y-12 md:grid-cols-2">
-            {shown.map((project, i) => (
-              <Reveal
-                key={project.id}
-                delay={(i % 2) * 80}
-                className={`${i % 2 === 1 ? "md:mt-14" : ""} ${
-                  i >= 2 ? "hidden md:block" : ""
-                }`}
-              >
-                <ProjectCard
-                  project={project}
-                  category={categories.find((c) => c.id === project.categoryId)}
-                />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Process ---------- */}
-      <section className="bg-espresso text-bone">
-        <div className="container-site py-16 md:py-24">
-          <SectionHeading
-            tone="dark"
-            eyebrow="از تماس تا نصب"
-            title="روند کار چطور پیش می‌رود؟"
-          />
-          <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-            {[
-              {
-                icon: <RulerIcon size={22} />,
-                title: "بازدید و اندازه‌گیری",
-                text: "از فضا بازدید می‌کنم، دقیق اندازه می‌گیرم و درباره نیاز واقعی و بودجه صحبت می‌کنیم.",
-              },
-              {
-                icon: <HammerIcon size={22} />,
-                title: "طراحی و ساخت",
-                text: "طرح و متریال را با هم نهایی می‌کنیم؛ ساخت با ورق و یراق درست، در کارگاه خودم انجام می‌شود.",
-              },
-              {
-                icon: <TruckIcon size={22} />,
-                title: "نصب و تحویل",
-                text: "نصب تمیز و بدون کثیف‌کاری در محل؛ تنظیم نهایی درها و کشوها و تحویل کار با تضمین.",
-              },
-            ].map((step, i) => (
-              <Reveal
-                key={step.title}
-                delay={i * 100}
-                as="li"
-                className="relative border-t border-bone/15 pt-6"
-              >
-                <span className="absolute -top-px start-0 h-px w-12 bg-copper" />
-                <div className="flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-lg bg-bone/8 text-copper">
-                    {step.icon}
-                  </span>
-                  <span className="font-display text-3xl font-bold text-bone/45">
-                    {faNum(`0${i + 1}`)}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-display text-xl font-semibold">{step.title}</h3>
-                <p className="mt-2.5 leading-8 text-bone-dim">{step.text}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ---------- Promises strip ---------- */}
-      <section className="border-b border-line bg-cream/55">
-        <div className="container-site grid gap-x-8 gap-y-6 py-10 sm:grid-cols-2 md:py-12 lg:grid-cols-4">
-          {PRINCIPLES.map((item, i) => (
-            <Reveal key={item.title} delay={i * 60}>
-              <div className="flex items-start gap-3">
-                <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-surface text-copper">
-                  <CheckIcon size={14} />
-                </span>
-                <div>
-                  <h3 className="font-display text-[0.98rem] font-semibold">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-[0.8rem] leading-6 text-muted">{item.text}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- About teaser ---------- */}
-      <section>
-        <div className="container-site grid items-center gap-10 py-16 md:grid-cols-[0.85fr_1.15fr] md:py-24 lg:gap-16">
-          {settings.heroImage && (
-            <Reveal>
-              <div className="photo-frame aspect-[3/2] md:aspect-[4/3]">
-                <SmartImage
-                  image={settings.heroImage}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 42vw"
-                  className="object-cover"
-                />
-              </div>
-            </Reveal>
-          )}
-          <div>
-            <p className="eyebrow">پشت هر قطعه</p>
-            <h2 className="heading-section mt-3 text-3xl md:text-4xl">
-              جزئیات کوچک، کیفیت نهایی را می‌سازند.
-            </h2>
-            <p className="mt-5 max-w-xl leading-9 text-muted">{settings.aboutIntro}</p>
-            <Link
-              href="/about"
-              className="group mt-7 inline-flex items-center gap-2 border-b border-copper/40 pb-1 font-semibold text-copper transition-colors hover:border-copper"
+            <div
+              className={
+                settings.portrait ? "md:col-span-7 lg:col-span-6 lg:col-start-7" : "md:col-span-8"
+              }
             >
-              بیشتر درباره من و روش کارم
-              <ArrowLeftIcon
-                size={17}
-                className="transition-transform group-hover:-translate-x-1"
-              />
-            </Link>
+              <h2 id="home-about" className="type-h2">
+                درباره من
+              </h2>
+              <p className="type-lead mt-2 max-w-[36rem] text-ink">{settings.aboutIntro}</p>
+              <Link href="/about" className="link mt-5 inline-flex min-h-11 items-center">
+                بیشتر درباره من و کارگاهم
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <ContactBand settings={settings} />
+        </section>
+      )}
     </>
   );
 }
