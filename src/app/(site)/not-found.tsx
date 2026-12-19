@@ -3,7 +3,7 @@ import NotFoundView from "@/components/site/NotFoundView";
 import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "این صفحه پیدا نشد",
+  title: "صفحه پیدا نشد",
 };
 
 /** notFound() inside the public site (e.g. a removed work): rendered within the site layout. */

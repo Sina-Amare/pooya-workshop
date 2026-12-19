@@ -12,7 +12,7 @@ interface Props {
 }
 
 /**
- * «کارهایی که می‌سازم» (spec §5.4): a typographic index, not a card grid.
+ * «دسته‌بندی کارها» (spec §5.4): a typographic index, not a card grid.
  * Each row is one link: a 4:5 thumb, the name in Markazi (underline reveal on
  * hover), the count in brass, the description from md, and a forward arrow
  * that turns brass and nudges forward on hover. Two columns from xl.

@@ -15,11 +15,13 @@ import {
   type SVGProps,
 } from "react";
 import ProjectCard, { MaterialsLine, WorkIndex } from "@/components/site/ProjectCard";
-import { ArrowForwardIcon } from "@/components/site/SiteIcons";
+import { Highlighted, SuggestionChips } from "@/components/site/search/SearchDialog";
+import { ArrowForwardIcon, SearchIcon } from "@/components/site/SiteIcons";
 import SmartImage from "@/components/site/SmartImage";
 import { catalogueLabel, catalogueNumber, plateRatio, plateVars } from "@/lib/catalogue";
 import { faCount, faNum } from "@/lib/fa";
 import { categoryHref, projectHref } from "@/lib/routes";
+import { highlightParts, searchDocs, toSearchDoc, topMaterials } from "@/lib/search";
 import type { Category, Project } from "@/lib/types";
 
 interface Props {
@@ -36,19 +38,24 @@ interface Chapter {
   works: Project[];
 }
 
-/** What the URL asks for: `?cat=` (what the site links to) or `?category=`, and `?view=list`. */
-function readParams(params: { get(key: string): string | null }): { slug: string; view: View } {
+/** What the URL asks for: `?cat=` (what the site links to) or `?category=`, `?view=list` and the search `?q=`. */
+function readParams(params: { get(key: string): string | null }): { slug: string; view: View; q: string } {
   return {
     slug: params.get("cat") ?? params.get("category") ?? "",
     view: params.get("view") === "list" ? "list" : "gallery",
+    q: params.get("q") ?? "",
   };
 }
 
-/** /works, /works?cat=…, /works?view=list, /works?cat=…&view=list */
-function worksHref(slug: string, view: View): string {
-  const base = slug ? categoryHref(slug) : "/works";
-  if (view !== "list") return base;
-  return `${base}${base.includes("?") ? "&" : "?"}view=list`;
+/** /works, /works?cat=…, /works?view=list, /works?cat=…&view=list, plus &q=… */
+function worksHref(slug: string, view: View, q = ""): string {
+  let href = slug ? categoryHref(slug) : "/works";
+  const add = (part: string) => {
+    href += `${href.includes("?") ? "&" : "?"}${part}`;
+  };
+  if (q.trim()) add(`q=${encodeURIComponent(q.trim())}`);
+  if (view === "list") add("view=list");
+  return href;
 }
 
 /**
@@ -62,15 +69,15 @@ function worksHref(slug: string, view: View): string {
  */
 function preScript(slugs: string[]): string {
   const list = JSON.stringify(slugs).replace(/</g, "\\u003c");
-  return `<script>(function(){try{var r=document.currentScript.closest("[data-works]");var q=new URLSearchParams(location.search);var v=q.get("view")==="list"?"list":"gallery";r.setAttribute("data-view",v);r.querySelectorAll("[data-view-link]").forEach(function(a){if(a.getAttribute("data-view-link")===v)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});var i=${list}.indexOf(q.get("cat")||q.get("category")||"");if(i<0)return;r.setAttribute("data-active",i);var row=r.querySelector("[data-chips]");row.querySelectorAll("button[data-chip]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-chip")==String(i))});var c=row.querySelector('button[data-chip="'+i+'"]');if(c){var a=row.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.left<a.left+56)row.scrollLeft-=a.left+56-b.left;else if(b.right>a.right-16)row.scrollLeft+=b.right-a.right+16}}catch(e){}})();</script>`;
+  return `<script>(function(){try{var r=document.currentScript.closest("[data-works]");var q=new URLSearchParams(location.search);if((q.get("q")||"").trim())r.setAttribute("data-q","pending");var v=q.get("view")==="list"?"list":"gallery";r.setAttribute("data-view",v);r.querySelectorAll("[data-view-link]").forEach(function(a){if(a.getAttribute("data-view-link")===v)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});var i=${list}.indexOf(q.get("cat")||q.get("category")||"");if(i<0)return;r.setAttribute("data-active",i);var row=r.querySelector("[data-chips]");row.querySelectorAll("button[data-chip]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-chip")==String(i))});var c=row.querySelector('button[data-chip="'+i+'"]');if(c){var a=row.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.left<a.left+56)row.scrollLeft-=a.left+56-b.left;else if(b.right>a.right-16)row.scrollLeft+=b.right-a.right+16}}catch(e){}})();</script>`;
 }
 
 /** Keeps the filter and the view in step with the URL (cold load, back/forward, menu links). */
-function UrlSync({ onChange }: { onChange: (slug: string, view: View) => void }) {
-  const { slug, view } = readParams(useSearchParams());
+function UrlSync({ onChange }: { onChange: (slug: string, view: View, q: string) => void }) {
+  const { slug, view, q } = readParams(useSearchParams());
   useLayoutEffect(() => {
-    onChange(slug, view);
-  }, [slug, view, onChange]);
+    onChange(slug, view, q);
+  }, [slug, view, q, onChange]);
   return null;
 }
 
@@ -159,11 +166,13 @@ const VIEWS: { id: View; label: string; Icon: () => ReactNode }[] = [
 function ViewSwitch({
   view,
   slug,
+  q = "",
   onSelect,
   className,
 }: {
   view: View;
   slug: string;
+  q?: string;
   onSelect: (view: View, e: MouseEvent<HTMLAnchorElement>) => void;
   className?: string;
 }) {
@@ -172,7 +181,7 @@ function ViewSwitch({
       {VIEWS.map(({ id, label, Icon }, i) => (
         <a
           key={id}
-          href={worksHref(slug, id)}
+          href={worksHref(slug, id, q)}
           data-view-link={id}
           aria-current={view === id ? "true" : undefined}
           suppressHydrationWarning
@@ -226,6 +235,22 @@ export default function WorksExplorer({ projects, categories }: Props) {
     () => new Map(projects.map((p) => [p.id, catalogueNumber(projects, p.id)])),
     [projects],
   );
+  // Full-text search docs (title, category, materials, summary, description).
+  const docs = useMemo(
+    () =>
+      projects.map((p) => ({
+        ...toSearchDoc(p, categoryOf.get(p.categoryId), numberOf.get(p.id) ?? 0),
+        id: p.id,
+      })),
+    [projects, categoryOf, numberOf],
+  );
+  const suggestions = useMemo(
+    () => ({
+      categories: chapters.map((c) => c.category.title),
+      materials: topMaterials(docs, 6),
+    }),
+    [chapters, docs],
+  );
 
   // "" = all works. Start as the server rendered (all, gallery) so hydration matches.
   const [active, setActive] = useState("");
@@ -233,6 +258,10 @@ export default function WorksExplorer({ projects, categories }: Props) {
   // false until the URL has been read: render both views (the CSS picks one).
   const [synced, setSynced] = useState(false);
   const [stuck, setStuck] = useState(false);
+  // The search («?q=»). Empty = no search: the page behaves exactly as before.
+  const [q, setQ] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -240,10 +269,12 @@ export default function WorksExplorer({ projects, categories }: Props) {
   const activeCat = activeIndex >= 0 ? chapters[activeIndex].category : undefined;
 
   const syncFromUrl = useCallback(
-    (slug: string, nextView: View) => {
+    (slug: string, nextView: View, nextQ: string) => {
       const known = chapters.some((c) => c.category.slug === slug) ? slug : "";
       setActive(known);
       setView(nextView);
+      // While the visitor types in the field, the field leads (the URL follows it).
+      if (document.activeElement !== inputRef.current) setQ(nextQ);
       setSynced(true);
       requestAnimationFrame(() => revealChip(rowRef.current));
     },
@@ -272,8 +303,13 @@ export default function WorksExplorer({ projects, categories }: Props) {
 
   function selectCategory(slug: string) {
     setActive(slug);
-    window.history.replaceState(null, "", worksHref(slug, view));
+    window.history.replaceState(null, "", worksHref(slug, view, q));
     keepPlace();
+  }
+
+  function search(next: string) {
+    setQ(next);
+    window.history.replaceState(null, "", worksHref(active, view, next));
   }
 
   function selectView(next: View, e: MouseEvent<HTMLAnchorElement>) {
@@ -281,7 +317,7 @@ export default function WorksExplorer({ projects, categories }: Props) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     setView(next);
-    window.history.replaceState(null, "", worksHref(active, next));
+    window.history.replaceState(null, "", worksHref(active, next, q));
     keepPlace();
   }
 
@@ -300,12 +336,54 @@ export default function WorksExplorer({ projects, categories }: Props) {
 
   const showGallery = !synced || view === "gallery";
   const showList = !synced || view === "list";
+  const query = q.trim();
+  // With a query: the matching works, best first (title > category > materials > text).
+  const hits = useMemo(() => {
+    if (!query) return null;
+    const byId = new Map(projects.map((p) => [p.id, p]));
+    return searchDocs(docs, query).map((d) => byId.get(d.id)!).filter(Boolean);
+  }, [docs, projects, query]);
   const shownChapters = chapters
-    .map((chapter, i) => ({ ...chapter, i }))
-    .filter((c) => !activeCat || c.category.id === activeCat.id);
-  const listed = projects.filter(
+    .map((chapter, i) => ({
+      ...chapter,
+      i,
+      works: hits ? hits.filter((p) => p.categoryId === chapter.category.id) : chapter.works,
+    }))
+    .filter((c) => (!activeCat || c.category.id === activeCat.id) && c.works.length > 0);
+  const listed = (hits ?? projects).filter(
     (p) => chapterOf.has(p.categoryId) && (!activeCat || p.categoryId === activeCat.id),
   );
+  const found = listed.length;
+  const foundElsewhere = hits && activeCat ? hits.filter((p) => chapterOf.has(p.categoryId)).length : 0;
+
+  // Mark matching words in the gallery cards' titles (CSS Custom Highlight API;
+  // the cards are shared components, so no extra markup is added to them).
+  useEffect(() => {
+    const registry = (globalThis.CSS as unknown as { highlights?: Map<string, unknown> })?.highlights;
+    const HighlightCtor = (globalThis as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+    if (!registry || !HighlightCtor) return;
+    registry.delete("works-search");
+    if (!query || !rootRef.current) return;
+    const ranges: Range[] = [];
+    rootRef.current.querySelectorAll("[data-gallery] a.group h3 .u-reveal").forEach((el) => {
+      const node = el.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      let offset = 0;
+      for (const part of highlightParts(node.textContent ?? "", query)) {
+        if (part.hit) {
+          const range = document.createRange();
+          range.setStart(node, offset);
+          range.setEnd(node, offset + part.text.length);
+          ranges.push(range);
+        }
+        offset += part.text.length;
+      }
+    });
+    if (ranges.length) registry.set("works-search", new HighlightCtor(...ranges));
+    return () => {
+      registry.delete("works-search");
+    };
+  }, [query, active, view, synced, hits]);
   const listHasYear = listed.some((p) => p.year?.trim());
 
   const chipClass =
@@ -313,17 +391,65 @@ export default function WorksExplorer({ projects, categories }: Props) {
 
   return (
     <div
+      ref={rootRef}
       data-works=""
       data-active={activeIndex >= 0 ? activeIndex : undefined}
       data-view={view}
+      // "pending" (set by the pre-paint script for a ?q= link) hides the works until React applies the search.
+      data-q={synced ? "ready" : undefined}
       // The pre-paint script may already have set data-active / data-view from the URL.
       suppressHydrationWarning
     >
       <style>{css}</style>
 
-      {/* Below lg the view switch sits under the page lead; from lg it is in the bar. */}
-      <div className="page-wrap mt-6 lg:hidden">
-        <ViewSwitch view={view} slug={active} onSelect={selectView} className="inline-flex" />
+      {/* The search field, then (below lg) the view switch; from lg the switch is in the bar. */}
+      <div className="page-wrap mt-6 flex flex-col items-start gap-4 lg:mt-10">
+        <form
+          role="search"
+          action="/works"
+          onSubmit={(e) => {
+            e.preventDefault();
+            inputRef.current?.blur();
+          }}
+          className="flex w-full max-w-[34rem] items-center gap-3 border-b border-control pe-1 transition-colors focus-within:border-brass"
+        >
+          <SearchIcon size={20} className="text-brass" />
+          <label htmlFor="works-search" className="sr-only">
+            جستجو در نمونه‌کارها
+          </label>
+          <input
+            ref={inputRef}
+            id="works-search"
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            spellCheck={false}
+            value={q}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && q) {
+                e.preventDefault();
+                search("");
+              }
+            }}
+            placeholder="جستجو: کمد، گردو، کافی‌بار…"
+            className="works-search-input h-12 min-w-0 flex-1 bg-transparent text-body text-fg placeholder:text-fg-3 focus:outline-none"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => {
+                search("");
+                inputRef.current?.focus();
+              }}
+              className="inline-flex min-h-11 items-center px-1 text-caption text-fg-3 transition-colors hover:text-fg"
+            >
+              پاک کردن
+            </button>
+          )}
+        </form>
+        <ViewSwitch view={view} slug={active} q={q} onSelect={selectView} className="inline-flex lg:hidden" />
       </div>
 
       <div ref={sentinelRef} aria-hidden="true" className="mt-8 h-px" />
@@ -375,6 +501,7 @@ export default function WorksExplorer({ projects, categories }: Props) {
           <ViewSwitch
             view={view}
             slug={active}
+            q={q}
             onSelect={selectView}
             className="hidden shrink-0 lg:inline-flex"
           />
@@ -386,6 +513,59 @@ export default function WorksExplorer({ projects, categories }: Props) {
         dangerouslySetInnerHTML={{ __html: preScript(chapters.map((c) => c.category.slug)) }}
       />
 
+      {/* ---------- Search: how many works match, or a calm empty state ---------- */}
+      {synced && query && found > 0 && (
+        <div className="page-wrap pt-6 lg:pt-8">
+          <p role="status" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-ui leading-[1.7] text-fg-2">
+            <span>
+              <span className="text-brass">{faNum(found)}</span> کار برای «<span className="text-fg">{query}</span>»
+              {activeCat ? ` در ${activeCat.title}` : ""}
+            </span>
+            <button
+              type="button"
+              onClick={() => search("")}
+              className="inline-flex min-h-11 items-center text-caption text-fg-3 underline decoration-hair-strong underline-offset-[6px] transition-colors hover:text-fg hover:decoration-current"
+            >
+              پاک کردن
+            </button>
+          </p>
+        </div>
+      )}
+      {synced && query && found === 0 && (
+        <div className="page-wrap pt-10 pb-16 lg:pt-16 lg:pb-24">
+          <div role="status">
+            <p className="font-display text-[1.75rem] leading-[1.4] text-fg lg:text-[2.5rem]">
+              برای «{query}»{activeCat ? ` در ${activeCat.title}` : ""} چیزی پیدا نشد.
+            </p>
+            {activeCat && foundElsewhere > 0 ? (
+              <p className="mt-3 text-body text-fg-2">
+                در دسته‌های دیگر {faNum(foundElsewhere)} کار هست.{" "}
+                <button
+                  type="button"
+                  onClick={() => selectCategory("")}
+                  className="text-fg underline decoration-brass underline-offset-[6px]"
+                >
+                  همه را ببینید
+                </button>
+              </p>
+            ) : null}
+          </div>
+          <p className="mt-6 mb-6 text-body text-fg-2">یکی از این‌ها را امتحان کنید:</p>
+          <SuggestionChips
+            categories={suggestions.categories}
+            materials={suggestions.materials}
+            onPick={(term) => search(term)}
+          />
+          <button
+            type="button"
+            onClick={() => search("")}
+            className="mt-10 inline-flex min-h-11 items-center gap-2 text-ui text-fg-2 underline decoration-hair-strong underline-offset-[6px] transition-colors hover:text-fg"
+          >
+            پاک کردن جستجو و دیدن همه‌ی کارها
+          </button>
+        </div>
+      )}
+
       {/* ---------- «عکس‌ها»: one chapter per category, masonry plates ---------- */}
       {showGallery && (
         <div data-gallery="">
@@ -395,7 +575,7 @@ export default function WorksExplorer({ projects, categories }: Props) {
               data-ci={i}
               data-chapter={i}
               aria-labelledby={`chapter-${i}`}
-              className={n === 0 ? "pt-12 lg:pt-16" : "pt-24 lg:pt-32"}
+              className={n === 0 ? (query ? "pt-8 lg:pt-12" : "pt-12 lg:pt-16") : "pt-24 lg:pt-32"}
             >
               <div className="page-wrap">
                 <header className="mb-12 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-gap">
@@ -460,9 +640,9 @@ export default function WorksExplorer({ projects, categories }: Props) {
       )}
 
       {/* ---------- «فهرست»: the catalogue index, in catalogue order ---------- */}
-      {showList && (
+      {showList && !(synced && query && found === 0) && (
         <div data-list="" className="page-wrap pt-2 lg:pt-12">
-          <h2 className="sr-only">{activeCat ? `فهرست ${activeCat.title}` : "فهرست همه کارها"}</h2>
+          <h2 className="sr-only">{activeCat ? `فهرست ${activeCat.title}` : "فهرست همه‌ی کارها"}</h2>
           {/* Column labels (desktop): the rows read as a printed catalogue index. */}
           <div
             aria-hidden="true"
@@ -505,7 +685,9 @@ export default function WorksExplorer({ projects, categories }: Props) {
                     <span className="min-w-0">
                       <h3 className="type-card text-fg max-lg:text-[1.1875rem]">
                         {n > 0 && <WorkIndex n={n} className="lg:hidden" />}
-                        <span className="u-reveal">{project.title}</span>
+                        <span className="u-reveal">
+                          {query ? <Highlighted text={project.title} query={query} /> : project.title}
+                        </span>
                       </h3>
                       <MaterialsLine
                         items={[category?.title ?? "", ...materials, year].filter(Boolean)}

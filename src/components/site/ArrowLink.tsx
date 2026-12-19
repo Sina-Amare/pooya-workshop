@@ -6,9 +6,9 @@ interface Props {
   href: string;
   children: ReactNode;
   /**
-   * "ui" (default): 15px Vazirmatn + 20px arrow, gap 12 («همه ۲۳ کار ←» in a
+   * "ui" (default): 15px Vazirmatn + 20px arrow, gap 12 («همه‌ی ۲۳ کار ←» in a
    * section head, «دیدن کار ←»). "title": Markazi title size (28 → 44px) + 28px
-   * arrow, gap 16, with the underline reveal («همه ۲۳ کار» closing the picks).
+   * arrow, gap 16, with the underline reveal («همه‌ی ۲۳ کار» closing the picks).
    */
   size?: "ui" | "title";
   /** "forward" (default, ← after the text) or "back" (→ before the text). */

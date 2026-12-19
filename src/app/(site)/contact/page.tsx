@@ -30,8 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   return {
     title: "تماس",
-    // «تلفن، واتساپ، اینستاگرام و نشانی کارگاه پویا چوب.»
-    description: channels ? `${channels} ${s.businessName}.` : `راه‌های تماس با ${s.businessName}.`,
+    // «راه‌های تماس با کارگاه پویا: تلفن، واتساپ، اینستاگرام و نشانی کارگاه.»
+    description: channels ? `راه‌های تماس با ${s.businessName}: ${channels}.` : `راه‌های تماس با ${s.businessName}.`,
   };
 }
 
@@ -66,7 +66,7 @@ export default async function ContactPage() {
 
   const info = [
     { label: "ساعت کاری", value: settings.hours?.trim() },
-    { label: "محدوده کار", value: settings.serviceArea?.trim() },
+    { label: "محدوده‌ی کار", value: settings.serviceArea?.trim() },
     { label: "نشانی کارگاه", value: settings.address?.trim() },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
 
@@ -106,7 +106,7 @@ export default async function ContactPage() {
           }`}
         >
           <p className="type-card text-fg">
-            {settings.ownerName?.trim() ? `${settings.ownerName.trim()}، نجار` : settings.businessName}
+            {settings.ownerName?.trim() ? `${settings.ownerName.trim()}، کابینت‌ساز` : settings.businessName}
           </p>
           {who.length > 0 && (
             <p className="mt-1 text-small leading-[1.7] text-fg-2">

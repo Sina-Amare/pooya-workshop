@@ -11,7 +11,7 @@ import type { ContactLink, SiteSettings } from "@/lib/types";
 
 export type ContactFact = "phone" | "whatsapp" | "instagram" | "hours" | "serviceArea" | "address";
 
-/** Spec order: «تلفن · واتساپ · اینستاگرام · ساعت کاری · محدوده کار · نشانی کارگاه». */
+/** Spec order: «تلفن · واتساپ · اینستاگرام · ساعت کاری · محدوده‌ی کار · نشانی کارگاه». */
 export const ALL_FACTS: ContactFact[] = ["phone", "whatsapp", "instagram", "hours", "serviceArea", "address"];
 
 interface Props {
@@ -94,7 +94,7 @@ export default function ContactFacts({
         break;
       case "serviceArea":
         if (settings.serviceArea)
-          rows.push({ key, label: "محدوده کار", value: settings.serviceArea });
+          rows.push({ key, label: "محدوده‌ی کار", value: settings.serviceArea });
         break;
       case "address":
         if (settings.address) rows.push({ key, label: "نشانی کارگاه", value: settings.address });

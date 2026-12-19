@@ -74,3 +74,13 @@ export function ExpandIcon(p: IconProps) {
     </Icon>
   );
 }
+
+/** Magnifier for «جستجو» (the header search and the works search field). */
+export function SearchIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="m15 15 5 5" />
+    </Icon>
+  );
+}

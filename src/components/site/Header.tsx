@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowForwardIcon, CloseIcon } from "@/components/site/SiteIcons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import SearchDialog from "@/components/site/search/SearchDialog";
+import { useSearchIndex } from "@/components/site/search/SearchIndexContext";
+import { ArrowForwardIcon, CloseIcon, SearchIcon } from "@/components/site/SiteIcons";
 import SmartImage from "@/components/site/SmartImage";
 import { faNum, formatPhone, instagramHandle, instagramUrl, telHref } from "@/lib/fa";
 import { categoryHref } from "@/lib/routes";
+import type { SearchDoc } from "@/lib/search";
 import { isActivePath, MAIN_NAV, type NavCategory } from "@/lib/site-nav";
 
 interface Props {
@@ -17,6 +20,8 @@ interface Props {
   instagram?: string;
   /** The 2×2 category tiles in the mobile menu (from navCategories()). */
   categories?: NavCategory[];
+  /** Compact search index for «جستجو» (default: the one the (site) layout provides). */
+  searchIndex?: SearchDoc[];
 }
 
 /** Everything that can take focus inside the open menu (for the focus trap). */
@@ -35,27 +40,99 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  * - z-40 so the open menu (z-50 inside it) covers sticky bars in <main>
  *   (keep those at z-30 or lower).
  */
-export default function Header({ businessName, phone, instagram, categories = [] }: Props) {
+export default function Header({ businessName, phone, instagram, categories = [], searchIndex }: Props) {
   const pathname = usePathname();
+  const contextIndex = useSearchIndex();
+  const index = searchIndex ?? contextIndex;
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileSearchButtonRef = useRef<HTMLButtonElement>(null);
+  /** Where focus goes back to when the search closes. */
+  const searchReturn = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const overlay = pathname === "/";
 
-  // Close the menu whenever the route changes.
+  // Close the menu (and the search) whenever the route changes.
+  // /works?focus=search opens the search (a link other pages can share).
   useEffect(() => {
     setOpen(false);
+    setSearchOpen(false);
+    if (pathname === "/works") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("focus") === "search") {
+        params.delete("focus");
+        const rest = params.toString();
+        window.history.replaceState(window.history.state, "", `/works${rest ? `?${rest}` : ""}`);
+        openSearch();
+      }
+    }
+    // openSearch is stable enough here (refs only); run on route change only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  // Lock page scroll while the menu covers it.
+  /** Open the search; focus returns to whatever opened it (or the visible search button). */
+  const openSearch = useCallback(() => {
+    const active = document.activeElement as HTMLElement | null;
+    const fallback = window.matchMedia("(min-width: 1024px)").matches
+      ? searchButtonRef.current
+      : mobileSearchButtonRef.current;
+    searchReturn.current =
+      active && active !== document.body && !active.closest("#mobile-menu") ? active : fallback;
+    setOpen(false);
+    setSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    const target = searchReturn.current;
+    requestAnimationFrame(() => {
+      if (target && target.isConnected && target.offsetParent !== null) {
+        target.focus({ preventScroll: true });
+      }
+    });
+  }, []);
+
+  // Other parts of the site (the home page) open the search with
+  // window.dispatchEvent(new Event("open-search")).
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    const onOpen = () => openSearch();
+    // «/» opens it too (desktop habit), unless the visitor is typing somewhere.
+    const onSlash = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      openSearch();
+    };
+    window.addEventListener("open-search", onOpen);
+    document.addEventListener("keydown", onSlash);
+    return () => {
+      window.removeEventListener("open-search", onOpen);
+      document.removeEventListener("keydown", onSlash);
+    };
+  }, [openSearch]);
+
+  // Lock page scroll while the menu or the search covers it.
+  const covered = open || searchOpen;
+  useEffect(() => {
+    document.body.style.overflow = covered ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open]);
+  }, [covered]);
+
+  // While the search is open, the page behind it is inert.
+  useEffect(() => {
+    if (!searchOpen) return;
+    const background = Array.from(document.querySelectorAll("main, footer, [data-skip-link]"));
+    background.forEach((el) => el.setAttribute("inert", ""));
+    return () => background.forEach((el) => el.removeAttribute("inert"));
+  }, [searchOpen]);
 
   // While the menu is open: the page behind it is inert, Escape closes it,
   // Tab cycles inside it, and it closes itself if the screen grows to lg.
@@ -102,10 +179,12 @@ export default function Header({ businessName, phone, instagram, categories = []
   useEffect(() => {
     if (open) {
       closeButtonRef.current?.focus();
-    } else if (wasOpen.current) {
+    } else if (wasOpen.current && !searchOpen) {
       menuButtonRef.current?.focus({ preventScroll: true });
     }
     wasOpen.current = open;
+    // searchOpen only decides whether «منو» takes focus back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const close = () => setOpen(false);
@@ -116,18 +195,19 @@ export default function Header({ businessName, phone, instagram, categories = []
       className={`relative z-40 ${overlay ? "max-lg:absolute max-lg:inset-x-0 max-lg:top-0" : ""}`}
     >
       <div
-        inert={open}
-        className="page-wrap flex h-header items-center justify-between gap-8 lg:h-header-lg"
+        inert={open || searchOpen}
+        className="page-wrap flex h-header items-center justify-between gap-4 lg:h-header-lg lg:gap-8"
       >
         <Link
           href="/"
-          aria-label={`${businessName}، صفحه اول`}
+          aria-label={`${businessName}، صفحه‌ی اول`}
           className="type-wordmark py-2 text-fg"
         >
           {businessName}
         </Link>
 
-        <nav className="hidden gap-12 lg:flex" aria-label="منوی اصلی">
+        <div className="hidden items-center gap-12 lg:flex">
+        <nav className="flex gap-12" aria-label="منوی اصلی">
           {MAIN_NAV.map((item) => {
             const active = isActivePath(pathname, item.href);
             return (
@@ -147,7 +227,34 @@ export default function Header({ businessName, phone, instagram, categories = []
             );
           })}
         </nav>
+          <button
+            ref={searchButtonRef}
+            type="button"
+            onClick={openSearch}
+            aria-haspopup="dialog"
+            aria-expanded={searchOpen}
+            className="group inline-flex min-h-11 items-center gap-2 border border-hair px-4 text-ui leading-loose text-fg-2 transition-colors duration-200 hover:border-control hover:text-fg"
+          >
+            <SearchIcon size={18} className="text-brass" />
+            جستجو
+            <kbd aria-hidden="true" className="ms-3 font-body text-micro text-fg-3 group-hover:text-fg-2">
+              /
+            </kbd>
+          </button>
+        </div>
 
+        <div className="flex items-center gap-1 lg:hidden">
+        <button
+          ref={mobileSearchButtonRef}
+          type="button"
+          onClick={openSearch}
+          aria-haspopup="dialog"
+          aria-expanded={searchOpen}
+          aria-label="جستجو"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center text-fg"
+        >
+          <SearchIcon size={22} />
+        </button>
         <button
           ref={menuButtonRef}
           type="button"
@@ -161,6 +268,7 @@ export default function Header({ businessName, phone, instagram, categories = []
           منو
           <span aria-hidden="true" className="h-[9px] w-[22px] border-y border-current" />
         </button>
+        </div>
       </div>
 
       {open && (
@@ -189,7 +297,17 @@ export default function Header({ businessName, phone, instagram, categories = []
           </div>
 
           <div className="page-wrap">
-            <nav className="pt-8" aria-label="منوی موبایل">
+            {/* Looks like a field; opens the search sheet. */}
+            <button
+              type="button"
+              onClick={openSearch}
+              aria-haspopup="dialog"
+              className="mt-2 flex min-h-12 w-full items-center gap-3 border border-hair px-4 text-start text-ui text-fg-3 transition-colors hover:border-control hover:text-fg-2"
+            >
+              <SearchIcon size={20} className="text-brass" />
+              <span>جستجو در کارها؛ مثلاً کمد یا گردو</span>
+            </button>
+            <nav className="pt-6" aria-label="منوی موبایل">
               <ul>
                 {MAIN_NAV.map((item) => {
                   const active = isActivePath(pathname, item.href);
@@ -212,7 +330,7 @@ export default function Header({ businessName, phone, instagram, categories = []
 
             {categories.length > 0 && (
               <>
-                <p className="mt-8 mb-2 text-caption leading-loose text-fg-3">کارهایی که می‌سازم</p>
+                <p className="mt-8 mb-2 text-caption leading-loose text-fg-3">دسته‌بندی کارها</p>
                 <nav aria-label="دسته‌ها">
                   <ul className="grid grid-cols-2 gap-x-gap gap-y-4">
                     {categories.map((c) => (
@@ -268,6 +386,8 @@ export default function Header({ businessName, phone, instagram, categories = []
           )}
         </div>
       )}
+
+      {searchOpen && <SearchDialog index={index} onClose={closeSearch} />}
     </header>
   );
 }

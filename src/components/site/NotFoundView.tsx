@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * The 404 content in the atelier language: a big quiet «۴۰۴», the plain line
- * «این کوچه پلاک ۴۰۴ ندارد.», the way back, then up to 4 works as catalogue
+ * «صفحه پیدا نشد», the way back, then up to 4 works as catalogue
  * plates (featured first, one per category) so a lost visitor still sees work.
  * Used by app/not-found.tsx (unknown URLs) and (site)/not-found.tsx (notFound()).
  */
@@ -29,11 +29,11 @@ export default function NotFoundView({ projects, categories }: Props) {
           ۴۰۴
         </p>
         <div className="col-span-full lg:col-span-6 lg:col-start-7 lg:pb-6">
-          <h1 className="type-display text-fg">این کوچه پلاک ۴۰۴ ندارد.</h1>
-          <p className="type-body mt-4 text-fg-2">شاید نشانی عوض شده باشد.</p>
+          <h1 className="type-display text-fg">صفحه پیدا نشد</h1>
+          <p className="type-body mt-4 text-fg-2">شاید آدرس اشتباه است، یا این صفحه را از سایت برداشته‌ام.</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-2">
             <ArrowLink href="/works">نمونه‌کارها</ArrowLink>
-            <ArrowLink href="/">صفحه اول</ArrowLink>
+            <ArrowLink href="/">صفحه‌ی اول</ArrowLink>
           </div>
         </div>
       </div>

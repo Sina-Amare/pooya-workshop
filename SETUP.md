@@ -53,8 +53,9 @@ Done — the access token is added to the project automatically.
 
 1. Open `your-site-address/admin` and log in with your password
 2. The site already comes pre-loaded with the owner's work photos, organized into categories
-3. Use **کارهای من** (My Works) to edit or delete works and add new ones
-4. Use **مشخصات و تماس** (Profile & Contact) to set your photo, real phone number, and texts
+3. Use **کارها** (Works) to add, edit, reorder or delete works and their photos; «تنظیم کادر» on a photo picks the part that must stay visible when it is cropped
+4. Use **دسته‌ها** (Categories) for the four categories and their cover photos
+5. Use **تماس و معرفی** (Contact & About) for the portrait, phone, WhatsApp, Instagram, address, hours, the about texts and any extra contact links
 
 Every change you save appears on the site within a few seconds.
 

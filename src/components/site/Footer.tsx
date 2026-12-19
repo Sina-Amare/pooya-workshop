@@ -12,9 +12,9 @@ interface Props {
 }
 
 /**
- * Site footer (spec §5.3): the "end credits". The big «پویا چوب» wordmark,
+ * Site footer (spec §5.3): the "end credits". The big «کارگاه پویا» wordmark,
  * the tagline, the plain contact facts (plus the admin's extra contact links)
- * and the category list with counts; then «© ۱۴۰۵ پویا چوب» and «بالای صفحه».
+ * and the category list with counts; then «© ۱۴۰۵ کارگاه پویا» and «بازگشت به بالا».
  * No buttons, no call-to-action. It is the contact block of every page, so it
  * carries id="contact" (spec): pages must not use that id for anything else.
  */
@@ -55,7 +55,7 @@ export default function Footer({ settings, categories }: Props) {
             © {jalaliYear()} {settings.businessName}
           </p>
           <a href="#top" className="link inline-flex min-h-11 items-center">
-            بالای صفحه
+            بازگشت به بالا
           </a>
         </div>
       </div>

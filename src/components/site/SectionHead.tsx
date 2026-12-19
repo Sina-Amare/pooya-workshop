@@ -9,7 +9,7 @@ interface Props {
   as?: "h1" | "h2";
   /** "display" 38 → 64px (default: home sections) or "title" 28 → 44px (related works). */
   size?: "display" | "title";
-  /** Optional arrow link at the far (left) end of the row, shown from md: «همه ۲۳ کار ←». */
+  /** Optional arrow link at the far (left) end of the row, shown from md: «همه‌ی ۲۳ کار ←». */
   link?: { href: string; label: ReactNode };
   /** Spacing below. Default "mb-12 lg:mb-16" (48 → 64px); related works use "mb-8". */
   className?: string;

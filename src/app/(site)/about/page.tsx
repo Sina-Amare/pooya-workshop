@@ -11,15 +11,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
   const tagline = settings.tagline.trim().replace(/[.،؛]+$/, "");
   return {
-    title: "درباره من",
+    title: "درباره‌ی من",
     description: tagline
-      ? `آشنایی با ${settings.ownerName} و کارگاه ${settings.businessName}؛ ${tagline}.`
-      : `آشنایی با ${settings.ownerName} و کارگاه ${settings.businessName}.`,
+      ? `درباره ${settings.businessName}؛ ${tagline}.`
+      : `درباره ${settings.businessName} و کارهایی که در آن ساخته‌ام.`,
   };
 }
 
 /**
- * «درباره من»: the portrait big, the about texts (a Markazi lead, then
+ * «درباره‌ی من»: the portrait big, the about texts (a Markazi lead, then
  * Vazirmatn body), a few plain facts and the way to the works. Phones: title,
  * the portrait full-bleed, the text. Desktop: text on the right, the portrait
  * on the left, staying in view while the text scrolls.
@@ -34,7 +34,7 @@ export default async function AboutPage() {
 
   const facts = [
     { label: "سابقه", value: years ? `${faNum(years)} سال` : null },
-    { label: "محدوده کار", value: settings.serviceArea?.trim() },
+    { label: "محدوده‌ی کار", value: settings.serviceArea?.trim() },
     { label: "کارگاه", value: settings.address?.trim() },
     {
       label: "نمونه‌کارها",
@@ -53,7 +53,7 @@ export default async function AboutPage() {
     <div className="page-wrap pt-8 lg:pt-12">
       <div className="page-grid gap-y-10 lg:gap-y-0">
         <h1 className="type-display-xl col-span-full text-fg lg:col-span-6 lg:col-start-1 lg:row-start-1">
-          درباره من
+          درباره‌ی من
         </h1>
 
         {portrait && (

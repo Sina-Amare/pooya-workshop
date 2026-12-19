@@ -7,7 +7,7 @@ type Status = "idle" | "copied" | "failed";
 
 const MESSAGES: Record<Exclude<Status, "idle">, string> = {
   copied: "لینک کپی شد",
-  failed: "لینک کپی نشد؛ از نوار آدرس کپی کنید.",
+  failed: "لینک کپی نشد. آن را از نوار آدرس مرورگر کپی کنید.",
 };
 
 interface Props {

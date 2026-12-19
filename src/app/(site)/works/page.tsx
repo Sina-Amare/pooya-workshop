@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
     .filter((c) => projects.some((p) => p.categoryId === c.id))
     .map((c) => c.title);
   const description = titles.length
-    ? `عکس نمونه‌کارهای ${settings.businessName}: ${listFa(titles)}؛ با شرح و متریال هر کار.`
-    : `عکس نمونه‌کارهای ${settings.businessName}؛ با شرح و متریال هر کار.`;
+    ? `عکس و شرح نمونه‌کارهای ${settings.businessName}: ${listFa(titles)}.`
+    : `عکس و شرح نمونه‌کارهای ${settings.businessName}.`;
   // og:title/description follow these; the link-preview picture comes from the root layout.
   return { title: "نمونه‌کارها", description };
 }

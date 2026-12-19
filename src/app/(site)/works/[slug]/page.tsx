@@ -37,11 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const content = await getContent();
   const project = findProject(content, slug);
-  if (!project) return { title: "این صفحه پیدا نشد" };
+  if (!project) return { title: "صفحه پیدا نشد" };
 
   const { businessName } = content.settings;
   const category = content.categories.find((c) => c.id === project.categoryId);
-  // «کمد دیواری، ساخت پویا چوب. درهای ریلی …»
+  // «کمد دیواری، ساخت کارگاه پویا. درهای ریلی …»
   const lead = joinFa([category?.title, `ساخت ${businessName}`]);
   const about = project.summary?.trim() || paragraphs(project.description)[0] || "";
   const description = about ? `${lead}. ${sentence(about)}` : `${lead}.`;
@@ -143,11 +143,11 @@ export default async function ProjectPage({ params }: Props) {
   const sameCategory = category ? relatedWorks(content, project) : [];
   const related = sameCategory.length > 0 ? sameCategory : otherWorks(content, project);
   const relatedTitle =
-    sameCategory.length > 0 && category ? `نمونه‌های دیگر ${category.title}` : "کارهای دیگر";
+    sameCategory.length > 0 && category ? `نمونه‌های دیگر ${category.title}` : "چند کار دیگر";
   const relatedLink =
     sameCategory.length > 0 && category
-      ? { href: categoryHref(category.slug), label: "همه کارهای این دسته" }
-      : { href: "/works", label: "همه نمونه‌کارها" };
+      ? { href: categoryHref(category.slug), label: "همه‌ی کارهای این دسته" }
+      : { href: "/works", label: "همه‌ی نمونه‌کارها" };
 
   const story = paragraphs(project.description);
   const materials = project.materials?.filter(Boolean) ?? [];
@@ -164,7 +164,7 @@ export default async function ProjectPage({ params }: Props) {
           <header className="order-1 pt-8 lg:pt-0">
             <Breadcrumbs
               items={[
-                { label: "صفحه اول", href: "/" },
+                { label: "صفحه‌ی اول", href: "/" },
                 { label: "نمونه‌کارها", href: "/works" },
                 ...(category ? [{ label: category.title, href: categoryHref(category.slug) }] : []),
               ]}

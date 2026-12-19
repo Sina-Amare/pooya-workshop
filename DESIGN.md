@@ -51,7 +51,7 @@ joins). Persian digits everywhere through `faNum` / `faIndex` (`src/lib/fa.ts`).
 | `type-card` | Markazi 500 | 21 → 26 | Titles under photos |
 | `type-body` | Vazirmatn 400 | 16 → 17, lh 2 | Paragraphs, footer facts |
 | `type-ui` / `type-small` / `type-caption` / `type-micro` | Vazirmatn 400 | 15 / 14 / 13 / 12 | Nav and buttons / bylines / materials and labels / digits |
-| `type-wordmark` | Markazi 600 | 30 → 34 | «پویا چوب» in the header and menu |
+| `type-wordmark` | Markazi 600 | 30 → 34 | «کارگاه پویا» in the header and menu |
 
 Small pieces: `idx` (brass «۰۱»), `sep` («·»), `count-sup` (brass count after a
 name), `ltr` (phone numbers, handles).
@@ -65,7 +65,7 @@ name), `ltr` (phone numbers, handles).
   Below `lg` a full-screen menu (big Markazi links, category tiles, phone and Instagram).
 - Footer (`id="contact"`) is the contact block of every page: wordmark, tagline,
   contact facts (`ContactFacts`, plus the admin's extra links), the category list
-  with counts, «© ۱۴۰۵ پویا چوب» and «بالای صفحه».
+  with counts, «© ۱۴۰۵ کارگاه پویا» and «بالای صفحه».
 
 ## 4. Links, buttons, motion
 

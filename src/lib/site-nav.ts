@@ -3,7 +3,7 @@ import type { ImageRef, SiteContent } from "./types";
 /** The site's main navigation: header (desktop), mobile menu. */
 export const MAIN_NAV = [
   { href: "/works", label: "نمونه‌کارها" },
-  { href: "/about", label: "درباره من" },
+  { href: "/about", label: "درباره‌ی من" },
   { href: "/contact", label: "تماس" },
 ] as const;
 

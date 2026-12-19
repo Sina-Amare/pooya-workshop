@@ -316,7 +316,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             </Field>
             <Field
               label="معرفی کوتاه"
-              hint={`یکی دو جمله از زبان ${owner}؛ در صفحه اول و «درباره من» می‌آید.`}
+              hint={`یکی دو جمله از زبان ${owner}؛ در صفحه اول و «درباره‌ی من» می‌آید.`}
             >
               <TextArea
                 rows={3}
@@ -325,7 +325,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               />
             </Field>
             <Field
-              label="متن «درباره من»"
+              label="متن «درباره‌ی من»"
               hint="چند بند کوتاه. برای بند تازه، یک خط خالی بگذارید."
             >
               <TextArea
@@ -347,7 +347,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                 <FieldMark optional />
               </p>
               <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-                یک عکس عمودی از {owner}، بهتر است در کارگاه. در صفحه اول، «درباره من» و «تماس» دیده می‌شود.
+                یک عکس عمودی از {owner}، بهتر است در کارگاه. در صفحه اول، «درباره‌ی من» و «تماس» دیده می‌شود.
               </p>
               <ImageUploader
                 images={form.portrait ? [form.portrait] : []}
@@ -390,7 +390,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             <Field
               label="اسم سایت"
               required
-              hint="همان که بالای سایت نوشته می‌شود. مثلاً: پویا چوب"
+              hint="همان که بالای سایت نوشته می‌شود. مثلاً: کارگاه پویا"
               error={errors.businessName}
             >
               <TextInput

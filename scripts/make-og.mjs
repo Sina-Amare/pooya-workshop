@@ -2,7 +2,7 @@
 // with Playwright, in the site's v3 "dark cinematic atelier" look: the dark
 // ground with its top spotlight, a real work photo on the left (fading into
 // the ground, like the home hero), and on the right the Markazi Text wordmark
-// «پویا چوب», the tagline and the four categories.
+// «کارگاه پویا», the tagline and the four categories.
 // Usage: node scripts/make-og.mjs   (PW_CHROMIUM: optional Chromium path)
 // Uses only files in public/, so it works offline. Keep the output < 200 KB.
 import { chromium } from "@playwright/test";
@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pub = (p) => pathToFileURL(path.join(root, "public", p)).href;
 
 // Text from the seed (src/lib/seed.ts): business name, tagline, category titles.
-const NAME = "پویا چوب";
+const NAME = "کارگاه پویا";
 const TAGLINE = "ساخت کابینت و کمد دیواری در تهران";
 const CATEGORIES = ["کابینت آشپزخانه", "کمد دیواری", "کافی‌بار", "پاتختی"];
 const PHOTO = "works-photos/coffee-bar-neo-niche.webp"; // the home hero photo

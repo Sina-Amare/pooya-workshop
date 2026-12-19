@@ -114,7 +114,7 @@ const faToEn = (s) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹"
     await page2.waitForFunction(() => window.__shared !== null, null, { timeout: 4000 });
     const shared = await page2.evaluate(() => window.__shared);
     if (shared.url !== page2.url().split("#")[0]) throw new Error(`url ${shared.url}`);
-    if (!shared.title || !shared.title.includes("پویا چوب")) throw new Error(`title ${shared.title}`);
+    if (!shared.title || !shared.title.includes("کارگاه پویا")) throw new Error(`title ${shared.title}`);
     ok("share button opens the share sheet with title and URL");
   } catch (e) {
     bad("share via Web Share API", firstLine(e));

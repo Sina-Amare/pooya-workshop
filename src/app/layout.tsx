@@ -20,7 +20,7 @@ function linkPreviewImage(settings: SiteSettings) {
     url: "/og.jpg",
     width: 1200,
     height: 630,
-    alt: "پلاک آبی «پویا چوب»، میان عکس آشپزخانه‌ای که پویا ساخته و عکس خودش در کارگاه",
+    alt: "«کارگاه پویا»، کنار عکس کافی‌بار نئوکلاسیکی که پویا ساخته",
   };
 }
 

@@ -97,10 +97,10 @@ export function jalaliYear(date = new Date()): string {
 }
 
 /** Default meta description, built from owner-editable fields:
- *  «نمونه‌کارهای پویا چوب با عکس و شرح هر کار؛ ساخت کابینت و کمد دیواری در تهران.» */
+ *  «ساخت کابینت و کمد دیواری در تهران. عکس و شرح نمونه‌کارهای کارگاه پویا.» */
 export function siteDescription(settings: Pick<SiteSettings, "businessName" | "tagline">): string {
   const tagline = settings.tagline.trim().replace(/[.،؛]+$/, "");
   return tagline
-    ? `نمونه‌کارهای ${settings.businessName} با عکس و شرح هر کار؛ ${tagline}.`
-    : `نمونه‌کارهای ${settings.businessName} با عکس و شرح هر کار.`;
+    ? `${tagline}. عکس و شرح نمونه‌کارهای ${settings.businessName}.`
+    : `عکس و شرح نمونه‌کارهای ${settings.businessName}.`;
 }
