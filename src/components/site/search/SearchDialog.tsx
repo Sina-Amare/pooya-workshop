@@ -342,9 +342,6 @@ export default function SearchDialog({ index, onClose }: Props) {
             <span className="u-reveal">همه‌ی نتایج در صفحه‌ی نمونه‌کارها</span>
             <ArrowForwardIcon size={18} className="text-brass" />
           </Link>
-          <span aria-hidden="true" className="hidden text-caption text-fg-3 md:inline">
-            ↑ ↓ برای انتخاب، Enter برای باز کردن
-          </span>
         </div>
       </div>
     </div>

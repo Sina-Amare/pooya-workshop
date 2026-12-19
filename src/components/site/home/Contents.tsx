@@ -10,57 +10,60 @@ export interface ContentsRow {
   count: number;
   cover: ImageRef | null;
   description?: string;
-  /** Up to 3 photos from the category, for the phone row. */
+  /** Up to 3 photos from the category (kept for callers; tiles use the cover). */
   thumbs: { id: string; image: ImageRef }[];
 }
 
 /**
- * «دسته‌بندی کارها»: the categories as a catalogue's table of contents. Number, name,
- * a dotted leader, the count. At lg the category's cover floats beside the
- * row on hover / focus; on phones each row shows three small photos.
+ * «دسته‌بندی کارها»: one tall photo tile per category, like the tabbed
+ * sections of a printed catalogue. Number at the top, name and count at the
+ * bottom over a dark fade. Two columns on phones, one row of four at lg.
+ * On hover / focus the photo eases in and a thin brass mount appears.
  */
 export default function Contents({ rows }: { rows: ContentsRow[] }) {
+  const cols = rows.length >= 4 ? "lg:grid-cols-4" : rows.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
   return (
-    <ol className="border-t border-hair">
+    <ol className={`grid grid-cols-2 gap-2 sm:gap-3 ${cols} lg:gap-4`}>
       {rows.map((r, i) => (
         <li key={r.id}>
           <Link
             href={`/works?cat=${encodeURIComponent(r.slug)}`}
-            className="toc-row group relative grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-baseline border-b border-hair py-4 lg:grid-cols-[4rem_minmax(0,1fr)_auto] lg:py-6"
+            className="cat-tile group relative block aspect-[3/4] overflow-hidden bg-tile"
           >
-            <span aria-hidden="true" className="idx text-[0.8125rem]">
+            {r.cover && (
+              <SmartImage
+                image={r.cover}
+                fill
+                alt=""
+                sizes="(min-width: 1024px) 24vw, 48vw"
+                frame={3 / 4}
+                quality={75}
+                className="cat-tile-img"
+              />
+            )}
+            <span aria-hidden="true" className="cat-tile-fade" />
+            <span aria-hidden="true" className="cat-tile-mount" />
+            <span aria-hidden="true" className="absolute top-3 start-3 text-caption text-brass lg:top-4 lg:start-4">
               {faIndex(i + 1)}
             </span>
-            <span className="flex min-w-0 items-baseline gap-3">
-              <span className="font-display text-[clamp(1.875rem,1.4rem+2vw,3.5rem)] leading-[1.25] text-fg transition-colors group-hover:text-brass group-focus-visible:text-brass">
-                {r.title}
-              </span>
-              <span aria-hidden="true" className="toc-leader" />
-            </span>
-            <span className="ps-3 text-small text-fg-2">{faCount(r.count)}</span>
-            {r.description && (
-              <span className="col-start-2 hidden max-w-[52ch] pt-1 text-small leading-[1.8] text-fg-3 lg:block">
-                {r.description}
-              </span>
-            )}
-
-            {r.thumbs.length > 0 && (
-              <span aria-hidden="true" className="col-start-2 col-end-4 mt-3 grid grid-cols-3 gap-1.5 lg:hidden">
-                {r.thumbs.map((t) => (
-                  <span key={t.id} className="media aspect-[4/3]">
-                    <SmartImage image={t.image} fill alt="" sizes="30vw" frame={4 / 3} quality={60} />
-                  </span>
-                ))}
-              </span>
-            )}
-
-            {r.cover && (
-              <span aria-hidden="true" className="toc-preview">
-                <span className="media aspect-[4/5] w-full">
-                  <SmartImage image={r.cover} fill alt="" sizes="240px" frame={4 / 5} quality={60} />
+            <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-5 lg:bottom-5">
+              <span className="min-w-0">
+                <span className="block font-display text-[clamp(1.5rem,1.1rem+1.6vw,2.5rem)] leading-[1.2] text-fg">
+                  {r.title}
                 </span>
+                <span className="mt-1 block text-caption text-fg-2">{faCount(r.count)}</span>
               </span>
-            )}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="mb-1 size-5 shrink-0 text-brass transition-transform duration-300 group-hover:-translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <path d="M19 12H5m6-6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
           </Link>
         </li>
       ))}

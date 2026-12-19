@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import ArrowLink from "@/components/site/ArrowLink";
+import Link from "next/link";
+import { ArrowForwardIcon } from "@/components/site/SiteIcons";
 import Plate from "@/components/site/editorial/Plate";
 import { catalogueNumber } from "@/lib/catalogue";
 import type { Category, Project, SiteContent } from "@/lib/types";
@@ -21,8 +22,7 @@ interface Props {
 export default function SelectedWorks({ content, works, catById, allLabel, title }: Props) {
   const no = (p: Project) => catalogueNumber(content, p.id);
   const cat = (p: Project) => catById.get(p.categoryId);
-  const [big, a, b, ...rest] = works;
-  const shelf = rest.slice(0, 8);
+  const [big, a, b] = works;
   if (!big) return null;
 
   return (
@@ -54,28 +54,10 @@ export default function SelectedWorks({ content, works, catById, allLabel, title
         )}
       </div>
 
-      {shelf.length > 0 && (
-        <div className="mt-16 lg:mt-24">
-          <div className="mb-5 flex items-baseline justify-between gap-4 border-t border-hair pt-4">
-            <h3 className="text-small text-fg-2">کارهای دیگر</h3>
-            <ArrowLink href="/works">{allLabel}</ArrowLink>
-          </div>
-          <ul className="shelf scrollbar-none -mx-margin flex snap-x snap-mandatory gap-gap overflow-x-auto px-margin scroll-px-margin lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-y-12 lg:overflow-visible lg:px-0">
-            {shelf.map((p) => (
-              <li key={p.id} className="w-[62vw] max-w-[17rem] shrink-0 snap-start lg:w-auto lg:max-w-none lg:nth-[n+5]:hidden">
-                <Plate
-                  project={p}
-                  number={no(p)}
-                  category={cat(p)}
-                  frame="portrait"
-                  titleSize="compact"
-                  sizes="(min-width: 1024px) 22vw, 62vw"
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Link href="/works" className="all-works group mt-14 lg:mt-20">
+        <span className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,3rem)] leading-[1.2]">دیدن {allLabel}</span>
+        <ArrowForwardIcon size={28} className="text-brass transition-transform duration-300 group-hover:-translate-x-2" />
+      </Link>
     </>
   );
 }

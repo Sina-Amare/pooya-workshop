@@ -4,7 +4,6 @@ import ArrowLink from "@/components/site/ArrowLink";
 import Contents, { type ContentsRow } from "@/components/site/home/Contents";
 import Cover from "@/components/site/home/Cover";
 import Filmstrip, { type FilmItem } from "@/components/site/home/Filmstrip";
-import Materials, { type Swatch } from "@/components/site/home/Materials";
 import SelectedWorks from "@/components/site/home/SelectedWorks";
 import { catalogueLabel } from "@/lib/catalogue";
 import { getContent } from "@/lib/content";
@@ -33,22 +32,6 @@ function selection(projects: Project[]): Project[] {
     for (const l of lists) if (l[i]) rest.push(l[i]);
   }
   return [...featured, ...rest];
-}
-
-/** Materials named in the works, the most used first (ties: first named first), each with a photo from a work that uses it. */
-function swatches(projects: Project[], max = 8): Swatch[] {
-  const map = new Map<string, Swatch>();
-  for (const p of projects) {
-    for (const raw of p.materials ?? []) {
-      const name = raw.trim();
-      if (!name) continue;
-      const s = map.get(name) ?? { name, count: 0, image: null };
-      s.count += 1;
-      if (!s.image && p.images[0]) s.image = p.images[0];
-      map.set(name, s);
-    }
-  }
-  return [...map.values()].sort((a, b) => b.count - a.count).slice(0, max);
 }
 
 function contentsRows(content: SiteContent): ContentsRow[] {
@@ -96,7 +79,6 @@ export default async function HomePage() {
       : [],
   );
   const picks = selection(projects);
-  const mats = swatches(projects);
 
   const base = siteUrl();
   const schema = {
@@ -157,14 +139,6 @@ export default async function HomePage() {
               </h2>
             }
           />
-        </section>
-      )}
-
-      {/* ---------- 5. The materials he works with ---------- */}
-      {mats.length > 1 && (
-        <section aria-labelledby="mats-title" className="page-wrap pt-section">
-          <SectionTitle id="mats-title">متریال‌ها</SectionTitle>
-          <Materials swatches={mats} />
         </section>
       )}
 

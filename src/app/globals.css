@@ -806,16 +806,56 @@ mark.search-mark {
   border-radius: 50% 50% 0 0 / 40% 40% 0 0; /* a semicircle on a 4:5 frame */
 }
 
-/* Primary cover button: a filled plate of fg, brass on hover. */
-.btn.home-btn-primary {
-  background-color: var(--color-fg);
-  border-color: var(--color-fg);
-  color: var(--color-ground);
-  font-weight: 500;
-}
-.btn.home-btn-primary:hover {
+/* Cover call to action: a solid brass plate with an arrow. */
+.home-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.25rem;
+  padding-inline: 1.5rem 1.25rem;
   background-color: var(--color-brass);
-  border-color: var(--color-brass);
+  color: var(--color-ground);
+  font-weight: 600;
+  transition: background-color 200ms ease;
+}
+.home-cta:hover {
+  background-color: var(--color-fg);
+}
+/* The quieter way in: an underlined link with a magnifier. */
+.home-search-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-hair-strong);
+  text-underline-offset: 0.6em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 200ms ease, color 200ms ease;
+}
+.home-search-link:hover {
+  color: var(--color-brass);
+  text-decoration-color: var(--color-brass);
+}
+.home-search-link svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+/* «دیدن همه‌ی ۲۳ کار»: one wide line under the chosen works. */
+.all-works {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--color-hair);
+  color: var(--color-fg);
+  transition: color 200ms ease, border-color 200ms ease;
+}
+.all-works:hover {
+  color: var(--color-brass);
+  border-color: var(--color-hair-strong);
 }
 
 /* Filmstrip: a doubled track drifting sideways inside its own clip. */
@@ -881,42 +921,33 @@ mark.search-mark {
 }
 
 /* «فهرست»: dotted leader between the name and the count. */
-.toc-leader {
-  flex: 1 1 2rem;
-  min-width: 1.5rem;
-  border-bottom: 2px dotted var(--color-hair-strong);
-  transform: translateY(-0.4em);
+/* Category tile: photo, dark fade for the label, brass mount on hover. */
+.cat-tile-img {
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* The category's cover floating beside the row (lg, hover / keyboard focus). */
-.toc-preview {
-  display: none;
+.cat-tile:hover .cat-tile-img,
+.cat-tile:focus-visible .cat-tile-img {
+  transform: scale(1.04);
 }
-@media (width >= 64rem) and (hover: hover) {
-  .toc-preview {
-    position: absolute;
-    z-index: 10;
-    top: 50%;
-    left: 22%;
-    display: block;
-    width: 13rem;
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-50%) rotate(-3deg) scale(0.96);
-    transition:
-      opacity 250ms var(--ease-atelier),
-      transform 400ms var(--ease-atelier);
-    box-shadow: 0 24px 48px rgb(0 0 0 / 0.45);
-  }
-  .toc-row:hover .toc-preview,
-  .toc-row:focus-visible .toc-preview {
-    opacity: 1;
-    transform: translateY(-50%) rotate(-3deg) scale(1);
-  }
+.cat-tile-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(15 13 11 / 0.92) 0%, rgb(15 13 11 / 0.35) 38%, transparent 62%);
 }
-@media (width >= 64rem) and (hover: none) {
-  .toc-preview {
-    display: none;
-  }
+.cat-tile-mount {
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid var(--color-brass);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.cat-tile:hover .cat-tile-mount,
+.cat-tile:focus-visible .cat-tile-mount {
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-tile-img { transition: none; }
 }
 
 /* Material swatch: a sample chip in the material's tone (wood grain,

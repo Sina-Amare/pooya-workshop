@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SmartImage from "@/components/site/SmartImage";
 import SearchButton from "@/components/site/home/SearchButton";
+import { ArrowForwardIcon } from "@/components/site/SiteIcons";
 import { faNum } from "@/lib/fa";
 import type { SiteSettings } from "@/lib/types";
 
@@ -27,9 +28,9 @@ export default function Cover({ settings, works, categories }: Props) {
 
   return (
     <section aria-labelledby="cover-title" className="page-wrap pt-[calc(var(--spacing-header)+0.25rem)] lg:pt-6">
-      <div className="cover relative border-t border-hair lg:border">
+      <div className="cover relative border-t border-hair">
         {/* The cover's top line: what this is, and how many works it holds. */}
-        <p className="flex items-center justify-between gap-4 border-b border-hair py-2.5 text-caption text-fg-3 lg:px-8">
+        <p className="flex items-center justify-between gap-4 border-b border-hair py-2.5 text-caption text-fg-3">
           <span className="flex items-center gap-2">
             <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-brass" />
             کاتالوگ کارها
@@ -37,7 +38,7 @@ export default function Cover({ settings, works, categories }: Props) {
           {edition && <span className="text-fg-2">{edition}</span>}
         </p>
 
-        <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pt-5 pb-6 lg:grid-cols-12 lg:gap-x-gap lg:gap-y-8 lg:px-8 lg:pt-10 lg:pb-12">
+        <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pt-5 pb-6 lg:grid-cols-12 lg:gap-x-gap lg:gap-y-8 lg:pt-10 lg:pb-12">
           {portrait && (
             <figure className="row-start-1 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-stretch lg:justify-self-center">
               <div className="cover-arch media aspect-[4/5] w-full lg:h-[min(62svh,40rem)] lg:w-auto">
@@ -86,11 +87,12 @@ export default function Cover({ settings, works, categories }: Props) {
                 {settings.heroSubtitle}
               </p>
             )}
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap lg:mt-8 lg:gap-3">
-              <Link href="/works" className="btn home-btn-primary px-4">
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 lg:mt-9">
+              <Link href="/works" className="home-cta group">
                 دیدن نمونه‌کارها
+                <ArrowForwardIcon size={20} className="transition-transform duration-300 group-hover:-translate-x-1" />
               </Link>
-              <SearchButton className="btn px-4">جستجو در کارها</SearchButton>
+              <SearchButton className="home-search-link">جستجو در کارها</SearchButton>
             </div>
           </div>
         </div>
