@@ -4,10 +4,12 @@ import ArrowLink from "@/components/site/ArrowLink";
 import Contents, { type ContentsRow } from "@/components/site/home/Contents";
 import Cover from "@/components/site/home/Cover";
 import Filmstrip, { type FilmItem } from "@/components/site/home/Filmstrip";
-import SelectedWorks from "@/components/site/home/SelectedWorks";
-import { catalogueLabel } from "@/lib/catalogue";
+import Brochure, { type BrochurePage } from "@/components/site/home/Brochure";
+import Link from "next/link";
+import { ArrowForwardIcon } from "@/components/site/SiteIcons";
+import { catalogueLabel, catalogueNumber } from "@/lib/catalogue";
 import { getContent } from "@/lib/content";
-import { faCount, instagramUrl, phoneHref, siteDescription } from "@/lib/fa";
+import { faCount, faNum, instagramUrl, phoneHref, siteDescription } from "@/lib/fa";
 import { projectHref } from "@/lib/routes";
 import { navCategories } from "@/lib/site-nav";
 import { siteUrl } from "@/lib/site-url";
@@ -78,7 +80,27 @@ export default async function HomePage() {
       ? [{ id: p.id, href: projectHref(p.slug), title: p.title, label: catalogueLabel(i + 1), image: p.images[0] }]
       : [],
   );
-  const picks = selection(projects);
+  const pages: BrochurePage[] = selection(projects)
+    .slice(0, 4)
+    .map((p) => {
+      const cat = catById.get(p.categoryId);
+      const specs = [
+        cat && { label: "دسته", value: cat.title },
+        p.materials?.length && { label: "متریال", value: p.materials.join("، ") },
+        p.location?.trim() && { label: "محل", value: p.location.trim() },
+        p.year?.trim() && { label: "سال", value: faNum(p.year.trim()) },
+      ].filter((x): x is { label: string; value: string } => Boolean(x));
+      return {
+        id: p.id,
+        href: projectHref(p.slug),
+        number: catalogueLabel(catalogueNumber(content, p.id)),
+        title: p.title,
+        category: cat?.title,
+        summary: p.summary,
+        specs,
+        images: p.images.slice(0, 3),
+      };
+    });
 
   const base = siteUrl();
   const schema = {
@@ -125,26 +147,21 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ---------- 4. A few chosen works ---------- */}
-      {picks.length > 0 && (
+      {/* ---------- 4. A few chosen works, as an open brochure ---------- */}
+      {pages.length > 0 && (
         <section aria-labelledby="picks-title" className="page-wrap pt-section">
-          <SelectedWorks
-            content={content}
-            works={picks}
-            catById={catById}
-            allLabel={allLabel}
-            title={
-              <h2 id="picks-title" className="type-display text-fg">
-                چند نمونه از کارهایم
-              </h2>
-            }
-          />
+          <SectionTitle id="picks-title">چند نمونه از کارهایم</SectionTitle>
+          <Brochure pages={pages} />
+          <Link href="/works" className="all-works group mt-10 lg:mt-14">
+            <span className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,3rem)] leading-[1.2]">دیدن {allLabel}</span>
+            <ArrowForwardIcon size={28} className="text-brass transition-transform duration-300 group-hover:-translate-x-2" />
+          </Link>
         </section>
       )}
 
       {/* ---------- 6. About, in two lines ---------- */}
       <section aria-labelledby="about-title" className="page-wrap pt-section">
-        <div className="grid gap-6 border-t border-hair pt-8 lg:grid-cols-12 lg:gap-x-gap lg:pt-12">
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-x-gap">
           <h2 id="about-title" className="text-small text-fg-3 lg:col-span-3">
             درباره‌ی من
           </h2>

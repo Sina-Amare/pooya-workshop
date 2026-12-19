@@ -18,7 +18,7 @@ export interface ContentsRow {
  * «دسته‌بندی کارها»: one tall photo tile per category, like the tabbed
  * sections of a printed catalogue. Number at the top, name and count at the
  * bottom over a dark fade. Two columns on phones, one row of four at lg.
- * On hover / focus the photo eases in and a thin brass mount appears.
+ * On hover / focus the photo brightens a little and the arrow moves.
  */
 export default function Contents({ rows }: { rows: ContentsRow[] }) {
   const cols = rows.length >= 4 ? "lg:grid-cols-4" : rows.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
@@ -42,7 +42,6 @@ export default function Contents({ rows }: { rows: ContentsRow[] }) {
               />
             )}
             <span aria-hidden="true" className="cat-tile-fade" />
-            <span aria-hidden="true" className="cat-tile-mount" />
             <span aria-hidden="true" className="absolute top-3 start-3 text-caption text-brass lg:top-4 lg:start-4">
               {faIndex(i + 1)}
             </span>

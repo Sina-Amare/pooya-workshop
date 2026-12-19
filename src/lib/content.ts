@@ -1,18 +1,20 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { cache } from "react";
 import { withSafeFocus } from "./image-focus";
 import { seedContent } from "./seed";
 import { readStoredContent, writeStoredContent } from "./storage";
 import type { Category, LoadedContent, Project, SiteContent } from "./types";
 
-export async function getContent(): Promise<LoadedContent> {
+/** One read per request: the admin layout and its page share it. */
+export const getContent = cache(async (): Promise<LoadedContent> => {
   const stored = await readStoredContent();
   if (stored) {
     const source = process.env.BLOB_READ_WRITE_TOKEN ? "blob" : "local";
     return { ...normalize(stored), source };
   }
   return { ...seedContent, source: "seed" };
-}
+});
 
 /** Defensive normalization so a hand-edited or older content file can't crash pages. */
 function normalize(content: SiteContent): SiteContent {
