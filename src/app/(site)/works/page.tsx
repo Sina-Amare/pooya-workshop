@@ -17,25 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = titles.length
     ? `عکس نمونه‌کارهای ${settings.businessName}: ${listFa(titles)}؛ با شرح و متریال هر کار.`
     : `عکس نمونه‌کارهای ${settings.businessName}؛ با شرح و متریال هر کار.`;
-  const image = projects.find((p) => p.featured)?.images[0] ?? projects[0]?.images[0];
-  return {
-    title: "نمونه‌کارها",
-    description,
-    openGraph: {
-      type: "website",
-      locale: "fa_IR",
-      siteName: settings.businessName,
-      title: `نمونه‌کارها | ${settings.businessName}`,
-      description,
-      ...(image
-        ? {
-            images: [
-              { url: image.src, width: image.width, height: image.height, alt: image.alt ?? "" },
-            ],
-          }
-        : {}),
-    },
-  };
+  // og:title/description follow these; the link-preview picture comes from the root layout.
+  return { title: "نمونه‌کارها", description };
 }
 
 export default async function WorksPage() {

@@ -36,7 +36,7 @@ interface Props {
 
 type Errors = Partial<Record<"images" | "title" | "category", string>>;
 
-const SAVE_FAILED = "ذخیره نشد. اینترنت را نگاه کنید و دوباره امتحان کنید.";
+const SAVE_FAILED = "ذخیره نشد. ببینید اینترنت وصل است و دوباره امتحان کنید.";
 
 export default function ProjectForm({ categories: initialCategories, project }: Props) {
   const router = useRouter();
@@ -268,7 +268,7 @@ export default function ProjectForm({ categories: initialCategories, project }: 
             <FieldMark required />
           </h2>
           <p className="mb-4 mt-0.5 text-sm leading-6 text-muted">
-            عکس اول، عکس اصلی کار است؛ روی کارت کار و بالای صفحه آن دیده می‌شود.
+            عکس اول، عکس اصلی کار است؛ در فهرست کارهای سایت و بالای صفحه همین کار دیده می‌شود.
           </p>
           <ImageUploader
             images={images}
@@ -439,7 +439,7 @@ export default function ProjectForm({ categories: initialCategories, project }: 
               <Field
                 label="محل اجرا"
                 optional
-                hint="محله یا شهر، مثلاً: سعادت‌آباد. اگر نمی‌خواهید، خالی بگذارید."
+                hint="محله یا شهر، مثلاً: سعادت‌آباد. اگر نمی‌خواهید روی سایت بیاید، خالی بگذارید."
               >
                 <TextInput value={location} onChange={(e) => setLocation(e.target.value)} />
               </Field>

@@ -468,22 +468,3 @@ textarea:focus-visible,
 select:focus-visible {
   outline: none;
 }
-
-/* ---------- Deprecated (old pages only; delete once unused) ---------- */
-
-/* Old photo container. New code: a plain `relative overflow-hidden
-   rounded-img bg-tile` box, or PhotoBox. */
-@utility photo-frame {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-img);
-  background: var(--color-tile);
-}
-
-/* Old eyebrow label (banned in new code). */
-@utility eyebrow {
-  display: block;
-  color: var(--color-ink-2);
-  font-size: 0.875rem;
-  font-weight: 600;
-}

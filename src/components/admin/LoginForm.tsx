@@ -60,7 +60,7 @@ export default function LoginForm({
       }
       setError(
         result.status === 401
-          ? "رمز اشتباه است. دوباره بنویسید. اگر رمز درست است، ببینید صفحه‌کلید روی انگلیسی باشد."
+          ? "رمز اشتباه است. دوباره بنویسید؛ صفحه‌کلید باید روی انگلیسی باشد."
           : result.error || NETWORK_ERROR,
       );
     } catch {

@@ -104,7 +104,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       const el = document.getElementById(target);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus({ preventScroll: true });
-      toast("چند جا را باید درست کنید؛ زیر هر کدام نوشته شده.", "error");
+      toast("چند جا را باید درست کنید؛ توضیحش زیر هر کدام آمده.", "error");
       return;
     }
 
@@ -131,7 +131,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       toast(
         error instanceof Error
           ? error.message
-          : "ذخیره نشد. اینترنت را نگاه کنید و دوباره امتحان کنید.",
+          : "ذخیره نشد. ببینید اینترنت وصل است و دوباره امتحان کنید.",
         "error",
       );
     } finally {
@@ -147,7 +147,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
     <form onSubmit={submit} noValidate className="mx-auto max-w-2xl space-y-4">
       <PageHeader
         title="تماس و معرفی"
-        lead="هر چیزی را عوض کنید و پایین صفحه «ذخیره» را بزنید؛ همان لحظه روی سایت می‌رود."
+        lead="هر چه لازم است عوض کنید و پایین صفحه «ذخیره» را بزنید؛ همان لحظه روی سایت می‌رود."
       />
 
       <nav aria-label="بخش‌های این صفحه" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
@@ -271,7 +271,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       <div id="s-more" className="scroll-mt-4">
         <Section
           title="راه‌های ارتباطی دیگر"
-          description="مثلاً تلگرام، ایتا، ایمیل یا لوکیشن کارگاه روی نقشه. هر کدام را اضافه کنید، در صفحه تماس و پایین صفحه‌های سایت می‌آید."
+          description="مثلاً تلگرام، ایتا، ایمیل یا لوکیشن کارگاه روی نقشه. هر کدام را که اضافه کنید، در صفحه تماس و پایین همه صفحه‌های سایت می‌آید."
         >
           <ContactLinksEditor
             links={links}
@@ -347,7 +347,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                 <FieldMark optional />
               </p>
               <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-                یک عکس عمودی از {owner}، بهتر است در کارگاه. در صفحه اول و صفحه «درباره من» دیده می‌شود.
+                یک عکس عمودی از {owner}، بهتر است در کارگاه. در صفحه اول، «درباره من» و «تماس» دیده می‌شود.
               </p>
               <ImageUploader
                 images={form.portrait ? [form.portrait] : []}
@@ -359,18 +359,19 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             </div>
             <div>
               <p className="text-base font-bold">
-                عکس صفحه اول
+                عکس کنار لینک سایت
                 <FieldMark optional />
               </p>
               <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-                یک عکس افقی از یکی از بهترین کارها.
+                وقتی لینک سایت را در اینستاگرام، واتساپ یا تلگرام می‌فرستید، این عکس کنارش دیده می‌شود.
+                بهتر است افقی باشد. اگر خالی بماند، عکس آماده سایت با پلاک آبی می‌آید.
               </p>
               <ImageUploader
                 images={form.heroImage ? [form.heroImage] : []}
                 onChange={(imgs) => set("heroImage", imgs[0] ?? null)}
                 onBusyChange={setHeroBusy}
                 multiple={false}
-                name="عکس صفحه اول"
+                name="عکس کنار لینک سایت"
               />
             </div>
           </div>
@@ -397,7 +398,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             </Field>
             <Field
               label="یک خط زیر اسم سایت"
-              hint="مثلاً: ساخت کابینت و کمد دیواری در تهران"
+              hint="پایین همه صفحه‌ها زیر اسم سایت می‌آید و در جست‌وجوی گوگل هم دیده می‌شود. مثلاً: ساخت کابینت و کمد دیواری در تهران"
             >
               <TextInput value={form.tagline} onChange={(e) => set("tagline", e.target.value)} />
             </Field>

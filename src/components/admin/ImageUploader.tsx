@@ -112,7 +112,7 @@ export default function ImageUploader({
         toast(
           items.length === 1
             ? lastError || "این عکس فرستاده نشد. دوباره امتحان کنید."
-            : `${faNum(failed)} عکس از ${faNum(items.length)} عکس فرستاده نشد. ${lastError || "دوباره امتحان کنید."}`,
+            : `${faNum(failed)} تا از ${faNum(items.length)} عکس فرستاده نشد. ${lastError || "دوباره امتحان کنید."}`,
           "error",
         );
       }

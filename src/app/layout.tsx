@@ -2,10 +2,31 @@ import type { Metadata, Viewport } from "next";
 import { getContent } from "@/lib/content";
 import { siteDescription } from "@/lib/fa";
 import { siteUrl } from "@/lib/site-url";
+import type { SiteSettings } from "@/lib/types";
 import "./globals.css";
+
+/**
+ * The picture shown next to a shared link (Instagram DMs, WhatsApp, Telegram)
+ * on every page except a work's own page, which shows that work's cover.
+ * It is the photo set in the admin («عکس کنار لینک سایت», settings.heroImage)
+ * or, when none is set, public/og.jpg (made by scripts/make-og.mjs).
+ */
+function linkPreviewImage(settings: SiteSettings) {
+  const own = settings.heroImage;
+  if (own) {
+    return { url: own.src, width: own.width, height: own.height, alt: own.alt || settings.businessName };
+  }
+  return {
+    url: "/og.jpg",
+    width: 1200,
+    height: 630,
+    alt: "پلاک آبی «پویا چوب»، میان عکس آشپزخانه‌ای که پویا ساخته و عکس خودش در کارگاه",
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
+  const image = linkPreviewImage(settings);
   return {
     metadataBase: new URL(siteUrl()),
     title: {
@@ -13,10 +34,17 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings.businessName}`,
     },
     description: siteDescription(settings),
+    // Pages that set their own openGraph/twitter replace these objects whole,
+    // so only work pages (with their cover) should do that.
     openGraph: {
       type: "website",
       locale: "fa_IR",
       siteName: settings.businessName,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [{ url: image.url, alt: image.alt }],
     },
   };
 }

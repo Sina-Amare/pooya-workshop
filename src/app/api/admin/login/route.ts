@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const now = Date.now();
   const entry = attempts.get(ip);
   if (entry && now - entry.last < WINDOW_MS && entry.count >= MAX_ATTEMPTS) {
-    return jsonError("چند بار پشت سر هم رمز اشتباه زده شد. ده دقیقه صبر کنید و دوباره امتحان کنید.", 429);
+    return jsonError("چند بار پشت سر هم رمز اشتباه وارد شد. ده دقیقه دیگر دوباره امتحان کنید.", 429);
   }
 
   let password = "";

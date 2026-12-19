@@ -39,7 +39,7 @@ export default function Footer({ settings, categories }: Props) {
         </div>
 
         {categories.length > 0 && (
-          <nav aria-label="دسته‌بندی نمونه‌کارها" className="md:col-span-2 lg:col-span-1 lg:pt-1">
+          <nav aria-label="دسته‌های نمونه‌کارها" className="md:col-span-2 lg:col-span-1 lg:pt-1">
             <p className="type-small text-on-ink-muted">نمونه‌کارها</p>
             <ul className="mt-1 flex flex-wrap items-center gap-x-6">
               {categories.map((c) => (

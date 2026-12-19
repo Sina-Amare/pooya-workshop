@@ -43,7 +43,7 @@ interface EditorState {
   cover: Category["cover"];
 }
 
-const SAVE_FAILED = "ذخیره نشد. اینترنت را نگاه کنید و دوباره امتحان کنید.";
+const SAVE_FAILED = "ذخیره نشد. ببینید اینترنت وصل است و دوباره امتحان کنید.";
 
 export default function CategoriesManager({ initialCategories, projects }: Props) {
   const router = useRouter();
@@ -207,7 +207,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
         <Field
           label="یک خط درباره این دسته"
           optional
-          hint="مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
+          hint="در صفحه نمونه‌کارها، وقتی این دسته را انتخاب کنند، بالای کارهایش دیده می‌شود. مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
         >
           <TextArea
             rows={2}
@@ -222,7 +222,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             عکس دسته <span className="ms-1.5 text-sm font-normal text-muted">(اختیاری)</span>
           </p>
           <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-            در صفحه اول، روی کارت این دسته دیده می‌شود.
+            در صفحه اول، بالای اسم این دسته دیده می‌شود. اگر خالی بماند، عکس یکی از کارهای همین دسته می‌آید.
           </p>
           <ImageUploader
             images={editor.cover ? [editor.cover] : []}

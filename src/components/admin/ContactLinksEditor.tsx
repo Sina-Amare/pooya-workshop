@@ -245,7 +245,7 @@ export default function ContactLinksEditor({
 
       {picking ? (
         <div className="rounded-lg border border-line-strong bg-surface p-3 sm:p-4">
-          <p className="text-base font-bold">چه راه ارتباطی‌ای؟</p>
+          <p className="text-base font-bold">کدام را می‌خواهید اضافه کنید؟</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {CONTACT_KINDS.map((kind) => (
               <button

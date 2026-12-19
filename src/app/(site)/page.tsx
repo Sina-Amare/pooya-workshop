@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+// Title, description and the link-preview picture come from the root layout.
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons";
@@ -31,22 +31,6 @@ function tileLayout(n: number) {
       wide ? "100vw" : "50vw",
     ].join(", ");
   return { sm, lg, sizes };
-}
-
-/** Link previews (Instagram DMs, Telegram…) show the home image. */
-export async function generateMetadata(): Promise<Metadata> {
-  const { settings, projects } = await getContent();
-  const image =
-    settings.heroImage ?? projects.find((p) => p.featured)?.images[0] ?? settings.portrait;
-  if (!image) return {};
-  return {
-    openGraph: {
-      type: "website",
-      locale: "fa_IR",
-      siteName: settings.businessName,
-      images: [{ url: image.src, width: image.width, height: image.height, alt: image.alt ?? "" }],
-    },
-  };
 }
 
 interface Tile {
@@ -194,7 +178,7 @@ export default async function HomePage() {
       {works.length > 0 && (
         <section aria-labelledby="home-works" className="container-site pt-12 lg:pt-20">
           <h2 id="home-works" className="type-h2">
-            چند نمونه کار
+            چند نمونه از کارهایم
           </h2>
           <ProjectGrid
             projects={works}

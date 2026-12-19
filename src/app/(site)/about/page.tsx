@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "درباره من",
     description: tagline
-      ? `آشنایی با ${settings.ownerName} و کارگاه ${settings.businessName}، ${tagline}.`
+      ? `آشنایی با ${settings.ownerName} و کارگاه ${settings.businessName}؛ ${tagline}.`
       : `آشنایی با ${settings.ownerName} و کارگاه ${settings.businessName}.`,
   };
 }

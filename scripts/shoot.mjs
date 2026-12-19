@@ -11,14 +11,18 @@ mkdirSync(outDir, { recursive: true });
 const publicPages = [
   ["home", "/"],
   ["works", "/works"],
+  ["works-category", "/works?cat=" + encodeURIComponent("کمد-دیواری")],
   ["project", "/works/" + encodeURIComponent("آشپزخانه-مدرن-با-جزیره-چوبی")],
+  ["project-portrait", "/works/" + encodeURIComponent("کمد-هایگلاس-با-آینه")],
+  ["project-landscape", "/works/" + encodeURIComponent("کافی-بار-نئوکلاسیک-مشکی")],
+  ["project-2photos", "/works/" + encodeURIComponent("گوشه-قهوه-دنج")],
   ["about", "/about"],
   ["contact", "/contact"],
   ["notfound", "/works/does-not-exist"],
+  ["notfound-root", "/no-such-page"],
   ["admin-login", "/admin/login"],
 ];
 const adminPages = [
-  ["admin-dash", "/admin"],
   ["admin-projects", "/admin/projects"],
   ["admin-project-new", "/admin/projects/new"],
   ["admin-categories", "/admin/categories"],
@@ -49,7 +53,7 @@ for (const [vpName, viewport] of viewports) {
   const page = await context.newPage();
 
   async function scrollThrough() {
-    // Trigger reveal animations and lazy images down the whole page.
+    // Scroll down the whole page so lazy images load.
     await page.evaluate(async () => {
       const step = window.innerHeight * 0.7;
       for (let y = 0; y < document.body.scrollHeight; y += step) {
@@ -57,9 +61,6 @@ for (const [vpName, viewport] of viewports) {
         await new Promise((r) => setTimeout(r, 120));
       }
       window.scrollTo(0, 0);
-      // Deterministic captures: force any not-yet-observed reveals visible
-      // (equivalent to a fully-scrolled user).
-      document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
     });
     // Wait until every visible image has actually finished decoding.
     await page

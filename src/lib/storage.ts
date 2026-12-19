@@ -44,8 +44,11 @@ export async function readStoredContent(): Promise<SiteContent | null> {
       const url = await findContentBlobUrl();
       if (!url) return null;
       // Cache-busting query dodges the Blob CDN cache; reads only happen at
-      // ISR revalidation time so this stays cheap.
-      const res = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
+      // build and ISR revalidation time so this stays cheap. No `cache` option
+      // on purpose: Next's default fetches once per static render, while
+      // "no-store" would force every public page dynamic and make ISR
+      // regeneration after an admin save fail with a static-to-dynamic error.
+      const res = await fetch(`${url}?v=${Date.now()}`);
       if (!res.ok) return null;
       return (await res.json()) as SiteContent;
     } catch {
