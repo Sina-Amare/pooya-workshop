@@ -20,7 +20,15 @@ Pooya's wife maintains the content through a simple Persian admin panel at `/adm
 
 ## 2. Current state
 
-{{STATUS}}
+Finished and live as of 2026-12-19, about 23:40 Tehran time.
+
+- **Live:** https://pooya-choob.vercel.app and https://kargah-pooya.vercel.app (same Vercel project «pooya-choob»). Production deploys from `main`; every push to `main` goes live in about a minute.
+- **Code:** `main` and `claude/ecstatic-cray-lfjokd` both point at the commit that added this report. Nothing is left on a side branch.
+- **Design:** v3 «dark atelier» with catalogue display (see §4). The home page introduces Pooya first (portrait, name, short facts, two plain lines), then a filmstrip of works, a contents table, selected works and materials.
+- **Search:** the «جستجو» button in the header (or the `/` key) and `?q=` on /works. Persian-aware matching in `src/lib/search.ts`.
+- **Admin:** /admin, three sections: کارها، دسته‌ها، تماس و معرفی. Phone, WhatsApp, Instagram, address, hours, about texts, portrait and extra contact links are all editable there. Each photo has an optional «تنظیم کادر» focal point.
+- **Persian:** all public copy was rewritten under `docs/voice.md` and re-read by a second, separate reviewer.
+- **Checks on the final commit, all passing:** `pnpm typecheck`; `pnpm build`; `scripts/probe-interactions.mjs` 8/8; `scripts/e2e-admin.mjs` 17/17; a layout sweep of 11 pages × 5 widths (360, 390, 768, 1024, 1440) with no overflow, no image taller than the viewport, no layout shift, no Latin digits, no missing alt text and no console errors (the 404 page's own 404 is expected).
 
 ## 3. Map of the code
 
@@ -106,7 +114,21 @@ The authority is `docs/voice.md`. Every new Persian line gets a second, independ
 
 ## 8. Open items and owner to-dos
 
-{{OPEN}}
+Owner to-dos (in the admin, «تماس و معرفی»):
+1. **Phone and WhatsApp** are placeholders (`09123456789`). Put the real number in.
+2. **Instagram** `pooyachoob` is a guess. Put the real handle in.
+3. **«۱۵ سال سابقه»** and «تهران و حومه» come from the original content and were never confirmed. Check them.
+4. Read the work descriptions once. They were rewritten plainly but only from the photos and old text; Pooya should fix any detail that is wrong (wood type, colour, hardware).
+
+Known gaps and notes for the next agent:
+- **Content source:** until the first admin save, the live site shows `src/lib/seed.ts`. After the first save, `content.json` in Vercel Blob is the source and seed edits no longer show (see §6). Copy changes after that point go through the admin, or a migration that writes Blob.
+- **Admin Persian** was simplified and proofread, but it did not get the full second `docs/voice.md` pass that the public site got. Worth one adversarial read.
+- **Open copy questions** from the reviewers: «ردیف وسط» in the grey kitchen text may be unclear; the title «کمد باز با چیدمان داخلی» could become «کمد نیمه‌باز با رگال و کشو»; «همه را ببینید» on /works ends in «ـید», which voice.md avoids for buttons.
+- **Removed photo:** the white kitchen with oak frame carried another company's watermark (axcabinet.net) and was taken off the site. Put it back only with Pooya's own photo.
+- **Home image focus:** the focal-point picker works for work photos; the home/settings images ignore it and use centre crop.
+- **Legacy Cloudflare files** (`wrangler`/`open-next` config, if still present) are unused; Vercel is the only host. Don't reintroduce Cloudflare.
+- **Admin password** is the `ADMIN_PASSWORD` env var on Vercel. It is never in the repo; the owner has it.
+- **Independent reviews:** a planned trio of fresh-eyes reviews (phone visitor, admin on phone, design and accessibility) was cut for time. The automated checks above passed, but a real person on a real phone should still click through once.
 
 ## 9. History (short)
 
