@@ -96,8 +96,20 @@ export function jalaliYear(date = new Date()): string {
   return faNum(parts.find((p) => p.type === "year")?.value ?? "");
 }
 
+/** Experience years for display: "10+" / "+10" → «بیش از ۱۰ سال», "15" → «۱۵ سال». */
+export function formatExperience(raw: string): string {
+  const t = enNum(raw).trim();
+  if (!t) return "";
+  if (/سال/.test(t)) return faNum(t);
+  if (/^\+\s*\d+$|\d+\s*\+$/.test(t)) {
+    return `بیش از ${faNum(t.replace(/[^\d]/g, ""))} سال`;
+  }
+  if (/^\d+$/.test(t)) return `${faNum(t)} سال`;
+  return faNum(t);
+}
+
 /** Default meta description, built from owner-editable fields:
- *  «ساخت کابینت و کمد دیواری در تهران. عکس و شرح نمونه‌کارهای کارگاه پویا.» */
+ *  «ساخت کابینت و کمد دیواری در لشت‌نشا، گیلان. عکس و شرح نمونه‌کارهای کارگاه پویا.» */
 export function siteDescription(settings: Pick<SiteSettings, "businessName" | "tagline">): string {
   const tagline = settings.tagline.trim().replace(/[.،؛]+$/, "");
   return tagline

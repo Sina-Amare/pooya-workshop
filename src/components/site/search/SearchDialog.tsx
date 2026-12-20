@@ -68,7 +68,7 @@ export function SuggestionChips({
       )}
       {materials.length > 0 && (
         <div>
-          <p className="mb-2 text-caption text-fg-3">متریال‌ها</p>
+          <p className="mb-2 text-caption text-fg-3">متریال</p>
           <ul className="flex flex-wrap gap-2">
             {materials.map((m) => (
               <li key={m}>
@@ -190,8 +190,8 @@ export default function SearchDialog({ index, onClose }: Props) {
     ? ""
     : results.length
       ? results.length > MAX_RESULTS
-        ? `${faNum(results.length)} کار پیدا شد. ${faNum(MAX_RESULTS)} کار اول اینجاست.`
-        : `${faNum(results.length)} کار پیدا شد.`
+        ? `${faNum(results.length)} نمونه پیدا شد · ${faNum(MAX_RESULTS)} مورد اول`
+        : `${faNum(results.length)} نمونه پیدا شد.`
       : "چیزی پیدا نشد.";
 
   return (
@@ -206,7 +206,7 @@ export default function SearchDialog({ index, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="search-panel flex h-full flex-col bg-ground-deep text-fg md:mx-auto md:mt-[10vh] md:h-auto md:max-h-[78vh] md:w-[min(44rem,calc(100vw-4rem))] md:border md:border-hair md:shadow-[0_24px_80px_rgb(0_0_0/0.55)]"
+        className="search-panel flex h-full flex-col bg-raised text-fg md:mx-auto md:mt-[9vh] md:h-auto md:max-h-[78vh] md:w-[min(42rem,calc(100vw-3rem))] md:overflow-hidden md:rounded-[3px] md:border md:border-hair md:shadow-float"
       >
         <h2 id={titleId} className="sr-only">
           جستجو در نمونه‌کارها
@@ -231,7 +231,7 @@ export default function SearchDialog({ index, onClose }: Props) {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={selected >= 0 ? `${listId}-${selected}` : undefined}
-            className="search-input h-16 min-w-0 flex-1 bg-transparent font-display text-[1.625rem] leading-none text-fg placeholder:text-fg-3 focus:outline-none md:h-20 md:text-[2rem]"
+            className="search-input h-16 min-w-0 flex-1 bg-transparent font-display text-[1.1875rem] font-medium leading-none text-fg placeholder:text-fg-3 focus:outline-none md:h-[4.5rem] md:text-[1.375rem]"
           />
           {query && (
             <button
@@ -260,12 +260,7 @@ export default function SearchDialog({ index, onClose }: Props) {
         {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-margin py-6 md:px-6">
           {!q && (
-            <>
-              <p className="mb-6 max-w-[48ch] text-small leading-loose text-fg-2">
-                اسم کار، دسته یا متریال را بنویسید، یا یکی از این‌ها را بزنید:
-              </p>
-              <SuggestionChips categories={categories} materials={materials} onPick={pick} />
-            </>
+            <SuggestionChips categories={categories} materials={materials} onPick={pick} />
           )}
 
           {q && shown.length > 0 && (
@@ -286,22 +281,17 @@ export default function SearchDialog({ index, onClose }: Props) {
                         href={projectHref(doc.slug)}
                         onClick={onClose}
                         onMouseMove={() => setSelected(i)}
-                        className={`search-row group flex items-center gap-4 border-s-2 py-2.5 ps-2 pe-2 ${
-                          active ? "border-brass bg-raised" : "border-transparent"
+                        className={`search-row group flex items-center gap-3.5 rounded-md px-2.5 py-2.5 ${
+                          active ? "bg-ground" : "hover:bg-ground/60"
                         }`}
                       >
-                        <span className="media aspect-[4/5] w-12 shrink-0 md:w-14">
+                        <span className="plate-photo aspect-[4/5] w-12 shrink-0 md:w-14">
                           {doc.thumb ? (
                             <SmartImage image={doc.thumb} fill sizes="56px" frame={4 / 5} alt="" />
                           ) : null}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-display text-[1.3125rem] leading-[1.35] text-fg">
-                            {doc.n > 0 && (
-                              <span aria-hidden="true" className="idx me-[0.6em] align-[0.25em]">
-                                {catalogueLabel(doc.n)}
-                              </span>
-                            )}
+                          <span className="block truncate font-display text-[1.0625rem] font-medium leading-[1.45] text-fg">
                             <Highlighted text={doc.title} query={q} />
                           </span>
                           <span className="block truncate text-caption leading-[1.7] text-fg-3">
@@ -339,7 +329,9 @@ export default function SearchDialog({ index, onClose }: Props) {
             onClick={onClose}
             className="group inline-flex min-h-11 items-center gap-2 text-ui text-fg-2 transition-colors hover:text-fg"
           >
-            <span className="u-reveal">همه‌ی نتایج در صفحه‌ی نمونه‌کارها</span>
+            <span className="u-reveal">
+              {q && results.length > 0 ? "همه‌ی نتایج در صفحه‌ی نمونه‌کارها" : "دیدن همه‌ی نمونه‌کارها"}
+            </span>
             <ArrowForwardIcon size={18} className="text-brass" />
           </Link>
         </div>

@@ -1,71 +1,110 @@
 import Link from "next/link";
+import ArrowLink from "@/components/site/ArrowLink";
 import SmartImage from "@/components/site/SmartImage";
-import { faCount, faIndex } from "@/lib/fa";
+import { faNum } from "@/lib/fa";
+import { categoryHref } from "@/lib/routes";
 import type { ImageRef } from "@/lib/types";
 
 export interface ContentsRow {
   id: string;
-  slug: string;
   title: string;
+  slug: string;
   count: number;
-  cover: ImageRef | null;
+  cover?: ImageRef | null;
   description?: string;
-  /** Up to 3 photos from the category (kept for callers; tiles use the cover). */
-  thumbs: { id: string; image: ImageRef }[];
+  thumbs?: { id: string; image: ImageRef }[];
+}
+
+interface Props {
+  rows: ContentsRow[];
+  total: number;
+  quickMaterials?: string[];
 }
 
 /**
- * «دسته‌بندی کارها»: one tall photo tile per category, like the tabbed
- * sections of a printed catalogue. Number at the top, name and count at the
- * bottom over a dark fade. Two columns on phones, one row of four at lg.
- * On hover / focus the photo brightens a little and the arrow moves.
+ * Four tall unboxed gallery plates directly on the dark canvas —
+ * crisp 4:5 frames matching Pooya's actual photo ratios (minimal crop, zero zoom blur),
+ * clear count label («۷ نمونه»), plus a quiet row of one-tap material shortcuts
+ * derived from real works so Instagram visitors can find what fits their home fast.
  */
-export default function Contents({ rows }: { rows: ContentsRow[] }) {
-  const cols = rows.length >= 4 ? "lg:grid-cols-4" : rows.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
+export default function Contents({ rows, total, quickMaterials = [] }: Props) {
+  if (rows.length === 0) return null;
+
   return (
-    <ol className={`grid grid-cols-2 gap-2 sm:gap-3 ${cols} lg:gap-4`}>
-      {rows.map((r, i) => (
-        <li key={r.id}>
-          <Link
-            href={`/works?cat=${encodeURIComponent(r.slug)}`}
-            className="cat-tile group relative block aspect-[3/4] overflow-hidden bg-tile"
-          >
-            {r.cover && (
-              <SmartImage
-                image={r.cover}
-                fill
-                alt=""
-                sizes="(min-width: 1024px) 24vw, 48vw"
-                frame={3 / 4}
-                quality={75}
-                className="cat-tile-img"
-              />
-            )}
-            <span aria-hidden="true" className="cat-tile-fade" />
-            <span aria-hidden="true" className="absolute top-3 start-3 text-caption text-brass lg:top-4 lg:start-4">
-              {faIndex(i + 1)}
-            </span>
-            <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-5 lg:bottom-5">
-              <span className="min-w-0">
-                <span className="block font-display text-[clamp(1.5rem,1.1rem+1.6vw,2.5rem)] leading-[1.2] text-fg">
-                  {r.title}
-                </span>
-                <span className="mt-1 block text-caption text-fg-2">{faCount(r.count)}</span>
-              </span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="mb-1 size-5 shrink-0 text-brass transition-transform duration-300 group-hover:-translate-x-1"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              >
-                <path d="M19 12H5m6-6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ol>
+    <section aria-labelledby="categories-heading" className="page-wrap py-12 lg:py-16">
+      <div className="mb-6 flex items-baseline justify-between gap-4 lg:mb-8">
+        <h2 id="categories-heading" className="type-display text-fg">
+          دسته‌ها
+        </h2>
+        <ArrowLink href="/works">همه‌ی {faNum(total)} نمونه</ArrowLink>
+      </div>
+
+      <nav aria-label="دسته‌ها">
+        <ul className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+          {rows.map((row) => {
+            const img = row.cover ?? row.thumbs?.[0]?.image;
+            return (
+              <li key={row.id}>
+                <Link href={categoryHref(row.slug)} className="group block">
+                  <div className="plate-photo aspect-[4/5] w-full">
+                    {img ? (
+                      <SmartImage
+                        image={img}
+                        fill
+                        loading="eager"
+                        sizes="(min-width: 1024px) 23vw, 47vw"
+                        frame={4 / 5}
+                        quality={75}
+                      />
+                    ) : (
+                      <span className="grid h-full place-items-center text-caption text-fg-3">
+                        بدون عکس
+                      </span>
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-1/2 bg-[linear-gradient(to_top,rgb(15_13_11/0.88)_0%,rgb(15_13_11/0.34)_52%,transparent_100%)]"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 z-[4] flex flex-col gap-0.5 p-3.5 sm:p-5">
+                      <span className="font-display text-[1rem] font-medium leading-tight text-fg transition-colors group-hover:text-brass sm:text-[1.15rem]">
+                        {row.title}
+                      </span>
+                      <span className="font-display text-micro text-brass tabular-nums">
+                        {faNum(row.count)} نمونه
+                      </span>
+                    </div>
+                  </div>
+                  {row.description && (
+                    <p className="mt-2.5 hidden line-clamp-2 text-caption text-fg-3 lg:block">
+                      {row.description}
+                    </p>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {quickMaterials.length > 0 && (
+        <nav
+          aria-label="جستجو بر اساس متریال"
+          className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-hair pt-4 text-small"
+        >
+          <span className="font-display inline-flex min-h-10 items-center text-caption text-fg-3">
+            بر اساس متریال
+          </span>
+          {quickMaterials.map((material) => (
+            <Link
+              key={material}
+              href={`/works?q=${encodeURIComponent(material)}`}
+              className="inline-flex min-h-10 items-center border-b border-transparent font-display text-small text-fg-2 transition-colors hover:border-brass hover:text-brass"
+            >
+              {material}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </section>
   );
 }

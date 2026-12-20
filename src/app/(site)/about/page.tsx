@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ArrowLink from "@/components/site/ArrowLink";
 import { FactRow } from "@/components/site/ContactLinks";
+import { ArrowForwardIcon } from "@/components/site/SiteIcons";
 import SmartImage from "@/components/site/SmartImage";
 import { plateRatio, plateVars } from "@/lib/catalogue";
 import { getContent } from "@/lib/content";
-import { faNum, paragraphs } from "@/lib/fa";
+import { faNum, formatExperience, paragraphs } from "@/lib/fa";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
@@ -13,17 +13,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "درباره‌ی من",
     description: tagline
-      ? `درباره ${settings.businessName}؛ ${tagline}.`
-      : `درباره ${settings.businessName} و کارهایی که در آن ساخته‌ام.`,
+      ? `درباره‌ی ${settings.businessName}؛ ${tagline}.`
+      : `درباره‌ی ${settings.businessName} و کابینت‌ها و کمدهایی که در آن می‌سازم.`,
   };
 }
 
-/**
- * «درباره‌ی من»: the portrait big, the about texts (a Markazi lead, then
- * Vazirmatn body), a few plain facts and the way to the works. Phones: title,
- * the portrait full-bleed, the text. Desktop: text on the right, the portrait
- * on the left, staying in view while the text scrolls.
- */
 export default async function AboutPage() {
   const { settings, projects, categories } = await getContent();
   const intro = settings.aboutIntro.trim();
@@ -33,7 +27,7 @@ export default async function AboutPage() {
   const usedCategories = categories.filter((c) => projects.some((p) => p.categoryId === c.id));
 
   const facts = [
-    { label: "سابقه", value: years ? `${faNum(years)} سال` : null },
+    { label: "سابقه", value: years ? formatExperience(years) : null },
     { label: "محدوده‌ی کار", value: settings.serviceArea?.trim() },
     { label: "کارگاه", value: settings.address?.trim() },
     {
@@ -42,25 +36,26 @@ export default async function AboutPage() {
         projects.length > 0 ? (
           <Link href="/works" className="link hit inline-block">
             {usedCategories.length > 1
-              ? `${faNum(projects.length)} کار در ${faNum(usedCategories.length)} دسته`
-              : `${faNum(projects.length)} کار`}
+              ? `${faNum(projects.length)} نمونه در ${faNum(usedCategories.length)} دسته`
+              : `${faNum(projects.length)} نمونه`}
           </Link>
         ) : null,
     },
   ].filter((f) => Boolean(f.value));
 
   return (
-    <div className="page-wrap pt-8 lg:pt-12">
+    <div className="page-wrap pt-8 pb-16 lg:pt-14 lg:pb-24">
       <div className="page-grid gap-y-10 lg:gap-y-0">
-        <h1 className="type-display-xl col-span-full text-fg lg:col-span-6 lg:col-start-1 lg:row-start-1">
-          درباره‌ی من
-        </h1>
+        <div className="col-span-full lg:col-span-6 lg:col-start-1 lg:row-start-1">
+          <p className="font-display text-caption text-brass">{settings.businessName}</p>
+          <h1 className="type-display-xl mt-2 text-fg">درباره‌ی من</h1>
+        </div>
 
         {portrait && (
-          <div className="col-span-full -mx-margin sm:mx-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-stretch">
-            <div className="lg:sticky lg:top-8">
+          <div className="col-span-full lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+            <div className="lg:sticky lg:top-10">
               <div
-                className="media aspect-(--plate) max-h-[88svh] sm:max-w-(--max-w) lg:w-[min(100%,calc(88svh*var(--plate)),var(--max-w))]"
+                className="plate-photo aspect-(--plate) max-h-[76svh] sm:max-w-(--max-w) lg:w-[min(100%,calc(76svh*var(--plate)),var(--max-w))]"
                 style={plateVars(portrait)}
               >
                 <SmartImage
@@ -69,23 +64,23 @@ export default async function AboutPage() {
                   priority
                   sizes="(min-width: 1024px) 40vw, (min-width: 640px) 90vw, 100vw"
                   frame={plateRatio(portrait)}
-                  className="[object-position:50%_22%]"
+                  className="[object-position:50%_18%]"
                 />
               </div>
             </div>
           </div>
         )}
 
-        <div className="col-span-full lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:pt-12">
-          {intro && <p className="type-lead max-w-[30ch] text-fg">{intro}</p>}
+        <div className="col-span-full lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:pt-8">
+          {intro && <p className="type-lead max-w-[36ch] text-fg">{intro}</p>}
           {body.map((p, i) => (
-            <p key={i} className="type-body mt-6 max-w-[46ch] whitespace-pre-line text-fg-2">
+            <p key={i} className="type-body mt-5 max-w-[48ch] whitespace-pre-line text-fg-2">
               {p}
             </p>
           ))}
 
           {facts.length > 0 && (
-            <dl className="mt-12 border-t border-hair lg:mt-16">
+            <dl className="mt-10 border-t border-hair lg:mt-12">
               {facts.map((f) => (
                 <FactRow key={f.label} label={f.label}>
                   {f.value}
@@ -95,10 +90,14 @@ export default async function AboutPage() {
           )}
 
           {projects.length > 0 && (
-            <div className="mt-12 lg:mt-16">
-              <ArrowLink href="/works" size="title">
-                دیدن نمونه‌کارها
-              </ArrowLink>
+            <div className="mt-10 flex flex-wrap items-center gap-6 lg:mt-12">
+              <Link href="/works" className="home-cta group">
+                <span>دیدن همه‌ی نمونه‌کارها</span>
+                <ArrowForwardIcon size={16} className="transition-transform duration-300 group-hover:-translate-x-1" />
+              </Link>
+              <Link href="/contact" className="link font-display text-small text-fg-2">
+                راه‌های تماس
+              </Link>
             </div>
           )}
         </div>

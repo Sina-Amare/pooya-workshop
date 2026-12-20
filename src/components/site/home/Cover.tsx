@@ -1,100 +1,109 @@
 import Link from "next/link";
+import { ArrowForwardIcon, SearchIcon } from "@/components/site/SiteIcons";
 import SmartImage from "@/components/site/SmartImage";
-import SearchButton from "@/components/site/home/SearchButton";
-import { ArrowForwardIcon } from "@/components/site/SiteIcons";
-import { faNum } from "@/lib/fa";
+import { faNum, formatExperience } from "@/lib/fa";
+import { categoryHref } from "@/lib/routes";
 import type { SiteSettings } from "@/lib/types";
+import type { NavCategory } from "@/lib/site-nav";
 
 interface Props {
   settings: SiteSettings;
-  works: number;
-  categories: number;
+  categories: NavCategory[];
+  totalWorks: number;
 }
 
 /**
- * The catalogue's cover: who made the works. His portrait in an arched
- * niche, his name, his own words (heroTitle / heroSubtitle), the quiet facts
- * and the two ways in: the works, and the search.
+ * Editorial Dark Atelier Hero featuring Pooya's full workshop portrait
+ * blended softly into the velvet obsidian ground, concise Estedad typography,
+ * direct entry into the works, and a quiet bottom index of all 4 categories.
  */
-export default function Cover({ settings, works, categories }: Props) {
-  const name = settings.ownerName?.trim() || settings.businessName;
+export default function Cover({ settings, categories, totalWorks }: Props) {
+  const headline = settings.heroTitle?.trim() || settings.businessName;
+  const sub = settings.heroSubtitle?.trim();
   const years = settings.experienceYears?.trim();
-  const facts = [years && `${faNum(years)} سال سابقه`, settings.serviceArea?.trim()].filter(
-    (s): s is string => Boolean(s),
-  );
+  const metaParts = [
+    settings.serviceArea?.trim(),
+    years && `${formatExperience(years)} سابقه`,
+  ].filter((x): x is string => Boolean(x));
   const portrait = settings.portrait;
-  const edition =
-    works > 0 ? `${faNum(works)} کار${categories > 1 ? ` در ${faNum(categories)} دسته` : ""}` : "";
 
   return (
-    <section aria-labelledby="cover-title" className="page-wrap pt-[calc(var(--spacing-header)+0.25rem)] lg:pt-6">
-      <div className="cover relative border-t border-hair">
-        {/* The cover's top line: what this is, and how many works it holds. */}
-        <p className="flex items-center justify-between gap-4 border-b border-hair py-2.5 text-caption text-fg-3">
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-brass" />
-            کاتالوگ کارها
-          </span>
-          {edition && <span className="text-fg-2">{edition}</span>}
-        </p>
-
-        <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pt-5 pb-6 lg:grid-cols-12 lg:gap-x-gap lg:gap-y-8 lg:pt-10 lg:pb-12">
-          {portrait && (
-            <figure className="row-start-1 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-stretch lg:justify-self-center">
-              <div className="cover-arch media aspect-[4/5] w-full lg:h-[min(62svh,40rem)] lg:w-auto">
-                <SmartImage
-                  image={portrait}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 34vw, 52vw"
-                  frame={4 / 5}
-                  className="[object-position:50%_20%]"
-                />
-              </div>
-              {portrait.alt && (
-                <figcaption className="mt-2 hidden max-w-[34ch] text-caption leading-[1.7] text-fg-3 lg:block">
-                  {portrait.alt}
-                </figcaption>
-              )}
-            </figure>
-          )}
-
-          {/* Name and facts: beside the portrait on phones, above the words at lg. */}
-          <div
-            className={`flex flex-col justify-end lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:flex-row lg:items-end lg:justify-start lg:gap-8 ${
-              portrait ? "row-start-1" : "col-span-2"
-            }`}
-          >
-            <p className="font-display text-[clamp(4rem,2.6rem+6vw,8rem)] leading-[0.95] text-fg">{name}</p>
-            {facts.length > 0 && (
-              <ul className="mt-3 border-t border-hair pt-3 text-small leading-[1.9] text-fg-2 lg:mt-0 lg:mb-3 lg:border-t-0 lg:border-s lg:ps-6 lg:pt-0">
-                {facts.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-            )}
+    <section aria-label="معرفی" className="relative overflow-x-clip border-b border-hair">
+      <div className="page-wrap grid grid-cols-1 lg:min-h-[min(calc(100svh-4.75rem),44rem)] lg:grid-cols-12 lg:items-stretch">
+        {/* Pooya's workshop portrait (right on top on mobile, left cinematic half on desktop) */}
+        {portrait && (
+          <div className="relative -mx-[var(--spacing-margin)] aspect-[4/4.3] max-h-[54svh] overflow-hidden bg-tile sm:mx-0 sm:mt-4 sm:aspect-[4/3] sm:rounded-[3px] lg:order-2 lg:col-span-6 lg:my-6 lg:aspect-auto lg:max-h-none lg:min-h-[34rem]">
+            <SmartImage
+              image={portrait}
+              fill
+              priority
+              sizes="(min-width: 1024px) 48vw, 100vw"
+              frame={4 / 5}
+              quality={85}
+              className="[object-position:50%_18%]"
+            />
+            {/* Soft velvet vignette so the portrait dissolves into the dark canvas cleanly */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#141210_0%,rgb(20_18_16/0.18)_28%,transparent_55%)] lg:bg-[linear-gradient(to_left,rgb(20_18_16/0.26)_0%,transparent_26%,transparent_80%,rgb(20_18_16/0.18)_100%)]"
+            />
           </div>
+        )}
 
-          <div className="col-span-2 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:self-end">
-            <h1
-              id="cover-title"
-              className="font-display text-[clamp(2rem,1.45rem+2.4vw,3.6rem)] leading-[1.3] text-balance text-fg lg:max-w-[18ch]"
-            >
-              {settings.heroTitle}
-            </h1>
-            {settings.heroSubtitle && (
-              <p className="mt-3 max-w-[44ch] text-[0.9375rem] leading-[1.95] text-fg-2 lg:mt-5 lg:text-[1.0625rem]">
-                {settings.heroSubtitle}
+        {/* Crisp minimal introduction column */}
+        <div className="relative z-10 flex flex-col justify-between pt-2 pb-8 lg:order-1 lg:col-span-6 lg:pt-14 lg:pb-6 lg:pe-14">
+          <div className="my-auto">
+            {metaParts.length > 0 && (
+              <p className="font-display text-caption font-medium text-brass">
+                {metaParts.join(" · ")}
               </p>
             )}
-            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2 lg:mt-9">
+
+            <h1 className="type-hero mt-3 max-w-[19ch] text-fg lg:mt-4">
+              {headline}
+            </h1>
+
+            {sub && (
+              <p className="type-body mt-4 max-w-[46ch] text-fg-2">
+                {sub}
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 lg:mt-9">
               <Link href="/works" className="home-cta group">
-                دیدن نمونه‌کارها
-                <ArrowForwardIcon size={20} className="transition-transform duration-300 group-hover:-translate-x-1" />
+                <span>
+                  {totalWorks > 0 ? `دیدن ${faNum(totalWorks)} نمونه‌کار` : "دیدن نمونه‌کارها"}
+                </span>
+                <ArrowForwardIcon
+                  size={17}
+                  className="transition-transform duration-300 group-hover:-translate-x-1"
+                />
               </Link>
-              <SearchButton className="home-search-link">جستجو در کارها</SearchButton>
+              <Link href="/works?focus=search" className="home-search-link">
+                <SearchIcon size={15} />
+                <span>جستجو</span>
+              </Link>
             </div>
           </div>
+
+          {/* Quiet bottom hairline quick-index into categories (desktop) */}
+          {categories.length > 0 && (
+            <nav
+              aria-label="دسته‌های کار"
+              className="mt-8 hidden flex-wrap items-center gap-x-6 gap-y-2 border-t border-hair pt-5 lg:mt-10 lg:flex"
+            >
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={categoryHref(c.slug)}
+                  className="group inline-flex items-baseline gap-1.5 font-display text-small text-fg-2 transition-colors hover:text-fg"
+                >
+                  <span className="u-reveal">{c.title}</span>
+                  <span className="text-micro text-brass tabular-nums">{faNum(c.count)}</span>
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
     </section>

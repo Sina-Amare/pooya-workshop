@@ -2,9 +2,9 @@ import type { Viewport } from "next";
 
 /** The admin stays light (paper), so the browser chrome does too. */
 export const viewport: Viewport = {
-  themeColor: "#f5f3ef",
+  themeColor: "#f7f5f1",
 };
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <div className="admin-root">{children}</div>;
 }

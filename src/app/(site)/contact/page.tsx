@@ -5,7 +5,7 @@ import SmartImage from "@/components/site/SmartImage";
 import { plateRatio, plateVars } from "@/lib/catalogue";
 import { getContent } from "@/lib/content";
 import {
-  faNum,
+  formatExperience,
   formatPhone,
   instagramHandle,
   instagramUrl,
@@ -13,7 +13,6 @@ import {
   whatsappHref,
 } from "@/lib/fa";
 
-/** «الف، ب و ج» */
 function listFa(items: (string | false | undefined | null)[]): string {
   const xs = items.filter(Boolean) as string[];
   if (xs.length < 2) return xs.join("");
@@ -30,35 +29,27 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   return {
     title: "تماس",
-    // «راه‌های تماس با کارگاه پویا: تلفن، واتساپ، اینستاگرام و نشانی کارگاه.»
     description: channels ? `راه‌های تماس با ${s.businessName}: ${channels}.` : `راه‌های تماس با ${s.businessName}.`,
   };
 }
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-/** One big channel row: the label (13px fg-3), then the value large and calm, as a refined link. */
 function Channel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-y-1 border-b border-hair py-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:items-baseline lg:gap-x-6 lg:py-8">
-      <dt className="text-caption leading-[1.7] text-fg-3">{label}</dt>
-      <dd className="min-w-0 text-[1.75rem] leading-[1.5] font-light text-fg [overflow-wrap:anywhere] lg:text-[2.5rem]">
+    <div className="grid gap-y-1 border-b border-hair py-5 last:border-b-0 lg:grid-cols-[9rem_minmax(0,1fr)] lg:items-baseline lg:gap-x-6 lg:py-6">
+      <dt className="text-caption text-fg-3">{label}</dt>
+      <dd className="min-w-0 font-display text-[1.35rem] leading-[1.5] font-medium text-fg [overflow-wrap:anywhere] lg:text-[1.75rem]">
         {children}
       </dd>
     </div>
   );
 }
 
-/**
- * «تماس»: a portfolio contact page, not a sales page. Plain facts only: the
- * ways to reach Pooya, large and calm (phone, WhatsApp, Instagram and the
- * extra contacts the admin added), then hours, area and the workshop. No
- * form, no promise, no button.
- */
 export default async function ContactPage() {
   const { settings } = await getContent();
   const years = settings.experienceYears?.trim();
-  const who = [years && `${faNum(years)} سال سابقه`, settings.serviceArea?.trim()].filter(
+  const who = [years && `${formatExperience(years)} سابقه`, settings.serviceArea?.trim()].filter(
     (s): s is string => Boolean(s),
   );
   const portrait = settings.portrait;
@@ -73,18 +64,18 @@ export default async function ContactPage() {
   const hasChannels = Boolean(settings.phone || settings.whatsapp || settings.instagram || extra.length);
 
   return (
-    <div className="page-wrap pt-8 lg:pt-12">
+    <div className="page-wrap pt-8 pb-16 lg:pt-14 lg:pb-24">
       <div className="page-grid items-center gap-y-8 lg:items-start lg:gap-y-0">
-        <h1 className="type-display-xl col-span-full text-fg lg:col-span-7 lg:col-start-1 lg:row-start-1">
-          تماس
-        </h1>
+        <div className="col-span-full lg:col-span-7 lg:col-start-1 lg:row-start-1">
+          <p className="font-display text-caption text-brass">{settings.businessName}</p>
+          <h1 className="type-display-xl mt-2 text-fg">تماس</h1>
+        </div>
 
-        {/* Who you are writing to: the portrait (a small 4:5 thumb on phones, big at lg). */}
         {portrait && (
           <div className="col-span-2 col-start-1 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:self-stretch">
-            <div className="lg:sticky lg:top-8">
+            <div className="lg:sticky lg:top-10">
               <div
-                className="media aspect-(--plate) max-h-[88svh] max-w-(--max-w) lg:w-[min(100%,calc(88svh*var(--plate)),var(--max-w))]"
+                className="plate-photo aspect-(--plate) max-h-[76svh] max-w-(--max-w) lg:w-[min(100%,calc(76svh*var(--plate)),var(--max-w))]"
                 style={plateVars(portrait)}
               >
                 <SmartImage
@@ -93,7 +84,7 @@ export default async function ContactPage() {
                   priority
                   sizes="(min-width: 1024px) 30vw, 120px"
                   frame={plateRatio(portrait)}
-                  className="[object-position:50%_22%]"
+                  className="[object-position:50%_18%]"
                 />
               </div>
             </div>
@@ -101,7 +92,7 @@ export default async function ContactPage() {
         )}
 
         <div
-          className={`min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-6 ${
+          className={`min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-5 ${
             portrait ? "col-span-4 col-start-3" : "col-span-full"
           }`}
         >
@@ -128,7 +119,7 @@ export default async function ContactPage() {
         </div>
 
         {(hasChannels || info.length > 0) && (
-          <div className="col-span-full mt-4 lg:col-span-7 lg:col-start-1 lg:row-start-3 lg:mt-16">
+          <div className="col-span-full mt-4 lg:col-span-7 lg:col-start-1 lg:row-start-3 lg:mt-10">
             {hasChannels && (
               <dl className="border-t border-hair">
                 {settings.phone && (
@@ -164,18 +155,12 @@ export default async function ContactPage() {
               </dl>
             )}
 
-            {/* Hours, area, workshop: quieter, under the same rules (3 columns at md and
-                from xl; between 1024 and 1280 the column is too narrow, so they stack). */}
             {info.length > 0 && (
-              <dl
-                className={`grid gap-x-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] ${
-                  hasChannels ? "" : "border-t border-hair"
-                }`}
-              >
+              <dl className="mt-4 grid gap-x-10 border-t border-hair sm:grid-cols-3">
                 {info.map((f) => (
-                  <div key={f.label} className="border-b border-hair py-5 md:border-b-0 md:pt-8 lg:border-b lg:pt-5 xl:border-b-0 xl:pt-8">
-                    <dt className="text-caption leading-[1.7] text-fg-3">{f.label}</dt>
-                    <dd className="type-body mt-1 text-fg">{f.value}</dd>
+                  <div key={f.label} className="border-b border-hair py-5 sm:border-b-0 sm:pt-7">
+                    <dt className="text-caption text-fg-3">{f.label}</dt>
+                    <dd className="type-small mt-1 text-fg">{f.value}</dd>
                   </div>
                 ))}
               </dl>

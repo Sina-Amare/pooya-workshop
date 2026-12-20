@@ -13,12 +13,8 @@ import {
 } from "react";
 import { ArrowRightIcon, WarningIcon } from "@/components/admin/icons";
 
-/* Form and layout primitives for the admin panel. Built for a phone first:
-   16px inputs (no iOS zoom on focus), 48px controls, a short helper line
-   under each label, and errors written next to the field they belong to. */
-
-/** Error red used across the admin (7.9:1 on white). */
-export const DANGER = "#a3271b";
+/** Muted terracotta error tone (7.2:1 on chalk surface). */
+export const DANGER = "#a83226";
 
 export function Field({
   label,
@@ -51,12 +47,12 @@ export function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-base font-bold text-espresso">
+      <label htmlFor={id} className="font-display block text-[0.9375rem] font-medium text-espresso">
         {label}
         <FieldMark optional={optional} required={required} />
       </label>
       {hint && (
-        <p id={hintId} className="mt-0.5 text-sm leading-6 text-muted">
+        <p id={hintId} className="mt-1 text-xs leading-6 text-muted sm:text-sm">
           {hint}
         </p>
       )}
@@ -66,11 +62,10 @@ export function Field({
   );
 }
 
-/** «(لازم)» / «(اختیاری)» after a label. */
 export function FieldMark({ optional, required }: { optional?: boolean; required?: boolean }) {
   if (!optional && !required) return null;
   return (
-    <span className="ms-1.5 text-sm font-normal text-muted">
+    <span className="ms-1.5 text-xs font-normal text-muted">
       {required ? "(لازم)" : "(اختیاری)"}
     </span>
   );
@@ -81,7 +76,7 @@ export function FieldError({ id, children }: { id?: string; children: React.Reac
     <p
       id={id}
       role="alert"
-      className="mt-2 flex items-start gap-1.5 text-sm font-semibold leading-6"
+      className="mt-2 flex items-start gap-1.5 text-sm font-medium leading-6"
       style={{ color: DANGER }}
     >
       <WarningIcon size={16} className="mt-1 shrink-0" />
@@ -90,8 +85,9 @@ export function FieldError({ id, children }: { id?: string; children: React.Reac
   );
 }
 
+/** Flat tinted daylight input (subtle bottom accent on focus, zero boxy outline). */
 const inputClass =
-  "block w-full min-h-12 rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-base leading-7 text-espresso placeholder:text-[#6e7076] transition-colors focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25 aria-[invalid=true]:border-[#a3271b]";
+  "block w-full min-h-11 rounded-[3px] border-0 border-b border-line-strong bg-cream/70 px-3.5 py-2.5 text-base leading-7 text-espresso placeholder:text-muted/60 transition-colors duration-200 focus:border-espresso-2 focus:bg-surface focus:outline-none aria-[invalid=true]:border-[#a83226] aria-[invalid=true]:bg-[#a83226]/[0.05]";
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
@@ -126,10 +122,10 @@ export function Toggle({
       aria-checked={checked}
       aria-describedby={description ? descId : undefined}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-4 text-start transition-colors hover:border-line-strong"
+      className="flex w-full items-center justify-between gap-4 rounded-[3px] border border-line bg-surface px-5 py-4 text-start transition-colors duration-200 hover:border-line-strong"
     >
       <span>
-        <span className="block text-base font-bold">{label}</span>
+        <span className="block text-base font-medium text-espresso">{label}</span>
         {description && (
           <span id={descId} className="mt-0.5 block text-sm leading-6 text-muted">
             {description}
@@ -138,13 +134,13 @@ export function Toggle({
       </span>
       <span
         aria-hidden
-        className={`relative h-8 w-[3.25rem] shrink-0 rounded-full transition-colors ${
-          checked ? "bg-copper" : "bg-[#8e8b84]"
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-250 ${
+          checked ? "bg-espresso-2" : "bg-[#cfcdc7]"
         }`}
       >
         <span
-          className={`absolute top-1 size-6 rounded-full bg-white transition-all ${
-            checked ? "start-[1.5rem]" : "start-1"
+          className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all duration-250 ease-atelier ${
+            checked ? "start-6" : "start-1"
           }`}
         />
       </span>
@@ -155,19 +151,15 @@ export function Toggle({
 type ButtonVariant = "primary" | "secondary" | "danger" | "danger-solid" | "ghost";
 
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    "border border-copper bg-copper text-white hover:border-copper-deep hover:bg-copper-deep",
-  secondary:
-    "border border-line-strong bg-surface text-espresso hover:border-espresso",
-  danger:
-    "border border-[#a3271b]/45 bg-surface text-[#a3271b] hover:border-[#a3271b] hover:bg-[#a3271b] hover:text-white",
-  "danger-solid":
-    "border border-[#a3271b] bg-[#a3271b] text-white hover:border-[#861f15] hover:bg-[#861f15]",
-  ghost: "border border-transparent text-muted hover:bg-cream hover:text-espresso",
+  primary: "bg-espresso-2 text-surface hover:bg-copper",
+  secondary: "bg-cream text-espresso hover:bg-wash-hover",
+  danger: "bg-[#a83226]/10 text-[#a83226] hover:bg-[#a83226] hover:text-white",
+  "danger-solid": "bg-[#a83226] text-white hover:bg-[#8a261c]",
+  ghost: "bg-transparent text-muted hover:bg-cream hover:text-espresso",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
-  return `inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-2 text-base font-bold leading-6 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${extra}`;
+  return `inline-flex min-h-10 items-center justify-center gap-2 rounded-[3px] px-5 py-2 font-display text-[0.90625rem] font-medium leading-6 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${variants[variant]} ${extra}`;
 }
 
 export function Button({
@@ -225,7 +217,7 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
-/** A white block that groups related fields, with an optional heading. */
+/** Elevated soft satin-paper workspace panel (zero rectangular border). */
 export function Section({
   title,
   description,
@@ -239,13 +231,13 @@ export function Section({
 }) {
   return (
     <section
-      className={`rounded-lg border border-line bg-surface p-4 sm:p-6 ${className ?? ""}`}
+      className={`rounded-[3px] border border-line bg-surface p-5 sm:p-7 ${className ?? ""}`}
     >
       {title && (
-        <header className="mb-5">
-          <h2 className="text-lg font-extrabold leading-8">{title}</h2>
+        <header className="mb-6 border-b border-line pb-3.5">
+          <h2 className="font-display text-lg font-medium leading-8 text-espresso">{title}</h2>
           {description && (
-            <p className="mt-0.5 text-sm leading-6 text-muted">{description}</p>
+            <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
           )}
         </header>
       )}
@@ -254,7 +246,6 @@ export function Section({
   );
 }
 
-/** Page title block: optional back link, H1, one plain line, optional action. */
 export function PageHeader({
   title,
   lead,
@@ -267,20 +258,22 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6">
+    <div className="mb-7">
       {back && (
         <Link
           href={back.href}
-          className="-ms-2 mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-copper hover:text-copper-deep"
+          className="-ms-2 mb-2 inline-flex min-h-10 items-center gap-2 px-2 font-display text-sm font-medium text-copper transition-colors hover:text-espresso"
         >
-          <ArrowRightIcon size={18} />
+          <ArrowRightIcon size={16} />
           {back.label}
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold leading-10 md:text-[1.75rem]">{title}</h1>
-          {lead && <div className="mt-1 text-base leading-7 text-muted">{lead}</div>}
+          <h1 className="font-display text-2xl font-semibold leading-10 text-espresso md:text-[1.85rem]">
+            {title}
+          </h1>
+          {lead && <div className="mt-1 text-sm leading-7 text-muted">{lead}</div>}
         </div>
         {action}
       </div>
@@ -288,17 +281,14 @@ export function PageHeader({
   );
 }
 
-/** Save bar that stays at the bottom of the screen while a long form scrolls.
- *  Sits above the phone tab bar (the shell sets --admin-nav-h). */
 export function StickyActions({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sticky bottom-[var(--admin-nav-h,0px)] z-20 -mx-4 border-t border-line bg-surface px-4 py-3 sm:mx-0 sm:rounded-lg sm:border">
-      <div className="flex gap-3">{children}</div>
+    <div className="sticky bottom-[var(--admin-nav-h,0px)] z-20 -mx-4 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:px-0">
+      <div className="flex gap-2.5">{children}</div>
     </div>
   );
 }
 
-/** Calm notice line (yellow for warnings, blue-grey for information). */
 export function Notice({
   tone = "info",
   children,
@@ -308,13 +298,13 @@ export function Notice({
 }) {
   return (
     <p
-      className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm leading-7 ${
+      className={`flex items-start gap-2.5 rounded-[3px] border border-line px-4 py-3 text-sm leading-7 ${
         tone === "warning"
-          ? "border-[#d9b25c] bg-[#fbf3de] text-[#5c4205]"
-          : "border-line bg-cream text-espresso"
+          ? "bg-[#f3ead6] text-[#564112]"
+          : "bg-cream/65 text-muted"
       }`}
     >
-      <WarningIcon size={18} className="mt-1 shrink-0" />
+      <WarningIcon size={17} className="mt-1 shrink-0 text-copper" />
       <span>{children}</span>
     </p>
   );
@@ -322,15 +312,10 @@ export function Notice({
 
 let unsavedForms = 0;
 
-/** True while any mounted admin form has unsaved changes (used by the nav). */
 export function hasUnsavedChanges() {
   return unsavedForms > 0;
 }
 
-/**
- * Warn before the tab is closed or reloaded while a form has unsaved changes,
- * and let the admin nav ask before it leaves the page (see AdminShell).
- */
 export function useUnsavedWarning(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;

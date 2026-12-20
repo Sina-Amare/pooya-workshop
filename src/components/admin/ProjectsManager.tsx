@@ -7,9 +7,9 @@ import { useState } from "react";
 import {
   CheckIcon,
   ChevronDownIcon,
-  ChevronLeftIcon,
   ChevronUpIcon,
   ImageIcon,
+  PencilIcon,
   PlusIcon,
   SortIcon,
   StarIcon,
@@ -79,7 +79,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
 
   const newButton = (
     <LinkButton href="/admin/projects/new" className="w-full sm:w-auto">
-      <PlusIcon size={20} />
+      <PlusIcon size={18} />
       کار جدید
     </LinkButton>
   );
@@ -88,12 +88,11 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
     return (
       <div className="mx-auto max-w-2xl">
         <PageHeader title="کارها" />
-        <div className="rounded-lg border border-dashed border-line-strong bg-surface px-5 py-12 text-center">
-          <ImageIcon size={40} className="mx-auto text-line-strong" />
-          <p className="mt-4 text-lg font-bold">هنوز کاری نگذاشته‌اید.</p>
-          <p className="mt-1 text-base leading-7 text-muted">
-            با دکمه «کار جدید» اولین کار را بگذارید.
-          </p>
+        <div className="rounded-3xl bg-surface px-6 py-14 text-center shadow-card">
+          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-cream text-espresso-2">
+            <ImageIcon size={26} />
+          </span>
+          <p className="mt-4 text-lg font-medium text-espresso">هنوز کاری نگذاشته‌اید.</p>
           <div className="mt-6">{newButton}</div>
         </div>
       </div>
@@ -101,44 +100,46 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       {ordering ? (
         <>
-          <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-paper px-4 py-2.5 sm:mx-0 sm:rounded-lg sm:border sm:bg-surface">
-            <h1 className="text-xl font-extrabold leading-8">ترتیب کارها</h1>
+          <div className="sticky top-[4.5rem] z-20 mb-5 flex items-center justify-between gap-3 rounded-[3px] border border-line bg-surface/95 px-5 py-2.5 backdrop-blur-md">
+            <h1 className="text-base font-medium text-espresso">ترتیب نمایش</h1>
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted" aria-live="polite">
+              <span className="text-xs font-medium text-muted" aria-live="polite">
                 {savingOrder ? <Spinner /> : orderSaved ? "ذخیره شد" : null}
               </span>
-              <Button onClick={finishOrdering} disabled={savingOrder}>
-                <CheckIcon size={20} />
-                تمام شد
+              <Button onClick={finishOrdering} disabled={savingOrder} className="min-h-9 px-4 text-sm">
+                <CheckIcon size={17} />
+                پایان
               </Button>
             </div>
           </div>
-          <p className="mb-4 mt-3 text-base leading-7 text-muted">
-            با فلش‌های بالا و پایین، جای هر کار را عوض کنید. هر تغییر همان لحظه
-            ذخیره می‌شود و در سایت هم همین ترتیب دیده می‌شود.
+          <p className="mb-5 text-sm leading-7 text-muted">
+            با فلش‌های بالا و پایین جای هر کار را عوض کنید؛ هر تغییر همان لحظه ذخیره می‌شود.
           </p>
         </>
       ) : (
         <PageHeader
           title="کارها"
-          lead={`${faNum(projects.length)} کار. برای ویرایش یا حذف، روی هر کار بزنید.`}
+          lead={`${faNum(projects.length)} کار روی سایت`}
           action={newButton}
         />
       )}
 
       {!ordering && (
-        <div className="mb-4 flex items-center gap-2">
-          {categories.length > 1 && (
-            <div
-              className="scrollbar-none -mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
-              role="group"
-              aria-label="دسته‌ها"
-            >
-              {[{ id: "", title: "همه", count: projects.length }, ...categories.map((c) => ({ id: c.id, title: c.title, count: countIn(c.id) }))].map(
-                (chip) => {
+        <div className="mb-7 space-y-3 sm:space-y-0">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:border-b sm:border-line">
+            {categories.length > 1 && (
+              <div
+                className="scrollbar-none -mb-px flex w-full min-w-0 flex-1 items-center gap-6 overflow-x-auto border-b border-line max-sm:pe-6 max-sm:[mask-image:linear-gradient(to_right,transparent_0%,black_28px,black_100%)] sm:border-b-0"
+                role="group"
+                aria-label="دسته‌ها"
+              >
+                {[
+                  { id: "", title: "همه", count: projects.length },
+                  ...categories.map((c) => ({ id: c.id, title: c.title, count: countIn(c.id) })),
+                ].map((chip) => {
                   const active = filter === chip.id;
                   return (
                     <button
@@ -146,143 +147,152 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
                       type="button"
                       aria-pressed={active}
                       onClick={() => setFilter(chip.id)}
-                      className={`flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-[0.9375rem] font-bold transition-colors ${
+                      className={`inline-flex min-h-11 shrink-0 items-baseline gap-1.5 whitespace-nowrap border-b-2 pb-2.5 font-display text-sm transition-colors ${
                         active
-                          ? "border-espresso bg-espresso text-white"
-                          : "border-line-strong bg-surface text-espresso hover:border-espresso"
+                          ? "border-copper font-medium text-espresso"
+                          : "border-transparent text-muted hover:text-espresso"
                       }`}
                     >
-                      {chip.title}
-                      <span className={active ? "text-white/75" : "text-muted"}>
+                      <span>{chip.title}</span>
+                      <span className={`text-xs tabular-nums ${active ? "text-copper" : "text-muted/75"}`}>
                         {faNum(chip.count)}
                       </span>
                     </button>
                   );
-                },
-              )}
-            </div>
-          )}
-          {projects.length > 1 && (
-            <button
-              type="button"
-              onClick={() => {
-                setFilter("");
-                setOrdering(true);
-              }}
-              className="hidden min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-copper hover:bg-cream sm:flex"
-            >
-              <SortIcon size={18} />
-              تغییر ترتیب
-            </button>
-          )}
+                })}
+              </div>
+            )}
+            {projects.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter("");
+                  setOrdering(true);
+                }}
+                className="inline-flex min-h-9 shrink-0 self-start items-center gap-1.5 rounded-[3px] border border-line-strong px-3.5 font-display text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper sm:mb-2 sm:self-auto"
+              >
+                <SortIcon size={15} />
+                تغییر ترتیب
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      <ul className="space-y-2.5">
-        {shown.map((project) => {
-          const cover = project.images[0];
-          const index = projects.indexOf(project);
-          const thumb = (
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-cream sm:h-[4.5rem] sm:w-24">
-              {cover ? (
-                <Image
-                  src={cover.src}
-                  alt=""
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                  style={{ objectPosition: focusPosition(cover) }}
-                />
-              ) : (
-                <span className="grid h-full place-items-center text-muted">
-                  <ImageIcon size={20} />
-                </span>
-              )}
-            </div>
-          );
-          const text = (
-            <div className="min-w-0 flex-1">
-              <h2 className="line-clamp-2 text-base font-bold leading-7 sm:text-[1.0625rem]">
-                {project.title}
-              </h2>
-              <p className="mt-0.5 text-sm leading-6 text-muted">
-                {categoryTitle(project.categoryId)} · {faNum(project.images.length)} عکس
-              </p>
-              {project.featured && (
-                <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-copper">
-                  <StarIcon size={14} fill="currentColor" />
-                  در صفحه اول
-                </span>
-              )}
-            </div>
-          );
-
-          if (ordering) {
+      {ordering ? (
+        <ul className="mx-auto max-w-2xl space-y-2.5">
+          {shown.map((project) => {
+            const cover = project.images[0];
+            const index = projects.indexOf(project);
             return (
               <li
                 key={project.id}
-                className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5"
+                className="flex items-center gap-3.5 rounded-2xl bg-surface p-3 shadow-card"
               >
-                {thumb}
-                {text}
+                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-cream">
+                  {cover ? (
+                    <Image
+                      src={cover.src}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                      style={{ objectPosition: focusPosition(cover) }}
+                    />
+                  ) : (
+                    <span className="grid h-full place-items-center text-muted">
+                      <ImageIcon size={20} />
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h2 className="truncate text-[0.96875rem] font-medium text-espresso">
+                    {project.title}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {categoryTitle(project.categoryId)} · {faNum(project.images.length)} عکس
+                  </p>
+                </div>
                 <div className="flex shrink-0 gap-1.5">
                   <button
                     type="button"
                     onClick={() => move(index, -1)}
                     disabled={index === 0 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
                     aria-label={`${project.title}: بالاتر`}
                     title="بالاتر"
                   >
-                    <ChevronUpIcon size={22} />
+                    <ChevronUpIcon size={19} />
                   </button>
                   <button
                     type="button"
                     onClick={() => move(index, 1)}
                     disabled={index === projects.length - 1 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
                     aria-label={`${project.title}: پایین‌تر`}
                     title="پایین‌تر"
                   >
-                    <ChevronDownIcon size={22} />
+                    <ChevronDownIcon size={19} />
                   </button>
                 </div>
               </li>
             );
-          }
+          })}
+        </ul>
+      ) : (
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((project, idx) => {
+            const cover = project.images[0];
+            return (
+              <li key={project.id}>
+                <Link
+                  href={`/admin/projects/${project.id}`}
+                  aria-label={`ویرایش ${project.title}`}
+                  className="group block"
+                >
+                  <div className="plate-photo relative aspect-[4/3] w-full bg-cream">
+                    {cover ? (
+                      <Image
+                        src={cover.src}
+                        alt=""
+                        fill
+                        loading={idx < 6 ? "eager" : "lazy"}
+                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 94vw"
+                        className="object-cover"
+                        style={{ objectPosition: focusPosition(cover) }}
+                      />
+                    ) : (
+                      <span className="grid h-full place-items-center text-muted">
+                        <ImageIcon size={28} />
+                      </span>
+                    )}
+                    <span className="absolute top-2.5 end-2.5 z-10 rounded-[2px] bg-[#141210]/72 px-2 py-0.5 text-xs text-white">
+                      {faNum(project.images.length)} عکس
+                    </span>
+                    {project.featured && (
+                      <span className="absolute top-2.5 start-2.5 z-10 inline-flex items-center gap-1 rounded-[2px] bg-copper px-2 py-0.5 text-xs font-medium text-white">
+                        <StarIcon size={11} fill="currentColor" />
+                        صفحه‌ی اول
+                      </span>
+                    )}
+                  </div>
 
-          return (
-            <li key={project.id}>
-              <Link
-                href={`/admin/projects/${project.id}`}
-                aria-label={`ویرایش ${project.title}`}
-                className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 transition-colors hover:border-line-strong sm:gap-4"
-              >
-                {thumb}
-                {text}
-                <span className="flex shrink-0 items-center gap-1 text-[0.9375rem] font-bold text-copper">
-                  <span className="hidden sm:inline">ویرایش</span>
-                  <ChevronLeftIcon size={20} />
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      {!ordering && projects.length > 1 && (
-        <button
-          type="button"
-          onClick={() => {
-            setFilter("");
-            setOrdering(true);
-            window.scrollTo({ top: 0, behavior: "instant" });
-          }}
-          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-espresso hover:border-espresso sm:hidden"
-        >
-          <SortIcon size={18} />
-          تغییر ترتیب کارها
-        </button>
+                  <div className="mt-3 flex items-center justify-between gap-3 border-b border-line pb-3">
+                    <div className="min-w-0">
+                      <h2 className="truncate font-display text-[0.95rem] font-medium text-espresso transition-colors group-hover:text-copper">
+                        {project.title}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {categoryTitle(project.categoryId)}
+                      </p>
+                    </div>
+                    <PencilIcon size={15} className="shrink-0 text-muted transition-colors group-hover:text-copper" />
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

@@ -27,26 +27,18 @@ interface UploadingItem {
 interface Props {
   images: ImageRef[];
   onChange: (images: ImageRef[]) => void;
-  /** single: one photo slot (portrait, category photo). multiple: a work's photos, with ordering. */
   multiple?: boolean;
-  /** Told whenever uploads start or finish, so a form can wait before saving. */
   onBusyChange?: (busy: boolean) => void;
-  /** Accessible name for the picker in single mode, e.g. «عکس دسته». */
   name?: string;
-  /** Multiple mode: alt text that was filled in automatically (the work's
-   *  name). Photos whose alt equals it show an empty «توضیح عکس» box. */
   autoAlt?: string;
-  /** Offer «تنظیم کادر» (mark the photo's most important spot). Default on;
-   *  off for a photo the site never crops itself (the link-preview photo). */
   framing?: boolean;
-  /** Example in the «تنظیم کادر» sheet; default «مثلاً خودِ کمد یا کابینت». */
   framingExample?: string;
 }
 
 let uploadCounter = 0;
 
 const iconBtn =
-  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-espresso transition-colors hover:border-espresso disabled:opacity-35 disabled:hover:border-line-strong";
+  "grid size-8 shrink-0 place-items-center rounded-[3px] border border-line bg-surface text-espresso transition-colors hover:border-copper hover:text-copper disabled:opacity-30";
 
 export default function ImageUploader({
   images,
@@ -63,9 +55,7 @@ export default function ImageUploader({
   const [uploading, setUploading] = useState<UploadingItem[]>([]);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [dragOver, setDragOver] = useState(false);
-  /** src of the photo whose «تنظیم کادر» sheet is open. */
   const [framingSrc, setFramingSrc] = useState<string | null>(null);
-  // Keep the latest images in a ref so back-to-back uploads append correctly.
   const imagesRef = useRef(images);
   imagesRef.current = images;
 
@@ -124,7 +114,7 @@ export default function ImageUploader({
         toast(
           items.length === 1
             ? lastError || "این عکس فرستاده نشد. دوباره امتحان کنید."
-            : `${faNum(failed)} تا از ${faNum(items.length)} عکس فرستاده نشد. ${lastError || "دوباره امتحان کنید."}`,
+            : `از ${faNum(items.length)} عکس، ${faNum(failed)} عکس فرستاده نشد. ${lastError || "دوباره امتحان کنید."}`,
           "error",
         );
       }
@@ -169,7 +159,6 @@ export default function ImageUploader({
 
   const openPicker = () => inputRef.current?.click();
 
-  // «تنظیم کادر» sheet for the photo being framed (outside the photo list).
   const framingIndex = framingSrc ? images.findIndex((img) => img.src === framingSrc) : -1;
   const framingSheet = framingIndex >= 0 && (
     <FocusSheet
@@ -182,8 +171,7 @@ export default function ImageUploader({
     />
   );
 
-  /** Thumbnail cropped like the site crops it, with a dot on the chosen spot. */
-  const thumbnail = (image: ImageRef) => {
+  const thumbnail = (image: ImageRef, sizes = "280px") => {
     const focus = sanitizeFocus(image.focus);
     return (
       <>
@@ -191,7 +179,7 @@ export default function ImageUploader({
           src={image.src}
           alt=""
           fill
-          sizes="96px"
+          sizes={sizes}
           className="object-cover"
           style={{ objectPosition: focusPosition(image) }}
         />
@@ -199,8 +187,7 @@ export default function ImageUploader({
       </>
     );
   };
-  // Tapping a thumbnail opens «تنظیم کادر» too (a bigger view of the photo).
-  // Kept out of the tab order: the labelled «تنظیم کادر» button does the same.
+
   const thumbBox = (
     target: ImageRef | undefined,
     className: string,
@@ -248,28 +235,28 @@ export default function ImageUploader({
     },
   };
 
-  /* ---------- One photo (portrait, category photo) ---------- */
+  /* ---------- Single photo mode (portrait, category cover) ---------- */
   if (!multiple) {
     const image = images[0];
     return (
       <div>
         {image || busy ? (
-          <div className="flex items-center gap-4 rounded-lg border border-line bg-paper p-3">
+          <div className="flex items-center gap-4 rounded-2xl bg-cream p-3.5">
             {thumbBox(
               busy ? undefined : image,
-              "relative size-20 shrink-0 overflow-hidden rounded-md bg-cream sm:size-24",
+              "plate-photo size-22 shrink-0 sm:size-24",
               <>
-                {image && thumbnail(image)}
+                {image && thumbnail(image, "96px")}
                 {busy && (
-                  <span className="absolute inset-0 grid place-items-center bg-white/60">
+                  <span className="absolute inset-0 z-10 grid place-items-center bg-surface/75">
                     <Spinner className="size-6 text-espresso" />
                   </span>
                 )}
               </>,
             )}
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               {busy ? (
-                <p className="text-base font-semibold text-muted" aria-live="polite">
+                <p className="text-sm font-medium text-muted" aria-live="polite">
                   در حال فرستادن عکس…
                 </p>
               ) : (
@@ -277,9 +264,9 @@ export default function ImageUploader({
                   <button
                     type="button"
                     onClick={openPicker}
-                    className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-base font-bold text-copper hover:bg-cream"
+                    className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium text-espresso shadow-card transition-colors hover:bg-espresso-2 hover:text-surface"
                   >
-                    <CameraIcon size={19} />
+                    <CameraIcon size={16} />
                     عوض کردن عکس
                   </button>
                   {framing && image && (
@@ -287,18 +274,18 @@ export default function ImageUploader({
                       type="button"
                       onClick={() => setFramingSrc(image.src)}
                       aria-label={name ? `تنظیم کادر ${name}` : undefined}
-                      className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-2 text-base font-semibold text-muted hover:bg-cream hover:text-espresso"
+                      className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium text-espresso shadow-card transition-colors hover:bg-wash-hover"
                     >
-                      <FocusIcon size={18} />
+                      <FocusIcon size={15} />
                       تنظیم کادر
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => remove(0)}
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-semibold text-muted hover:bg-cream hover:text-[#a3271b]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-[#a83226]"
                   >
-                    <TrashIcon size={18} />
+                    <TrashIcon size={15} />
                     حذف عکس
                   </button>
                 </>
@@ -311,13 +298,13 @@ export default function ImageUploader({
             onClick={openPicker}
             aria-label={name ? `افزودن ${name}` : undefined}
             {...dropHandlers}
-            className={`flex min-h-16 w-full items-center justify-center gap-2.5 rounded-lg border-2 border-dashed px-4 py-4 text-base font-bold transition-colors ${
+            className={`flex min-h-20 w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-5 text-sm font-medium transition-colors ${
               dragOver
-                ? "border-copper bg-copper/5 text-copper"
-                : "border-line-strong bg-paper text-copper hover:border-copper"
+                ? "bg-wash-hover text-espresso"
+                : "bg-cream text-espresso hover:bg-wash-hover"
             }`}
           >
-            <CameraIcon size={22} />
+            <CameraIcon size={18} className="text-muted" />
             افزودن عکس
           </button>
         )}
@@ -327,107 +314,110 @@ export default function ImageUploader({
     );
   }
 
-  /* ---------- A work's photos ---------- */
+  /* ---------- Multi-photo studio grid (perfectly aligned rows) ---------- */
   const current = Math.min(progress.done + 1, progress.total);
   return (
     <div>
       {images.length > 0 && (
-        <ol className="mb-3 space-y-2.5">
+        <ol className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {images.map((image, i) => {
             const n = faNum(i + 1);
             const caption = image.alt && image.alt !== autoAlt ? image.alt : "";
             return (
               <li
                 key={`${image.src}-${i}`}
-                className={`rounded-lg border p-2.5 ${
-                  i === 0 ? "border-copper bg-copper/[0.04]" : "border-line bg-surface"
-                }`}
+                className="flex flex-col"
               >
-                <div className="flex gap-3">
+                <div className="relative">
                   {thumbBox(
                     image,
-                    "relative aspect-square w-20 shrink-0 self-start overflow-hidden rounded-md bg-cream sm:w-24",
-                    thumbnail(image),
+                    "plate-photo block aspect-[4/3] w-full",
+                    thumbnail(image, "(min-width: 640px) 300px, 90vw"),
                   )}
-                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="pt-1.5 text-base font-bold leading-7">
-                        عکس {n}
-                        {i === 0 && (
-                          <span className="ms-2 inline-flex items-center gap-1 rounded-md bg-copper px-2 py-0.5 text-sm font-bold text-white">
-                            <StarIcon size={13} fill="currentColor" />
-                            عکس اصلی
-                          </span>
-                        )}
-                      </p>
+
+                  <span className="pointer-events-none absolute top-2 start-2 z-10 inline-flex items-center gap-1 rounded-[2px] bg-[#141210]/72 px-2 py-0.5 text-xs text-white">
+                    عکس {n}
+                  </span>
+
+                  {i === 0 && (
+                    <span className="pointer-events-none absolute top-2 end-2 z-10 inline-flex items-center gap-1 rounded-[2px] bg-copper px-2 py-0.5 text-xs font-medium text-white">
+                      <StarIcon size={11} fill="currentColor" />
+                      عکس اصلی
+                    </span>
+                  )}
+                </div>
+
+                {/* Clean aligned control row */}
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {i > 0 && (
                       <button
                         type="button"
-                        onClick={() => remove(i)}
-                        className={`${iconBtn} text-[#a3271b] hover:border-[#a3271b]`}
-                        aria-label={`حذف عکس ${n}`}
-                        title="حذف عکس"
+                        onClick={() => makeMain(i)}
+                        className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[3px] border border-line-strong bg-surface px-2.5 font-display text-xs font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
+                        aria-label={`عکس ${n} را اصلی کن`}
                       >
-                        <TrashIcon size={19} />
+                        <StarIcon size={13} />
+                        اصلی کن
                       </button>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {i > 0 && (
+                    )}
+                    {framing && (
+                      <button
+                        type="button"
+                        onClick={() => setFramingSrc(image.src)}
+                        className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[3px] border border-line-strong bg-surface px-2.5 font-display text-xs font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
+                        aria-label={`تنظیم کادر عکس ${n}`}
+                      >
+                        <FocusIcon size={13} />
+                        تنظیم کادر
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    {images.length > 1 && (
+                      <>
                         <button
                           type="button"
-                          onClick={() => makeMain(i)}
-                          className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] font-bold text-espresso transition-colors hover:border-espresso"
-                          aria-label={`عکس ${n} را اصلی کن`}
+                          onClick={() => move(i, -1)}
+                          disabled={i === 0}
+                          className={iconBtn}
+                          aria-label={`عکس ${n}: یک عکس جلوتر`}
+                          title="جلوتر"
                         >
-                          <StarIcon size={16} />
-                          اصلی کن
+                          <ChevronUpIcon size={16} />
                         </button>
-                      )}
-                      {images.length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => move(i, -1)}
-                            disabled={i === 0}
-                            className={iconBtn}
-                            aria-label={`عکس ${n}: یک عکس جلوتر`}
-                            title="جلوتر"
-                          >
-                            <ChevronUpIcon size={20} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => move(i, 1)}
-                            disabled={i === images.length - 1}
-                            className={iconBtn}
-                            aria-label={`عکس ${n}: یک عکس عقب‌تر`}
-                            title="عقب‌تر"
-                          >
-                            <ChevronDownIcon size={20} />
-                          </button>
-                        </>
-                      )}
-                      {/* Last, so on a phone it wraps onto its own line. */}
-                      {framing && (
                         <button
                           type="button"
-                          onClick={() => setFramingSrc(image.src)}
-                          className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-[0.9375rem] font-bold text-espresso transition-colors hover:border-espresso"
-                          aria-label={`تنظیم کادر عکس ${n}`}
+                          onClick={() => move(i, 1)}
+                          disabled={i === images.length - 1}
+                          className={iconBtn}
+                          aria-label={`عکس ${n}: یک عکس عقب‌تر`}
+                          title="عقب‌تر"
                         >
-                          <FocusIcon size={17} />
-                          تنظیم کادر
+                          <ChevronDownIcon size={16} />
                         </button>
-                      )}
-                    </div>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => remove(i)}
+                      className={`${iconBtn} text-[#a83226] hover:bg-[#a83226]/12 hover:text-[#a83226]`}
+                      aria-label={`حذف عکس ${n}`}
+                      title="حذف عکس"
+                    >
+                      <TrashIcon size={15} />
+                    </button>
                   </div>
                 </div>
+
                 <input
                   type="text"
                   value={caption}
                   onChange={(e) => setCaption(i, e.target.value)}
                   aria-label={`توضیح عکس ${n}`}
                   placeholder="توضیح عکس (اختیاری)، مثلاً: داخل کمد"
-                  className="mt-2.5 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-espresso placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25"
+                  className="mt-2.5 block min-h-10 w-full border-0 border-b border-line-strong bg-transparent px-1 text-sm text-espresso placeholder:text-muted/60 transition-colors focus:border-copper focus:outline-none"
                 />
               </li>
             );
@@ -436,8 +426,8 @@ export default function ImageUploader({
       )}
 
       {uploading.length > 0 && (
-        <div className="mb-3">
-          <p className="mb-2 flex items-center gap-2 text-base font-semibold text-muted" aria-live="polite">
+        <div className="mb-4 rounded-2xl bg-cream p-3.5">
+          <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted" aria-live="polite">
             <Spinner />
             در حال فرستادن عکس‌ها…
             {progress.total > 1 && ` (${faNum(current)} از ${faNum(progress.total)})`}
@@ -446,11 +436,10 @@ export default function ImageUploader({
             {uploading.map((item) => (
               <li
                 key={item.id}
-                className="relative aspect-square overflow-hidden rounded-md bg-cream"
+                className="relative aspect-square overflow-hidden rounded-xl bg-surface"
               >
-                {/* Local preview while the photo is sent */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.previewUrl} alt="" className="h-full w-full object-cover opacity-45" />
+                <img src={item.previewUrl} alt="" className="h-full w-full object-cover opacity-50" />
               </li>
             ))}
           </ul>
@@ -461,24 +450,22 @@ export default function ImageUploader({
         type="button"
         onClick={openPicker}
         {...dropHandlers}
-        className={`flex w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-5 text-center transition-colors ${
-          dragOver ? "border-copper bg-copper/5" : "border-line-strong bg-paper hover:border-copper"
+        className={`flex w-full flex-col items-center justify-center gap-2 rounded-[3px] border border-dashed border-line-strong px-5 py-7 text-center transition-colors ${
+          dragOver ? "bg-cream" : "bg-cream/50 hover:bg-cream"
         }`}
       >
-        <span className="flex items-center gap-2.5 text-lg font-bold text-copper">
-          <CameraIcon size={24} />
-          افزودن عکس
+        <span className="grid size-10 place-items-center rounded-[3px] bg-surface text-copper border border-line">
+          <CameraIcon size={20} />
         </span>
-        <span className="text-sm leading-6 text-muted">
-          {/* Phone wording vs. computer wording (drag and drop only works there). */}
+        <span className="font-display text-base font-medium text-espresso">افزودن عکس</span>
+        <span className="max-w-sm text-xs leading-6 text-muted">
           <span className="md:hidden">
             {images.length === 0
-              ? "هنوز عکسی نگذاشته‌اید. از گالری گوشی انتخاب کنید؛ لازم نیست عکس را کوچک کنید."
+              ? "از گالری گوشی انتخاب کنید؛ لازم نیست عکس را کوچک کنید."
               : "می‌توانید چند عکس را با هم از گالری گوشی انتخاب کنید."}
           </span>
           <span className="hidden md:inline">
-            {images.length === 0 ? "هنوز عکسی نگذاشته‌اید. " : ""}
-            چند عکس را با هم انتخاب کنید، یا عکس‌ها را بکشید و اینجا بیندازید.
+            چند عکس را با هم انتخاب کنید یا بکشید و اینجا بیندازید.
           </span>
         </span>
       </button>

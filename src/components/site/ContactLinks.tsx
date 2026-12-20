@@ -5,7 +5,7 @@ import type { ContactLink } from "@/lib/types";
 /** One ruled label/value row (spec §5.3 footer facts): label 7rem | value, 16px padding, 1px rule under. */
 export function FactRow({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-4 border-b border-hair py-4">
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-4 border-b border-hair py-4 last:border-b-0">
       <dt className="text-caption leading-loose text-fg-3">{label}</dt>
       <dd className="type-body min-w-0 text-fg [overflow-wrap:anywhere]">{children}</dd>
     </div>

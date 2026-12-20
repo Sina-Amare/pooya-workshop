@@ -63,7 +63,7 @@ export default function ShareButton({ className }: Props) {
         className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-margin"
       >
         {status !== "idle" && (
-          <span className="toast-in block max-w-[22rem] border border-hair bg-raised px-4 py-2.5 text-caption leading-[1.7] text-fg">
+          <span className="toast-in block max-w-[22rem] rounded-[3px] border border-hair bg-inverse px-5 py-2.5 text-small font-medium text-inverse-fg shadow-float">
             {MESSAGES[status]}
           </span>
         )}

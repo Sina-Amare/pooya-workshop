@@ -69,7 +69,7 @@ const FIELD: Record<
   },
   other: {
     label: "لینک یا نوشته",
-    hint: "یک لینک (مثلاً https://…) یا یک نوشته کوتاه.",
+    hint: "یک لینک (مثلاً https://…) یا یک نوشته‌ی کوتاه.",
     ltr: false,
   },
 };
@@ -98,7 +98,7 @@ function newId() {
 }
 
 const iconBtn =
-  "grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-espresso transition-colors hover:border-espresso disabled:opacity-35";
+  "grid size-9 shrink-0 place-items-center rounded-[3px] border border-line bg-surface text-espresso transition-colors hover:border-copper hover:text-copper disabled:opacity-35";
 
 export default function ContactLinksEditor({
   links,
@@ -151,9 +151,9 @@ export default function ContactLinksEditor({
             // «جای کارگاه روی نقشه (نشان، بلد یا گوگل‌مپ)» → «جای کارگاه روی نقشه» as a title.
             const name = CONTACT_KIND_NAMES[link.kind].replace(/\s*\(.*\)$/, "");
             return (
-              <li key={link.id} className="rounded-lg border border-line bg-paper p-3 sm:p-4">
+              <li key={link.id} className="rounded-2xl bg-cream/75 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-base font-extrabold">
+                  <p className="text-sm font-semibold text-espresso">
                     {faNum(i + 1)}. {name}
                   </p>
                   <div className="flex shrink-0 gap-1.5">
@@ -184,7 +184,7 @@ export default function ContactLinksEditor({
                     <button
                       type="button"
                       onClick={() => onChange(links.filter((l) => l.id !== link.id))}
-                      className={`${iconBtn} text-[#a3271b] hover:border-[#a3271b]`}
+                      className={`${iconBtn} text-[#a3271b] hover:bg-[#a3271b]/12 hover:text-[#a3271b]`}
                       aria-label={`حذف ${name}`}
                       title="حذف"
                     >
@@ -244,15 +244,15 @@ export default function ContactLinksEditor({
       )}
 
       {picking ? (
-        <div className="rounded-lg border border-line-strong bg-surface p-3 sm:p-4">
-          <p className="text-base font-bold">کدام را می‌خواهید اضافه کنید؟</p>
+        <div className="rounded-2xl bg-cream p-4">
+          <p className="text-base font-medium text-espresso">کدام را می‌خواهید اضافه کنید؟</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {CONTACT_KINDS.map((kind) => (
               <button
                 key={kind}
                 type="button"
                 onClick={() => add(kind)}
-                className={`flex min-h-12 items-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-start text-base font-bold text-espresso transition-colors hover:border-copper hover:text-copper ${
+                className={`flex min-h-12 items-center rounded-xl bg-surface px-4 py-2 text-start text-sm font-medium text-espresso shadow-card transition-colors hover:bg-espresso-2 hover:text-surface ${
                   kind === "phone" || kind === "map" || kind === "other" ? "col-span-2" : ""
                 }`}
               >
@@ -266,16 +266,16 @@ export default function ContactLinksEditor({
         </div>
       ) : full ? (
         <p className="text-sm leading-6 text-muted">
-          بیشتر از {faNum(MAX_CONTACT_LINKS)} راه ارتباطی نمی‌شود گذاشت. برای گذاشتن راه تازه، اول
+          بیشتر از {faNum(MAX_CONTACT_LINKS)} راه ارتباطی نمی‌شود گذاشت. برای گذاشتن راه جدید، اول
           یکی را حذف کنید.
         </p>
       ) : (
         <button
           type="button"
           onClick={() => setPicking(true)}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-line-strong bg-paper px-4 text-base font-bold text-copper transition-colors hover:border-copper"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border border-line-strong font-display text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
         >
-          <PlusIcon size={20} />
+          <PlusIcon size={18} className="text-muted" />
           افزودن راه ارتباطی
         </button>
       )}

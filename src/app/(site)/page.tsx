@@ -1,23 +1,21 @@
 // Title, description and the link-preview picture come from the root layout.
-import type { ReactNode } from "react";
 import ArrowLink from "@/components/site/ArrowLink";
+import ProjectCard from "@/components/site/ProjectCard";
+import CatalogueDeck, { type DeckItem } from "@/components/site/home/CatalogueDeck";
 import Contents, { type ContentsRow } from "@/components/site/home/Contents";
 import Cover from "@/components/site/home/Cover";
-import Filmstrip, { type FilmItem } from "@/components/site/home/Filmstrip";
-import Brochure, { type BrochurePage } from "@/components/site/home/Brochure";
-import Link from "next/link";
-import { ArrowForwardIcon } from "@/components/site/SiteIcons";
 import { catalogueLabel, catalogueNumber } from "@/lib/catalogue";
 import { getContent } from "@/lib/content";
-import { faCount, faNum, instagramUrl, phoneHref, siteDescription } from "@/lib/fa";
+import { faNum, instagramUrl, phoneHref, siteDescription } from "@/lib/fa";
 import { projectHref } from "@/lib/routes";
+import { topMaterials } from "@/lib/search";
 import { navCategories } from "@/lib/site-nav";
 import { siteUrl } from "@/lib/site-url";
 import type { Project, SiteContent } from "@/lib/types";
 
 const hasPhoto = (p: Project) => Boolean(p.images[0]);
 
-/** The featured works first (admin order), then the others taking turns by category, so every kind shows. */
+/** Featured works first (admin order), then round-robin across categories so every kind shows. */
 function selection(projects: Project[]): Project[] {
   const works = projects.filter(hasPhoto);
   const featured = works.filter((p) => p.featured);
@@ -48,59 +46,39 @@ function contentsRows(content: SiteContent): ContentsRow[] {
   }));
 }
 
-function SectionTitle({
-  id,
-  children,
-  aside,
-}: {
-  id: string;
-  children: ReactNode;
-  aside?: ReactNode;
-}) {
-  return (
-    <div className="mb-6 flex items-end justify-between gap-4 lg:mb-10">
-      <h2 id={id} className="type-display text-fg">
-        {children}
-      </h2>
-      {aside}
-    </div>
-  );
-}
-
 export default async function HomePage() {
   const content = await getContent();
   const { settings, categories, projects } = content;
 
   const catById = new Map(categories.map((c) => [c.id, c]));
+  const navCats = navCategories(content);
   const rows = contentsRows(content);
-  const allLabel = projects.length > 1 ? `همه‌ی ${faCount(projects.length)}` : "نمونه‌کارها";
-
-  const film: FilmItem[] = projects.flatMap((p, i) =>
-    p.images[0]
-      ? [{ id: p.id, href: projectHref(p.slug), title: p.title, label: catalogueLabel(i + 1), image: p.images[0] }]
-      : [],
+  const picked = selection(projects);
+  const quickMaterials = topMaterials(
+    projects.map((p) => ({ materials: p.materials?.filter(Boolean) ?? [] })),
+    7,
   );
-  const pages: BrochurePage[] = selection(projects)
-    .slice(0, 4)
-    .map((p) => {
-      const cat = catById.get(p.categoryId);
-      const specs = [
-        cat && { label: "دسته", value: cat.title },
-        p.materials?.length && { label: "متریال", value: p.materials.join("، ") },
-        p.location?.trim() && { label: "محل", value: p.location.trim() },
-        p.year?.trim() && { label: "سال", value: faNum(p.year.trim()) },
-      ].filter((x): x is { label: string; value: string } => Boolean(x));
-      return {
-        id: p.id,
-        href: projectHref(p.slug),
-        number: catalogueLabel(catalogueNumber(content, p.id)),
-        title: p.title,
-        category: cat?.title,
-        summary: p.summary,
-        specs,
-        images: p.images.slice(0, 3),
-      };
-    });
+
+  // Open coated-paper brochure: 6 diverse works across categories.
+  const deckWorks = picked.slice(0, 6);
+  const deckItems: DeckItem[] = deckWorks.map((p) => {
+    const cat = catById.get(p.categoryId);
+    return {
+      id: p.id,
+      href: projectHref(p.slug),
+      number: catalogueLabel(catalogueNumber(content, p.id)),
+      title: p.title,
+      category: cat?.title,
+      categorySlug: cat?.slug,
+      summary: p.summary,
+      materials: p.materials?.filter(Boolean) ?? [],
+      images: p.images,
+    };
+  });
+
+  // Six distinct balanced square plates (2 rows of 3 on desktop) — zero crop distortion or upscale blur.
+  const shownIds = new Set(deckWorks.map((p) => p.id));
+  const gallery = picked.filter((p) => !shownIds.has(p.id)).slice(0, 6);
 
   const base = siteUrl();
   const schema = {
@@ -120,64 +98,55 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        // JSON.stringify does not escape "</script>"; <-escaping prevents
-        // stored content from breaking out of the script element.
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
 
-      {/* ---------- 1. The cover: who he is ---------- */}
-      <Cover settings={settings} works={projects.length} categories={rows.length} />
+      {/* 1. Pooya's full portrait hero */}
+      <Cover settings={settings} categories={navCats} totalWorks={projects.length} />
 
-      {/* ---------- 2. The contact sheet: every work, drifting by ---------- */}
-      {film.length > 2 && (
-        <div className="lg:mt-10">
-          <Filmstrip items={film} label="عکس همه‌ی کارها" />
-        </div>
-      )}
-
-      {/* ---------- 3. «دسته‌بندی کارها»: the categories ---------- */}
+      {/* 2. Clear 4-room categories + real one-tap material shortcuts */}
       {rows.length > 0 && (
-        <section aria-labelledby="toc-title" className="page-wrap pt-section">
-          <SectionTitle id="toc-title" aside={<ArrowLink href="/works">{allLabel}</ArrowLink>}>
-            دسته‌بندی کارها
-          </SectionTitle>
-          <Contents rows={rows} />
-        </section>
+        <Contents rows={rows} total={projects.length} quickMaterials={quickMaterials} />
       )}
 
-      {/* ---------- 4. A few chosen works, as an open brochure ---------- */}
-      {pages.length > 0 && (
-        <section aria-labelledby="picks-title" className="page-wrap pt-section">
-          <SectionTitle id="picks-title">چند نمونه از کارهایم</SectionTitle>
-          <Brochure pages={pages} />
-          <Link href="/works" className="all-works group mt-10 lg:mt-14">
-            <span className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,3rem)] leading-[1.2]">دیدن {allLabel}</span>
-            <ArrowForwardIcon size={28} className="text-brass transition-transform duration-300 group-hover:-translate-x-2" />
-          </Link>
-        </section>
-      )}
-
-      {/* ---------- 6. About, in two lines ---------- */}
-      <section aria-labelledby="about-title" className="page-wrap pt-section">
-        <div className="grid gap-6 lg:grid-cols-12 lg:gap-x-gap">
-          <h2 id="about-title" className="text-small text-fg-3 lg:col-span-3">
-            درباره‌ی من
-          </h2>
-          <div className="lg:col-span-8 lg:col-start-5">
-            {settings.aboutIntro && (
-              <p className="font-display text-[clamp(1.625rem,1.2rem+1.6vw,2.5rem)] leading-[1.5] text-fg">
-                {settings.aboutIntro}
-              </p>
-            )}
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
-              <ArrowLink href="/about">معرفی کامل</ArrowLink>
-              <ArrowLink href="/contact">راه‌های تماس</ArrowLink>
-            </div>
+      {/* 3. Open glossy coated-paper monograph spread (steady square photos, zero blur) */}
+      {deckItems.length > 0 && (
+        <section
+          aria-labelledby="deck-title"
+          className="border-y border-hair bg-[#171411] py-12 lg:py-20"
+        >
+          <div className="page-wrap">
+            <CatalogueDeck items={deckItems} />
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* 4. Crisp balanced square showcase (6 distinct works, 2×3 desktop) */}
+      {gallery.length > 0 && (
+        <section aria-labelledby="gallery-title" className="page-wrap py-14 lg:py-20">
+          <div className="mb-7 flex items-baseline justify-between gap-4 lg:mb-10">
+            <h2 id="gallery-title" className="type-display text-fg">
+              نمونه‌های دیگر
+            </h2>
+            <ArrowLink href="/works">همه‌ی {faNum(projects.length)} نمونه</ArrowLink>
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            {gallery.map((p) => (
+              <ProjectCard
+                key={p.id}
+                project={p}
+                category={catById.get(p.categoryId)}
+                meta="catalogue"
+                frame="square"
+                sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 96vw"
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

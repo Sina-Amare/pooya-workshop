@@ -10,6 +10,8 @@ interface Props {
   sizes?: string;
   /** Above-the-fold image (home hero, first work photo): preloaded, eager, fetchpriority=high. Everything else is lazy. */
   priority?: boolean;
+  /** Override loading behavior (use "eager" for adjacent carousel slides and near-fold plates so photos never flash blank). */
+  loading?: "eager" | "lazy";
   /** Fill the parent box (the parent must be `relative` with a size or aspect ratio; the `media` utility does both). Default object-fit: cover. */
   fill?: boolean;
   /**
@@ -46,6 +48,7 @@ export default function SmartImage({
   image,
   sizes,
   priority,
+  loading,
   fill,
   position,
   className,
@@ -57,15 +60,20 @@ export default function SmartImage({
   // Inline only when there is a point to keep in view, so a caller's class
   // (e.g. a portrait's [object-position:50%_22%]) still works for plain photos.
   const objectPosition = position ?? (image.focus ? focusPosition(image) : undefined);
+  const eager = Boolean(priority || loading === "eager");
   const common = {
     src: image.src,
     alt: alt ?? image.alt ?? "",
     sizes: fill && frame && sizes ? coverSizes(sizes, image, frame) : sizes,
-    quality,
+    quality: quality ?? 75,
     placeholder: "empty" as const,
     style: objectPosition ? { objectPosition, ...style } : style,
     className: `bg-tile ${className ?? ""}`,
-    ...(priority ? { preload: true, fetchPriority: "high" as const } : {}),
+    ...(priority
+      ? { preload: true, fetchPriority: "high" as const, decoding: "sync" as const }
+      : eager
+        ? { loading: "eager" as const, decoding: "sync" as const }
+        : {}),
   };
   if (fill) {
     return <Image {...common} fill className={`object-cover ${common.className}`} />;

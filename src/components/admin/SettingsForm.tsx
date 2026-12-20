@@ -23,7 +23,7 @@ import {
   normalizeInstagram,
   normalizePhone,
 } from "@/lib/contact-links";
-import { formatPhone } from "@/lib/fa";
+import { formatExperience, formatPhone } from "@/lib/fa";
 import type { SiteSettings } from "@/lib/types";
 
 type ErrorKey = "phone" | "whatsapp" | "instagram" | "ownerName" | "businessName";
@@ -58,6 +58,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
   const uploading = portraitBusy || heroBusy;
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, string>>>({});
   const [linkErrors, setLinkErrors] = useState<Record<string, string>>({});
+  const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
 
   const dirty = JSON.stringify(form) !== baseline;
   useUnsavedWarning(dirty || uploading);
@@ -77,7 +78,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       return;
     }
     const next: Partial<Record<ErrorKey, string>> = {};
-    if (!form.phone.trim()) next.phone = "شماره تلفن را بنویسید.";
+    if (!form.phone.trim()) next.phone = "شماره‌ی تلفن را بنویسید.";
     else if (!isPhoneNumber(form.phone)) next.phone = PHONE_ERROR;
     if (form.whatsapp?.trim() && !isPhoneNumber(form.whatsapp)) next.whatsapp = PHONE_ERROR;
     if (form.instagram?.trim() && !instagramProfileUrl(form.instagram)) {
@@ -104,7 +105,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       const el = document.getElementById(target);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       el?.focus({ preventScroll: true });
-      toast("چند جا را باید درست کنید؛ توضیحش زیر هر کدام آمده.", "error");
+      toast("چند بخش را باید درست کنید؛ توضیحش زیر هر کدام آمده است.", "error");
       return;
     }
 
@@ -150,16 +151,25 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         lead="هر چه لازم است عوض کنید و پایین صفحه «ذخیره» را بزنید؛ همان لحظه روی سایت می‌رود."
       />
 
-      <nav aria-label="بخش‌های این صفحه" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-        {SECTIONS.map((s) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            className="flex min-h-11 shrink-0 items-center rounded-lg border border-line-strong bg-surface px-3.5 text-[0.9375rem] font-bold text-espresso hover:border-espresso"
-          >
-            {s.label}
-          </a>
-        ))}
+      <nav aria-label="بخش‌های این صفحه" className="scrollbar-none flex gap-6 overflow-x-auto border-b border-line">
+        {SECTIONS.map((s) => {
+          const active = activeSection === s.id;
+          return (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              aria-current={active ? "true" : undefined}
+              onClick={() => setActiveSection(s.id)}
+              className={`-mb-px flex min-h-10 shrink-0 items-center border-b-2 font-display text-sm transition-colors ${
+                active
+                  ? "border-copper font-medium text-espresso"
+                  : "border-transparent font-medium text-muted hover:text-espresso"
+              }`}
+            >
+              {s.label}
+            </a>
+          );
+        })}
       </nav>
 
       <div id="s-contact" className="scroll-mt-4">
@@ -194,7 +204,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
 
             <div>
               <Field
-                label="شماره واتساپ"
+                label="شماره‌ی واتساپ"
                 optional
                 hint="اگر خالی بماند، واتساپ روی سایت نشان داده نمی‌شود. مثلاً: ۰۹۱۲۳۴۵۶۷۸۹"
                 error={errors.whatsapp}
@@ -222,7 +232,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               <Field
                 label="آیدی اینستاگرام"
                 optional
-                hint="بدون @؛ مثلاً pooyachoob. لینک صفحه اینستاگرام را هم می‌شود گذاشت."
+                hint="بدون @؛ مثلاً pooyachoob. لینک صفحه‌ی اینستاگرام را هم می‌شود گذاشت."
                 error={errors.instagram}
               >
                 <TextInput
@@ -252,10 +262,10 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               )}
             </div>
 
-            <Field label="نشانی کارگاه" optional hint="کوتاه، مثلاً: تهران">
+            <Field label="نشانی کارگاه" optional hint="کوتاه، مثلاً: لشت‌نشا">
               <TextInput value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} />
             </Field>
-            <Field label="محدوده کار" optional hint="مثلاً: تهران و حومه">
+            <Field label="محدوده‌ی کار" optional hint="مثلاً: لشت‌نشا، گیلان">
               <TextInput
                 value={form.serviceArea ?? ""}
                 onChange={(e) => set("serviceArea", e.target.value)}
@@ -271,7 +281,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       <div id="s-more" className="scroll-mt-4">
         <Section
           title="راه‌های ارتباطی دیگر"
-          description="مثلاً تلگرام، ایتا، ایمیل یا جای کارگاه روی نقشه. هر کدام را که اضافه کنید، در صفحه تماس و پایین همه صفحه‌های سایت می‌آید."
+          description="مثلاً تلگرام، ایتا، ایمیل یا جای کارگاه روی نقشه. هر کدام را که اضافه کنید، در صفحه‌ی تماس و پایین همه‌ی صفحه‌های سایت می‌آید."
         >
           <ContactLinksEditor
             links={links}
@@ -292,7 +302,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       </div>
 
       <div id="s-about" className="scroll-mt-4">
-        <Section title={`درباره ${owner}`}>
+        <Section title={`درباره‌ی ${owner}`}>
           <div className="space-y-7">
             <Field
               label="اسم"
@@ -306,17 +316,27 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                 onChange={(e) => set("ownerName", e.target.value)}
               />
             </Field>
-            <Field label="سال‌های سابقه" optional hint="فقط عدد، مثلاً ۱۵">
-              <TextInput
-                value={form.experienceYears ?? ""}
-                onChange={(e) => set("experienceYears", e.target.value)}
-                inputMode="numeric"
-                className="max-w-32"
-              />
-            </Field>
+            <div>
+              <Field label="سال‌های سابقه" optional hint="مثلاً: ۱۰ یا +۱۰">
+                <TextInput
+                  value={form.experienceYears ?? ""}
+                  onChange={(e) => set("experienceYears", e.target.value)}
+                  dir="ltr"
+                  className="max-w-36 text-end"
+                />
+              </Field>
+              {form.experienceYears?.trim() && (
+                <Preview>
+                  روی سایت:{" "}
+                  <span className="font-semibold text-espresso">
+                    {formatExperience(form.experienceYears)} سابقه
+                  </span>
+                </Preview>
+              )}
+            </div>
             <Field
               label="معرفی کوتاه"
-              hint={`یکی دو جمله از زبان ${owner}؛ در صفحه اول و «درباره‌ی من» می‌آید.`}
+              hint={`یکی دو جمله از زبان ${owner}؛ در صفحه‌ی اول و «درباره‌ی من» می‌آید.`}
             >
               <TextArea
                 rows={3}
@@ -326,7 +346,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             </Field>
             <Field
               label="متن «درباره‌ی من»"
-              hint="چند بند کوتاه. برای بند تازه، یک خط خالی بگذارید."
+              hint="چند بند کوتاه. برای بند جدید، یک خط خالی بگذارید."
             >
               <TextArea
                 rows={9}
@@ -347,7 +367,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
                 <FieldMark optional />
               </p>
               <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-                یک عکس عمودی از {owner}، بهتر است در کارگاه. در صفحه اول، «درباره‌ی من» و «تماس» دیده می‌شود.
+                یک عکس عمودی از {owner}، بهتر است در کارگاه. در صفحه‌ی اول، «درباره‌ی من» و «تماس» دیده می‌شود.
               </p>
               <ImageUploader
                 images={form.portrait ? [form.portrait] : []}
@@ -365,7 +385,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               </p>
               <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
                 وقتی لینک سایت را در اینستاگرام، واتساپ یا تلگرام می‌فرستید، این عکس کنارش دیده می‌شود.
-                بهتر است افقی باشد. اگر خالی بماند، عکس آماده سایت با پلاک آبی می‌آید.
+                بهتر است افقی باشد. اگر خالی بماند، عکس آماده‌ی خود سایت می‌آید.
               </p>
               <ImageUploader
                 images={form.heroImage ? [form.heroImage] : []}
@@ -383,7 +403,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
 
       <div id="s-site" className="scroll-mt-4">
         <Section
-          title="اسم سایت و صفحه اول"
+          title="اسم سایت و صفحه‌ی اول"
           description="این‌ها کمتر عوض می‌شوند."
         >
           <div className="space-y-7">
@@ -401,18 +421,18 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             </Field>
             <Field
               label="یک خط زیر اسم سایت"
-              hint="پایین همه صفحه‌ها زیر اسم سایت می‌آید و در جست‌وجوی گوگل هم دیده می‌شود. مثلاً: ساخت کابینت و کمد دیواری در تهران"
+              hint="پایین همه‌ی صفحه‌ها زیر اسم سایت می‌آید و در جستجوی گوگل هم دیده می‌شود. مثلاً: ساخت کابینت و کمد دیواری در لشت‌نشا، گیلان"
             >
               <TextInput value={form.tagline} onChange={(e) => set("tagline", e.target.value)} />
             </Field>
-            <Field label="تیتر صفحه اول" hint="جمله بزرگ بالای صفحه اول.">
+            <Field label="تیتر صفحه‌ی اول" hint="جمله‌ی بزرگ بالای صفحه‌ی اول.">
               <TextArea
                 rows={2}
                 value={form.heroTitle}
                 onChange={(e) => set("heroTitle", e.target.value)}
               />
             </Field>
-            <Field label="یک خط زیر تیتر" hint="زیر تیتر صفحه اول می‌آید.">
+            <Field label="یک خط زیر تیتر">
               <TextArea
                 rows={3}
                 value={form.heroSubtitle}
@@ -424,8 +444,8 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       </div>
 
       <StickyActions>
-        <Button type="submit" busy={busy} disabled={uploading} className="flex-1 text-lg">
-          {uploading ? "چند لحظه صبر کنید…" : "ذخیره"}
+        <Button type="submit" busy={busy} disabled={uploading} className="flex-1 text-base">
+          {uploading ? "در حال فرستادن عکس…" : "ذخیره"}
         </Button>
       </StickyActions>
     </form>

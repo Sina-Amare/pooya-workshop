@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/* The public site (and the root 404) is dark; src/app/admin/layout.tsx sets the admin's light colour. */
+/* Dark velvet atelier theme color for public pages. */
 export const viewport: Viewport = {
   themeColor: "#141210",
   width: "device-width",
@@ -62,6 +62,13 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
       <body>
+        <link
+          rel="preload"
+          href="/fonts/estedad-arabic-wght-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <link
           rel="preload"
           href="/fonts/vazirmatn-arabic-wght-normal.woff2"

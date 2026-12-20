@@ -58,7 +58,7 @@ function PreviewFrame({
 }) {
   return (
     <figure className="m-0">
-      <div className={`relative overflow-hidden rounded-md bg-cream ring-1 ring-line ${frame}`}>
+      <div className={`plate-photo ${frame}`}>
         <Image
           src={image.src}
           alt=""
@@ -158,10 +158,10 @@ export default function FocusSheet({
       onClick={(e) => {
         if (downOnBackdrop.current && e.target === e.currentTarget) close();
       }}
-      className="inset-x-0 bottom-0 top-auto m-0 max-h-[94dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-surface p-0 text-espresso shadow-[var(--shadow-card-lg)] backdrop:bg-espresso/55 sm:inset-0 sm:m-auto sm:max-h-[92dvh] sm:max-w-xl sm:rounded-lg"
+      className="inset-x-0 bottom-0 top-auto m-0 max-h-[94dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[6px] bg-surface p-0 text-espresso shadow-float backdrop:bg-espresso/50 backdrop:backdrop-blur-xs sm:inset-0 sm:m-auto sm:max-h-[92dvh] sm:max-w-xl sm:rounded-[3px]"
     >
-      <div className="px-4 pb-4 pt-5 sm:p-6">
-        <h2 id={titleId} className="text-lg font-extrabold leading-8">
+      <div className="px-5 pb-5 pt-6 sm:p-8">
+        <h2 id={titleId} className="text-lg font-medium leading-8 text-espresso">
           مهم‌ترین قسمت عکس
         </h2>
         <p id={helpId} className="mt-0.5 text-sm leading-6 text-muted">
@@ -201,7 +201,7 @@ export default function FocusSheet({
             dragging.current = false;
             move(pointRef.current, true);
           }}
-          className="relative mx-auto mt-4 cursor-crosshair touch-none select-none rounded-md bg-cream outline-none focus-visible:ring-[3px] focus-visible:ring-copper focus-visible:ring-offset-[3px]"
+          className="relative mx-auto mt-4 cursor-crosshair touch-none select-none rounded-xl bg-cream outline-none focus-visible:ring-[3px] focus-visible:ring-espresso-2 focus-visible:ring-offset-[3px]"
           // The box has the photo's own shape, so every spot of it is the photo;
           // on a phone it never takes more than ~40% of the screen height.
           style={{ aspectRatio: ratio, width: `min(100%, calc(40svh * ${ratio.toFixed(4)}))` }}
@@ -212,12 +212,12 @@ export default function FocusSheet({
             fill
             sizes="(min-width: 640px) 528px, 100vw"
             draggable={false}
-            className="pointer-events-none rounded-md object-cover"
+            className="pointer-events-none rounded-xl object-cover"
           />
           <FocusMarker point={point} />
         </div>
 
-        <p className="mt-5 text-sm font-bold leading-6 text-espresso">در سایت این‌طور دیده می‌شود:</p>
+        <p className="mt-5 text-sm font-medium leading-6 text-espresso">در سایت این‌طور دیده می‌شود:</p>
         <div className="mt-2 flex items-end justify-center gap-4 sm:gap-6">
           <PreviewFrame
             image={image}
@@ -234,7 +234,7 @@ export default function FocusSheet({
         </div>
 
         <div className="mt-5 flex gap-3">
-          <Button onClick={close} className="flex-1 text-lg">
+          <Button onClick={close} className="flex-1 text-base">
             تمام شد
           </Button>
           <Button variant="secondary" onClick={() => move(FOCUS_CENTER, true)} disabled={centred}>

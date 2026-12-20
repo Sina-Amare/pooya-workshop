@@ -1,62 +1,166 @@
 import Link from "next/link";
-import ContactFacts from "@/components/site/ContactFacts";
-import { faNum, jalaliYear } from "@/lib/fa";
+import BackToTop from "@/components/site/BackToTop";
+import { contactLinkItems } from "@/components/site/ContactLinks";
+import {
+  faNum,
+  formatPhone,
+  instagramHandle,
+  instagramUrl,
+  jalaliYear,
+  telHref,
+  whatsappHref,
+} from "@/lib/fa";
 import { categoryHref } from "@/lib/routes";
-import type { NavCategory } from "@/lib/site-nav";
+import { MAIN_NAV, type NavCategory } from "@/lib/site-nav";
 import type { SiteSettings } from "@/lib/types";
 
 interface Props {
   settings: SiteSettings;
-  /** Categories with counts (navCategories()). */
   categories: NavCategory[];
 }
 
-/**
- * Site footer (spec §5.3): the "end credits". The big «کارگاه پویا» wordmark,
- * the tagline, the plain contact facts (plus the admin's extra contact links)
- * and the category list with counts; then «© ۱۴۰۵ کارگاه پویا» and «بازگشت به بالا».
- * No buttons, no call-to-action. It is the contact block of every page, so it
- * carries id="contact" (spec): pages must not use that id for anything else.
- */
 export default function Footer({ settings, categories }: Props) {
+  const extraLinks = contactLinkItems(settings.contactLinks);
+  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
   return (
-    <footer id="contact" className="mt-section border-t border-hair bg-ground-deep pt-24">
-      <div className="page-wrap">
-        <p className="type-display-xl text-fg">{settings.businessName}</p>
-        {settings.tagline && <p className="type-body mt-3 text-fg-2">{settings.tagline}</p>}
+    <footer id="contact" className="border-t border-hair bg-footer text-fg">
+      <div className="page-wrap py-14 lg:py-16">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+          {/* Column 1: Workshop identity */}
+          <div className="lg:col-span-4">
+            <p className="inline-flex items-center gap-2.5 font-display text-[1.4rem] font-semibold leading-tight text-fg">
+              <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-brass" />
+              {settings.businessName}
+            </p>
+            {settings.tagline && (
+              <p className="mt-2.5 max-w-[34ch] text-small text-fg-2">{settings.tagline}</p>
+            )}
+            <dl className="mt-6 space-y-2 border-t border-hair pt-5 text-small">
+              {settings.serviceArea && (
+                <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+                  <dt className="text-fg-3">محدوده‌ی کار</dt>
+                  <dd className="text-fg">{settings.serviceArea}</dd>
+                </div>
+              )}
+              {settings.hours && (
+                <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+                  <dt className="text-fg-3">ساعت کاری</dt>
+                  <dd className="text-fg">{settings.hours}</dd>
+                </div>
+              )}
+              {settings.address && (
+                <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+                  <dt className="text-fg-3">کارگاه</dt>
+                  <dd className="text-fg">{settings.address}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
 
-        <div className="mt-16 grid gap-16 xl:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] xl:gap-x-24">
-          <ContactFacts settings={settings} links={settings.contactLinks} columns={2} />
+          {/* Column 2: Direct contact channels */}
+          <div className="lg:col-span-4">
+            <h2 className="font-display text-caption font-medium text-brass">راه‌های تماس</h2>
+            <dl className="mt-4 divide-y divide-hair">
+              {settings.phone && (
+                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 first:pt-0">
+                  <dt className="text-small text-fg-3">تلفن</dt>
+                  <dd className="text-[1.0625rem] font-medium text-fg">
+                    <a href={telHref(settings.phone)} className="link inline-flex min-h-10 items-center active:text-brass">
+                      <span className="ltr">{formatPhone(settings.phone)}</span>
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {settings.whatsapp && (
+                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 first:pt-0">
+                  <dt className="text-small text-fg-3">واتساپ</dt>
+                  <dd className="text-[1.0625rem] font-medium text-fg">
+                    <a href={whatsappHref(settings.whatsapp)} {...ext} className="link inline-flex min-h-10 items-center active:text-brass">
+                      <span className="ltr">{formatPhone(settings.whatsapp)}</span>
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {settings.instagram && (
+                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 first:pt-0">
+                  <dt className="text-small text-fg-3">اینستاگرام</dt>
+                  <dd className="text-[1.0625rem] font-medium text-fg">
+                    <a href={instagramUrl(settings.instagram)} {...ext} className="link inline-flex min-h-10 items-center active:text-brass">
+                      <span className="ltr">{instagramHandle(settings.instagram)}</span>
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {extraLinks.map((it) => (
+                <div
+                  key={it.id}
+                  className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-4 py-3"
+                >
+                  <dt className="text-small text-fg-3">{it.label}</dt>
+                  <dd className="text-base font-medium text-fg">
+                    <a href={it.href} {...(it.external ? ext : {})} className="link inline-flex min-h-10 items-center active:text-brass">
+                      <span dir={it.dir} className="[unicode-bidi:isolate]">
+                        {it.text}
+                      </span>
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-          {categories.length > 0 && (
-            <nav aria-labelledby="footer-works">
-              <h2 id="footer-works" className="mb-3 text-caption leading-loose text-fg-3">
-                نمونه‌کارها
-              </h2>
-              <ul>
-                {categories.map((c) => (
+          {/* Column 3: Categories & site pages */}
+          <div className="grid grid-cols-2 gap-8 lg:col-span-4">
+            {categories.length > 0 && (
+              <nav aria-labelledby="footer-cats">
+                <h2 id="footer-cats" className="font-display text-caption font-medium text-brass">
+                  دسته‌ها
+                </h2>
+                <ul className="mt-4 space-y-1.5">
+                  {categories.map((c) => (
                   <li key={c.id}>
                     <Link
                       href={categoryHref(c.slug)}
-                      className="flex min-h-11 items-center gap-2 text-body leading-loose text-fg-2 transition-colors duration-200 hover:text-fg"
+                      className="inline-flex min-h-11 w-full items-center gap-2 text-small text-fg-2 transition-colors hover:text-fg active:text-brass"
                     >
-                      {c.title}
-                      <sup className="count-sup">{faNum(c.count)}</sup>
+                      <span>{c.title}</span>
+                      <span className="text-micro text-brass/80 tabular-nums">{faNum(c.count)}</span>
+                    </Link>
+                  </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
+            <nav aria-label="صفحه‌های سایت">
+              <p className="font-display text-caption font-medium text-brass">صفحه‌ها</p>
+              <ul className="mt-4 space-y-1.5 text-small text-fg-2">
+                <li>
+                  <Link href="/" className="inline-flex min-h-11 w-full items-center transition-colors hover:text-fg active:text-brass">
+                    صفحه‌ی اول
+                  </Link>
+                </li>
+                {MAIN_NAV.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="inline-flex min-h-11 w-full items-center transition-colors hover:text-fg active:text-brass"
+                    >
+                      {item.label}
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
-          )}
+          </div>
         </div>
 
-        <div className="mt-24 flex items-center justify-between gap-4 border-t border-hair py-6 text-caption leading-loose text-fg-3">
+        <div className="mt-12 flex items-center justify-between gap-4 border-t border-hair pt-6 text-caption text-fg-3">
           <p>
             © {jalaliYear()} {settings.businessName}
           </p>
-          <a href="#top" className="link inline-flex min-h-11 items-center">
-            بازگشت به بالا
-          </a>
+          <BackToTop />
         </div>
       </div>
     </footer>

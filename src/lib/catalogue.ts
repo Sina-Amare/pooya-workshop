@@ -37,7 +37,7 @@ export const PLATE_MIN_RATIO = 3 / 5;
 export const PLATE_MAX_RATIO = 4 / 3;
 
 /** Photos are not shown wider than this many times their own pixel width (no blurry upscaling). */
-export const MAX_UPSCALE = 1.5;
+export const MAX_UPSCALE = 1.15;
 
 /** The photo's own width / height (4:5 when unknown). */
 export function naturalRatio(image?: ImageRef | null): number {

@@ -73,12 +73,12 @@ export default function LoginForm({
     <form
       onSubmit={submit}
       noValidate
-      className="rounded-lg border border-line bg-surface p-5 sm:p-6"
+      className="rounded-[3px] border border-line bg-surface p-6 sm:p-8"
     >
-      <label htmlFor="admin-password" className="block text-base font-bold">
-        رمز
+      <label htmlFor="admin-password" className="font-display block text-sm font-medium text-espresso">
+        رمز ورود
       </label>
-      <div className="relative mt-2">
+      <div className="relative mt-2.5">
         <input
           id="admin-password"
           type={visible ? "text" : "password"}
@@ -97,7 +97,7 @@ export default function LoginForm({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "login-error" : undefined}
           dir="ltr"
-          className="block min-h-12 w-full rounded-lg border border-line-strong bg-surface py-2.5 pe-3.5 ps-14 text-base text-espresso placeholder:text-[#6e7076] focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/25 aria-[invalid=true]:border-[#a3271b]"
+          className="block min-h-12 w-full rounded-[3px] border-0 border-b border-line-strong bg-cream/75 py-2.5 pe-4 ps-14 text-base text-espresso placeholder:text-muted/60 transition-colors focus:border-espresso-2 focus:bg-surface focus:outline-none aria-[invalid=true]:border-[#a83226]"
         />
         {/* In the ltr field the eye sits on the left edge (start). */}
         <button
@@ -105,13 +105,13 @@ export default function LoginForm({
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "پنهان کردن رمز" : "نشان دادن رمز"}
           aria-pressed={visible}
-          className="absolute inset-y-0 left-0 grid w-12 place-items-center rounded-l-lg text-muted hover:text-espresso"
+          className="absolute inset-y-0 left-0 grid w-12 place-items-center text-muted hover:text-espresso"
         >
           {visible ? <EyeOffIcon size={20} /> : <EyeIcon size={20} />}
         </button>
       </div>
       {error && <FieldError id="login-error">{error}</FieldError>}
-      <Button type="submit" busy={busy} className="mt-5 w-full text-lg">
+      <Button type="submit" busy={busy} className="mt-5 w-full text-base">
         ورود
       </Button>
     </form>

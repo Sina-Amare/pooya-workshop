@@ -33,6 +33,7 @@ Trade vocabulary and spelling: `docs/persian-style-guide.md`. Where its voice ad
 - **Short iterations.** Each piece of feedback: fix it, deploy it (push to `main`), and show a phone screenshot, within about 15 minutes. Don't batch work into multi-hour runs.
 - **Fast never means lower quality.** Every iteration still runs `pnpm typecheck`, the checks for what it touched, and a real screenshot check before deploying.
 - The owner dislikes boxy outlines and decorative frames (rectangles around sections, hover frames) and anything that flickers. Prefer big photos, clear type and plenty of space.
+- Whenever a local or remote preview server is running, always end every message with the current clickable server links (both this computer and the phone LAN address, checked live).
 
 ## Product rules
 - It's a portfolio, not a shop: no ordering, prices, FAQ, promises, testimonials or sticky contact bar. Contact details only in the footer and on /contact.

@@ -10,27 +10,18 @@ interface Props {
 
 /**
  * The public site's frame, shared by the (site) layout and the root 404:
- * the dark `.site` wrapper (ground + top glow; it also turns html/body dark
- * through :root:has(.site)), the Markazi preload, the skip link (first
- * focusable), Header, <main id="main"> and Footer.
+ * the Warm Sunlit Atelier `.site` wrapper, skip link (first focusable),
+ * Header, <main id="main"> and Footer.
  */
 export default function SiteShell({ content, children }: Props) {
   const { settings } = content;
   const categories = navCategories(content);
   return (
-    <div className="site">
-      {/* Display face on every public page; React hoists this into <head>. */}
-      <link
-        rel="preload"
-        href="/fonts/markazi-text-arabic-wght-normal.woff2"
-        as="font"
-        type="font/woff2"
-        crossOrigin="anonymous"
-      />
+    <div id="top" className="site">
       <a
         href="#main"
         data-skip-link=""
-        className="absolute start-4 -top-24 z-[60] bg-fg px-4 py-2 text-ui leading-loose text-ground focus:top-4"
+        className="absolute start-4 -top-24 z-[60] rounded-[3px] bg-brass px-5 py-2.5 font-display text-ui text-[#141210] shadow-float focus:top-4"
       >
         رفتن به محتوای اصلی
       </a>

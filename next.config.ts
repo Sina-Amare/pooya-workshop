@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+const devOrigins = ["192.168.100.7", "172.20.10.*", "192.168.*.*", "10.*.*.*"];
+if (process.env.LAN_IP?.trim()) devOrigins.push(process.env.LAN_IP.trim());
+
 const nextConfig: NextConfig = {
   devIndicators: false,
+  allowedDevOrigins: devOrigins,
   images: {
     // The Cloudflare Workers demo build has no image optimizer; photos are
     // already web-optimized WebP, so serving them as-is is acceptable there.

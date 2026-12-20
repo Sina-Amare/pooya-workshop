@@ -54,12 +54,12 @@ export default function ConfirmDialog({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg bg-surface p-5 text-espresso shadow-[var(--shadow-card-lg)] backdrop:bg-espresso/50 sm:p-6"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[3px] border border-line bg-surface p-6 text-espresso shadow-float backdrop:bg-espresso/45 backdrop:backdrop-blur-xs sm:p-7"
     >
-      <h2 id={titleId} className="text-lg font-extrabold leading-8">
+      <h2 id={titleId} className="text-lg font-medium leading-8 text-espresso">
         {title}
       </h2>
-      <p id={descId} className="mt-2 text-base leading-7 text-muted">
+      <p id={descId} className="mt-2 text-sm leading-7 text-muted">
         {description}
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -74,7 +74,7 @@ export default function ConfirmDialog({
           </Button>
         )}
         <Button variant="secondary" onClick={onClose} className="sm:flex-1" autoFocus>
-          {confirmDisabled ? "باشه" : cancelLabel}
+          {confirmDisabled ? "بستن" : cancelLabel}
         </Button>
       </div>
     </dialog>

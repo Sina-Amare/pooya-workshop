@@ -174,7 +174,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
     try {
       await apiFetch(`/api/admin/categories/${category.id}`, { method: "DELETE" });
       setCategories((prev) => prev.filter((c) => c.id !== category.id));
-      toast(`دسته «${category.title}» حذف شد.`);
+      toast(`دسته‌ی «${category.title}» حذف شد.`);
       setConfirmDelete(null);
       setEditor(null);
       router.refresh();
@@ -188,10 +188,10 @@ export default function CategoriesManager({ initialCategories, projects }: Props
   const editorCard = editor && (
     <div
       ref={editorRef}
-      className="scroll-mt-4 rounded-lg border-2 border-copper bg-surface p-4 sm:p-6"
+      className="scroll-mt-20 rounded-[3px] border border-line bg-surface p-6 sm:p-7"
     >
-      <h2 className="mb-5 text-lg font-extrabold leading-8">
-        {editor.id ? `ویرایش دسته «${original?.title ?? editor.title}»` : "دسته جدید"}
+      <h2 className="mb-5 text-lg font-medium leading-8 text-espresso">
+        {editor.id ? `ویرایش دسته‌ی «${original?.title ?? editor.title}»` : "دسته جدید"}
       </h2>
       <div className="space-y-7">
         <Field label="اسم دسته" required error={titleError} hint="مثلاً: کابینت آشپزخانه">
@@ -207,9 +207,9 @@ export default function CategoriesManager({ initialCategories, projects }: Props
           />
         </Field>
         <Field
-          label="یک خط درباره این دسته"
+          label="یک خط درباره‌ی این دسته"
           optional
-          hint="در صفحه اول و صفحه نمونه‌کارها، همراه اسم این دسته دیده می‌شود. مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
+          hint="در صفحه‌ی نمونه‌کارها، کنار اسم این دسته دیده می‌شود. مثلاً: کمد ریلی، اتاق لباس و میز آرایش"
         >
           <TextArea
             rows={2}
@@ -224,7 +224,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             عکس دسته <span className="ms-1.5 text-sm font-normal text-muted">(اختیاری)</span>
           </p>
           <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
-            در صفحه اول و منوی سایت، همراه اسم این دسته دیده می‌شود. اگر خالی بماند، عکس یکی از کارهای همین دسته می‌آید.
+            در صفحه‌ی اول و منوی سایت، همراه اسم این دسته دیده می‌شود. اگر خالی بماند، عکس یکی از کارهای همین دسته می‌آید.
           </p>
           <ImageUploader
             images={editor.cover ? [editor.cover] : []}
@@ -236,7 +236,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
         </div>
       </div>
       <div className="mt-6 flex gap-3">
-        <Button busy={busy} disabled={uploading} onClick={save} className="flex-1 text-lg">
+        <Button busy={busy} disabled={uploading} onClick={save} className="flex-1 text-base">
           ذخیره
         </Button>
         <Button variant="secondary" onClick={() => setEditor(null)}>
@@ -249,9 +249,9 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             href={categoryHref(original.slug)}
             target="_blank"
             rel="noopener"
-            className="-ms-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-base font-bold text-copper hover:bg-cream"
+            className="-ms-2 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted transition-colors hover:bg-cream hover:text-espresso"
           >
-            <ExternalIcon size={18} />
+            <ExternalIcon size={16} />
             دیدن در سایت
           </a>
           <Button variant="danger" onClick={() => setConfirmDelete(original)}>
@@ -269,10 +269,9 @@ export default function CategoriesManager({ initialCategories, projects }: Props
     <div className="mx-auto max-w-2xl">
       {ordering ? (
         <div className="mb-4">
-          <h1 className="text-2xl font-extrabold leading-10">ترتیب دسته‌ها</h1>
-          <p className="mt-1 text-base leading-7 text-muted">
-            با فلش‌های بالا و پایین، جای هر دسته را عوض کنید. هر تغییر همان لحظه
-            ذخیره می‌شود و در سایت هم همین ترتیب دیده می‌شود.
+          <h1 className="text-2xl font-semibold leading-10 text-espresso">ترتیب دسته‌ها</h1>
+          <p className="mt-1 text-sm leading-7 text-muted">
+            با فلش‌های بالا و پایین جای هر دسته را عوض کنید؛ هر تغییر همان لحظه ذخیره می‌شود.
           </p>
           <div className="mt-3 flex items-center gap-3">
             <Button
@@ -285,7 +284,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
               className="flex-1 sm:flex-none"
             >
               <CheckIcon size={20} />
-              تمام شد
+              پایان
             </Button>
             <span className="text-sm text-muted" aria-live="polite">
               {savingOrder ? (
@@ -316,31 +315,31 @@ export default function CategoriesManager({ initialCategories, projects }: Props
       {editor && !editor.id && <div className="mb-4">{editorCard}</div>}
 
       {categories.length === 0 && !editor && (
-        <div className="rounded-lg border border-dashed border-line-strong bg-surface px-5 py-12 text-center">
-          <GridIcon size={40} className="mx-auto text-line-strong" />
-          <p className="mt-4 text-lg font-bold">هنوز دسته‌ای نساخته‌اید.</p>
-          <p className="mt-1 text-base leading-7 text-muted">
+        <div className="rounded-[3px] border border-line bg-surface px-6 py-14 text-center">
+          <GridIcon size={34} className="mx-auto text-muted" />
+          <p className="mt-4 text-lg font-medium text-espresso">هنوز دسته‌ای نساخته‌اید.</p>
+          <p className="mt-1 text-sm leading-7 text-muted">
             با دکمه «دسته جدید» اولین دسته را بسازید.
           </p>
         </div>
       )}
 
-      <ul className="space-y-2.5">
+      <ul className="space-y-3">
         {categories.map((category, i) => {
           if (editor?.id === category.id) return <li key={category.id}>{editorCard}</li>;
           const count = projectCount(category.id);
           return (
             <li
               key={category.id}
-              className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2.5 sm:gap-4"
+              className="flex items-center gap-3.5 rounded-[3px] border border-line bg-surface p-3 transition-colors hover:border-line-strong sm:gap-4"
             >
-              <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-cream sm:h-[4.5rem] sm:w-24">
+              <div className="plate-photo h-16 w-20 shrink-0 sm:h-[4.75rem] sm:w-28">
                 {category.cover ? (
                   <Image
                     src={category.cover.src}
                     alt=""
                     fill
-                    sizes="96px"
+                    sizes="112px"
                     className="object-cover"
                     style={{ objectPosition: focusPosition(category.cover) }}
                   />
@@ -351,8 +350,10 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-bold leading-7 sm:text-[1.0625rem]">{category.title}</h2>
-                <p className="mt-0.5 text-sm leading-6 text-muted">{faNum(count)} کار</p>
+                <h2 className="text-base font-medium leading-7 text-espresso sm:text-[1.03125rem]">
+                  {category.title}
+                </h2>
+                <p className="mt-0.5 text-xs leading-6 text-muted">{faNum(count)} کار</p>
               </div>
               {ordering ? (
                 <div className="flex shrink-0 gap-1.5">
@@ -360,21 +361,21 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                     type="button"
                     onClick={() => move(i, -1)}
                     disabled={i === 0 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
                     aria-label={`${category.title}: بالاتر`}
                     title="بالاتر"
                   >
-                    <ChevronUpIcon size={22} />
+                    <ChevronUpIcon size={19} />
                   </button>
                   <button
                     type="button"
                     onClick={() => move(i, 1)}
                     disabled={i === categories.length - 1 || savingOrder}
-                    className="grid size-11 place-items-center rounded-lg border border-line-strong text-espresso transition-colors hover:border-espresso disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
                     aria-label={`${category.title}: پایین‌تر`}
                     title="پایین‌تر"
                   >
-                    <ChevronDownIcon size={22} />
+                    <ChevronDownIcon size={19} />
                   </button>
                 </div>
               ) : (
@@ -383,9 +384,9 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                   onClick={() => openEditor(category)}
                   disabled={Boolean(editor)}
                   aria-label={`ویرایش ${category.title}`}
-                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line-strong px-3.5 text-[0.9375rem] font-bold text-espresso transition-colors hover:border-espresso disabled:opacity-40"
+                  className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-[3px] border border-line-strong px-3.5 font-display text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper disabled:opacity-40"
                 >
-                  <PencilIcon size={17} />
+                  <PencilIcon size={15} />
                   ویرایش
                 </button>
               )}
@@ -401,9 +402,9 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             setOrdering(true);
             window.scrollTo({ top: 0, behavior: "instant" });
           }}
-          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-base font-bold text-espresso hover:border-espresso"
+          className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] border border-line-strong font-display text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
         >
-          <SortIcon size={18} />
+          <SortIcon size={16} />
           تغییر ترتیب دسته‌ها
         </button>
       )}
@@ -413,11 +414,11 @@ export default function CategoriesManager({ initialCategories, projects }: Props
         title={
           deleteCount > 0
             ? "این دسته هنوز کار دارد"
-            : `دسته «${confirmDelete?.title ?? ""}» حذف شود؟`
+            : `دسته‌ی «${confirmDelete?.title ?? ""}» حذف شود؟`
         }
         description={
           deleteCount > 0
-            ? `این دسته هنوز ${faNum(deleteCount)} کار دارد. اول آن کارها را به دسته دیگری ببرید یا حذفشان کنید.`
+            ? `این دسته هنوز ${faNum(deleteCount)} کار دارد. اول آن کارها را به دسته‌ی دیگری ببرید یا حذفشان کنید.`
             : "این دسته کاری ندارد و فقط خودش پاک می‌شود."
         }
         busy={busy}

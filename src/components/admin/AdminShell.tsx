@@ -37,7 +37,6 @@ export default function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
-  // Where the person wanted to go while a form still had unsaved changes.
   const [pending, setPending] = useState<string | null>(null);
 
   async function logout() {
@@ -54,7 +53,6 @@ export default function AdminShell({
 
   const isActive = (item: (typeof NAV)[number]) => pathname.startsWith(item.href);
 
-  /** Ask before leaving a form with unsaved changes; "logout" means خروج. */
   function guard(e: React.MouseEvent, target: string) {
     if (target === pathname || !hasUnsavedChanges()) return false;
     e.preventDefault();
@@ -62,34 +60,67 @@ export default function AdminShell({
     return true;
   }
 
-  // The work editor is a focused screen with its own save bar: no tab bar.
   const inEditor = /^\/admin\/projects\/[^/]+$/.test(pathname);
 
   return (
     <div
       className={`min-h-dvh bg-paper ${
-        inEditor ? "[--admin-nav-h:0px]" : "[--admin-nav-h:4.25rem] md:[--admin-nav-h:0px]"
+        inEditor ? "[--admin-nav-h:0px]" : "[--admin-nav-h:4.75rem] md:[--admin-nav-h:0px]"
       }`}
     >
-      <header className="border-b border-line bg-surface">
-        <div className="container-site flex h-16 items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
+        <div className="container-site flex h-16 items-center justify-between gap-3 md:h-[4.5rem]">
           <Link
             href="/admin/projects"
             onClick={(e) => guard(e, "/admin/projects")}
-            className="min-w-0 leading-tight"
+            className="flex min-w-0 items-baseline gap-2.5 leading-tight"
           >
-            <span className="block truncate text-lg font-extrabold">{businessName}</span>
-            <span className="block text-sm text-muted">مدیریت سایت</span>
+            <span className="truncate font-display text-lg font-semibold text-espresso">
+              {businessName}
+            </span>
+            <span className="hidden text-xs font-medium text-copper sm:inline-block">مدیریت</span>
           </Link>
-          <div className="flex shrink-0 items-center gap-1">
+
+          {/* Clean hairline underline navigation matching the public site */}
+          <nav
+            className="hidden h-full items-stretch gap-7 md:flex"
+            aria-label="بخش‌های مدیریت"
+          >
+            {NAV.map((item) => {
+              const active = isActive(item);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => guard(e, item.href)}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex items-center gap-2 font-display text-sm transition-colors duration-200 ${
+                    active ? "font-medium text-espresso" : "text-muted hover:text-espresso"
+                  }`}
+                >
+                  <Icon size={16} className={active ? "text-copper" : ""} />
+                  {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-copper"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-3">
             <a
               href="/"
               target="_blank"
               rel="noopener"
-              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-copper transition-colors hover:bg-cream"
+              className="flex min-h-9 items-center gap-1.5 rounded-[3px] border border-line-strong px-3.5 font-display text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
             >
-              <EyeIcon size={19} />
-              دیدن سایت
+              <EyeIcon size={15} />
+              <span>دیدن سایت</span>
             </a>
             <button
               type="button"
@@ -97,50 +128,25 @@ export default function AdminShell({
                 if (!guard(e, "logout")) logout();
               }}
               disabled={leaving}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-bold text-muted transition-colors hover:bg-cream hover:text-espresso"
+              className="flex min-h-9 items-center gap-1.5 px-2 font-display text-sm text-muted transition-colors hover:text-espresso"
             >
-              {leaving ? <Spinner /> : <LogOutIcon size={19} />}
-              خروج
+              {leaving ? <Spinner /> : <LogOutIcon size={16} />}
+              <span>خروج</span>
             </button>
           </div>
         </div>
-
-        {/* Tabs under the header from tablet width up */}
-        <nav className="container-site -mb-px hidden gap-1 md:flex" aria-label="بخش‌های مدیریت">
-          {NAV.map((item) => {
-            const active = isActive(item);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={(e) => guard(e, item.href)}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-12 items-center gap-2 border-b-[3px] px-4 text-base font-bold transition-colors ${
-                  active
-                    ? "border-copper text-copper"
-                    : "border-transparent text-muted hover:text-espresso"
-                }`}
-              >
-                <Icon size={19} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
       </header>
 
       {(storageMode === "readonly" || usingDefaultPassword) && (
-        <div className="container-site mt-4 space-y-2">
+        <div className="container-site mt-2 space-y-2">
           {storageMode === "readonly" && (
             <Notice tone="warning">
-              این نسخه از سایت فقط برای دیدن است و تغییرها ذخیره نمی‌شود.
+              این نسخه فقط برای نمایش است و تغییرها ذخیره نمی‌شود.
             </Notice>
           )}
           {usingDefaultPassword && (
             <Notice>
-              این نسخه آزمایشی روی کامپیوتر سازنده سایت است و با رمز آزمایشی باز شده.
-              این پیام در سایت اصلی دیده نمی‌شود.
+              این نسخه‌ی آزمایشی محلی است و با رمز پیش‌فرض باز شده است. در سایت اصلی این پیام دیده نمی‌شود.
             </Notice>
           )}
         </div>
@@ -148,17 +154,16 @@ export default function AdminShell({
 
       <main
         className={`container-site pt-5 md:pt-8 md:pb-16 ${
-          inEditor ? "pb-0" : "pb-[calc(var(--admin-nav-h)+2rem)]"
+          inEditor ? "pb-6" : "pb-[calc(var(--admin-nav-h)+2rem)]"
         }`}
       >
         {children}
       </main>
 
-      {/* Phone tab bar: always within thumb reach */}
       {!inEditor && (
         <nav
           aria-label="بخش‌های مدیریت"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/96 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
         >
           <ul className="grid h-[4.25rem] grid-cols-3">
             {NAV.map((item) => {
@@ -170,17 +175,14 @@ export default function AdminShell({
                     href={item.href}
                     onClick={(e) => guard(e, item.href)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-full flex-col items-center justify-center gap-0.5 text-sm font-bold transition-colors ${
-                      active ? "text-copper" : "text-muted"
+                    className={`relative flex h-full flex-col items-center justify-center gap-1 font-display text-xs transition-colors ${
+                      active ? "font-medium text-espresso" : "text-muted"
                     }`}
                   >
-                    <span
-                      className={`grid h-7 w-12 place-items-center rounded-full ${
-                        active ? "bg-copper/10" : ""
-                      }`}
-                    >
-                      <Icon size={21} />
-                    </span>
+                    {active && (
+                      <span aria-hidden="true" className="absolute top-0 h-[2px] w-10 bg-copper" />
+                    )}
+                    <Icon size={19} className={active ? "text-copper" : ""} />
                     {item.label}
                   </Link>
                 </li>

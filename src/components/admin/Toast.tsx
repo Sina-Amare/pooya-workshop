@@ -67,8 +67,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             role={item.kind === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-lg px-4 py-3 text-base font-semibold leading-7 text-white shadow-[var(--shadow-card-lg)] ${
-              item.kind === "success" ? "bg-espresso" : "bg-[#8c2219]"
+            className={`pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-[3px] px-4 py-3 text-sm font-medium leading-7 text-white shadow-float backdrop-blur-md ${
+              item.kind === "success" ? "bg-inverse/95" : "bg-[#9c281e]/95"
             }`}
           >
             {item.kind === "success" ? (
