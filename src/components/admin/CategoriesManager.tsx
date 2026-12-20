@@ -249,7 +249,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
             href={categoryHref(original.slug)}
             target="_blank"
             rel="noopener"
-            className="-ms-2 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted transition-colors hover:bg-cream hover:text-espresso"
+            className="-ms-2 inline-flex min-h-10 items-center gap-1.5 rounded-[3px] px-3.5 text-sm font-medium text-muted transition-colors hover:bg-cream hover:text-espresso"
           >
             <ExternalIcon size={16} />
             دیدن در سایت
@@ -361,7 +361,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                     type="button"
                     onClick={() => move(i, -1)}
                     disabled={i === 0 || savingOrder}
-                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-[3px] border border-line bg-cream text-espresso transition-colors hover:border-copper hover:bg-cream-hover disabled:opacity-30"
                     aria-label={`${category.title}: بالاتر`}
                     title="بالاتر"
                   >
@@ -371,7 +371,7 @@ export default function CategoriesManager({ initialCategories, projects }: Props
                     type="button"
                     onClick={() => move(i, 1)}
                     disabled={i === categories.length - 1 || savingOrder}
-                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-[3px] border border-line bg-cream text-espresso transition-colors hover:border-copper hover:bg-cream-hover disabled:opacity-30"
                     aria-label={`${category.title}: پایین‌تر`}
                     title="پایین‌تر"
                   >

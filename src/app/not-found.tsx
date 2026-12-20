@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import NotFoundView from "@/components/site/NotFoundView";
 import SiteShell from "@/components/site/SiteShell";
+import { SearchIndexProvider } from "@/components/site/search/SearchIndexContext";
 import { getContent } from "@/lib/content";
+import { buildSearchIndex } from "@/lib/search";
 
 export const metadata: Metadata = {
   title: "این صفحه پیدا نشد",
@@ -16,9 +18,12 @@ export const metadata: Metadata = {
  */
 export default async function NotFound() {
   const content = await getContent();
+  const searchIndex = buildSearchIndex(content.projects, content.categories);
   return (
-    <SiteShell content={content}>
-      <NotFoundView projects={content.projects} categories={content.categories} />
-    </SiteShell>
+    <SearchIndexProvider index={searchIndex}>
+      <SiteShell content={content}>
+        <NotFoundView projects={content.projects} categories={content.categories} />
+      </SiteShell>
+    </SearchIndexProvider>
   );
 }

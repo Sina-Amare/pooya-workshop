@@ -152,7 +152,7 @@ type ButtonVariant = "primary" | "secondary" | "danger" | "danger-solid" | "ghos
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-espresso-2 text-surface hover:bg-copper",
-  secondary: "bg-cream text-espresso hover:bg-wash-hover",
+  secondary: "bg-cream text-espresso hover:bg-cream-hover",
   danger: "bg-[#a83226]/10 text-[#a83226] hover:bg-[#a83226] hover:text-white",
   "danger-solid": "bg-[#a83226] text-white hover:bg-[#8a261c]",
   ghost: "bg-transparent text-muted hover:bg-cream hover:text-espresso",

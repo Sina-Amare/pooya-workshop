@@ -183,7 +183,7 @@ export default function CatalogueDeck({ items }: { items: DeckItem[] }) {
                     <span>قبلی</span>
                   </button>
 
-                  <span className="flex items-center gap-0.5">
+                  <span className="flex items-center">
                     {items.map((item, i) => (
                       <button
                         key={item.id}
@@ -191,11 +191,11 @@ export default function CatalogueDeck({ items }: { items: DeckItem[] }) {
                         onClick={() => jumpTo(i)}
                         aria-label={`صفحه‌ی ${faNum(i + 1)}`}
                         aria-current={i === at ? "true" : undefined}
-                        className="flex min-h-11 items-center px-1"
+                        className="flex min-h-11 min-w-[26px] items-center justify-center px-1"
                       >
                         <span
                           className={`block h-[2px] transition-all duration-300 ${
-                            i === at ? "w-6 bg-brass" : "w-2.5 bg-hair-strong hover:bg-fg-3"
+                            i === at ? "w-6 bg-brass" : "w-3 bg-hair-strong hover:bg-fg-3"
                           }`}
                         />
                       </button>

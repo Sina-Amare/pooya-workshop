@@ -60,7 +60,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
+    <html lang="fa" dir="rtl">
       <body>
         <link
           rel="preload"

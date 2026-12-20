@@ -73,9 +73,9 @@ export default async function ContactPage() {
 
         {portrait && (
           <div className="col-span-2 col-start-1 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:self-stretch">
-            <div className="lg:sticky lg:top-10">
+            <div className="lg:sticky lg:top-24">
               <div
-                className="plate-photo aspect-(--plate) max-h-[76svh] max-w-(--max-w) lg:w-[min(100%,calc(76svh*var(--plate)),var(--max-w))]"
+                className="plate-photo aspect-(--plate) max-h-[76svh] max-w-(--max-w) lg:max-h-[calc(100svh-8rem)] lg:w-[min(100%,calc((100svh-8rem)*var(--plate)),var(--max-w))]"
                 style={plateVars(portrait)}
               >
                 <SmartImage
@@ -124,28 +124,28 @@ export default async function ContactPage() {
               <dl className="border-t border-hair">
                 {settings.phone && (
                   <Channel label="تلفن">
-                    <a href={telHref(settings.phone)} className="link inline-block">
+                    <a href={telHref(settings.phone)} className="link inline-flex min-h-11 items-center active:text-brass">
                       <span className="ltr">{formatPhone(settings.phone)}</span>
                     </a>
                   </Channel>
                 )}
                 {settings.whatsapp && (
                   <Channel label="واتساپ">
-                    <a href={whatsappHref(settings.whatsapp)} {...ext} className="link inline-block">
+                    <a href={whatsappHref(settings.whatsapp)} {...ext} className="link inline-flex min-h-11 items-center active:text-brass">
                       <span className="ltr">{formatPhone(settings.whatsapp)}</span>
                     </a>
                   </Channel>
                 )}
                 {settings.instagram && (
                   <Channel label="اینستاگرام">
-                    <a href={instagramUrl(settings.instagram)} {...ext} className="link inline-block">
+                    <a href={instagramUrl(settings.instagram)} {...ext} className="link inline-flex min-h-11 items-center active:text-brass">
                       <span className="ltr">{instagramHandle(settings.instagram)}</span>
                     </a>
                   </Channel>
                 )}
                 {extra.map((it) => (
                   <Channel key={it.id} label={it.label}>
-                    <a href={it.href} {...(it.external ? ext : {})} className="link inline-block">
+                    <a href={it.href} {...(it.external ? ext : {})} className="link inline-flex min-h-11 items-center active:text-brass">
                       <span dir={it.dir} className="[unicode-bidi:isolate]">
                         {it.text}
                       </span>

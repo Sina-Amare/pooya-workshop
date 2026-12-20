@@ -8,16 +8,17 @@ interface Props {
   children: ReactNode;
 }
 
-/** Space kept above (and, for a tall column, below) the sticky column: 32px. */
-const GAP = 32;
+/** Space kept above (below sticky desktop header) and below a tall sticky column. */
+const TOP_GAP = 96;
+const BOTTOM_GAP = 32;
 
 /**
  * A sticky side column that never hides its own end: while it fits in the
- * window it sticks 32px from the top (the `top` in className). When it is
- * taller than the window (a long description on a small laptop) it scrolls
- * with the page until its bottom is in view and then sticks by its bottom,
- * so the share button is always reachable. Below the breakpoint, where the
- * column is display:contents, nothing changes.
+ * window it sticks cleanly below the sticky header (the `top` in className).
+ * When it is taller than the window (a long description on a small laptop) it
+ * scrolls with the page until its bottom is in view and then sticks by its
+ * bottom, so the share button is always reachable. Below the breakpoint, where
+ * the column is display:contents, nothing changes.
  */
 export default function StickyColumn({ className, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,7 +30,7 @@ export default function StickyColumn({ className, children }: Props) {
     const update = () => {
       const height = el.offsetHeight; // 0 while display:contents
       const room = window.innerHeight;
-      setTop(height > 0 && height + GAP * 2 > room ? room - height - GAP : undefined);
+      setTop(height > 0 && height + TOP_GAP + BOTTOM_GAP > room ? room - height - BOTTOM_GAP : undefined);
     };
     update();
     const ro = new ResizeObserver(update);

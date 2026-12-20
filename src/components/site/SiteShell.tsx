@@ -1,5 +1,6 @@
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
+import RouteProgress from "@/components/site/RouteProgress";
 import { navCategories } from "@/lib/site-nav";
 import type { SiteContent } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export default function SiteShell({ content, children }: Props) {
   const categories = navCategories(content);
   return (
     <div id="top" className="site">
+      <RouteProgress />
       <a
         href="#main"
         data-skip-link=""

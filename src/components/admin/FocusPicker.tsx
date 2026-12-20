@@ -58,7 +58,7 @@ function PreviewFrame({
 }) {
   return (
     <figure className="m-0">
-      <div className={`plate-photo ${frame}`}>
+      <div className={`relative overflow-hidden rounded-[3px] bg-cream ${frame}`}>
         <Image
           src={image.src}
           alt=""

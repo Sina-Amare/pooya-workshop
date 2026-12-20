@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import SearchDialog from "@/components/site/search/SearchDialog";
 import { useSearchIndex } from "@/components/site/search/SearchIndexContext";
 import { ArrowForwardIcon, CloseIcon, SearchIcon } from "@/components/site/SiteIcons";
+import SiteLink from "@/components/site/SiteLink";
 import SmartImage from "@/components/site/SmartImage";
 import { faNum, formatPhone, instagramHandle, instagramUrl, telHref } from "@/lib/fa";
 import { categoryHref } from "@/lib/routes";
@@ -165,21 +165,21 @@ export default function Header({ businessName, phone, instagram, categories = []
         inert={open || searchOpen}
         className="page-wrap flex h-header items-center justify-between gap-4 lg:h-header-lg lg:gap-8"
       >
-        <Link
+        <SiteLink
           href="/"
           aria-label={`${businessName}، صفحه‌ی اول`}
           className="type-wordmark inline-flex min-h-11 items-center gap-2.5 text-fg transition-colors duration-200 hover:text-brass"
         >
           <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-brass" />
           {businessName}
-        </Link>
+        </SiteLink>
 
         <div className="hidden items-center gap-9 lg:flex">
           <nav className="flex items-center gap-8" aria-label="منوی اصلی">
             {MAIN_NAV.map((item) => {
               const active = isActivePath(pathname, item.href);
               return (
-                <Link
+                <SiteLink
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
@@ -194,7 +194,7 @@ export default function Header({ businessName, phone, instagram, categories = []
                       className="absolute inset-x-0 bottom-0 h-[1.5px] bg-brass"
                     />
                   )}
-                </Link>
+                </SiteLink>
               );
             })}
           </nav>
@@ -254,10 +254,10 @@ export default function Header({ businessName, phone, instagram, categories = []
           className="menu-overlay fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-ground-deep text-fg lg:hidden"
         >
           <div className="page-wrap flex h-header shrink-0 items-center justify-between gap-4 border-b border-hair">
-            <Link href="/" onClick={close} className="type-wordmark inline-flex items-center gap-2.5 text-fg">
+            <SiteLink href="/" onClick={close} className="type-wordmark inline-flex items-center gap-2.5 text-fg">
               <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-brass" />
               {businessName}
-            </Link>
+            </SiteLink>
             <button
               ref={closeButtonRef}
               type="button"
@@ -287,7 +287,7 @@ export default function Header({ businessName, phone, instagram, categories = []
                   const active = isActivePath(pathname, item.href);
                   return (
                     <li key={item.href}>
-                      <Link
+                      <SiteLink
                         href={item.href}
                         onClick={close}
                         aria-current={active ? "page" : undefined}
@@ -297,7 +297,7 @@ export default function Header({ businessName, phone, instagram, categories = []
                       >
                         <span>{item.label}</span>
                         <ArrowForwardIcon size={19} className={active ? "text-brass" : "text-fg-3"} />
-                      </Link>
+                      </SiteLink>
                     </li>
                   );
                 })}
@@ -311,7 +311,7 @@ export default function Header({ businessName, phone, instagram, categories = []
                   <ul className="grid grid-cols-2 gap-3.5">
                     {categories.map((c) => (
                       <li key={c.id}>
-                        <Link href={categoryHref(c.slug)} onClick={close} className="group block">
+                        <SiteLink href={categoryHref(c.slug)} onClick={close} className="group block">
                           <span className="plate-photo relative aspect-square">
                             {c.cover && <SmartImage image={c.cover} fill sizes="44vw" frame={1} quality={60} alt="" />}
                           </span>
@@ -319,7 +319,7 @@ export default function Header({ businessName, phone, instagram, categories = []
                             <span className="truncate font-display">{c.title}</span>
                             <span className="text-micro text-brass tabular-nums">{faNum(c.count)}</span>
                           </span>
-                        </Link>
+                        </SiteLink>
                       </li>
                     ))}
                   </ul>

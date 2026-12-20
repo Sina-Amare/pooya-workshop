@@ -1,8 +1,7 @@
-import Link from "next/link";
 import BackToTop from "@/components/site/BackToTop";
 import { contactLinkItems } from "@/components/site/ContactLinks";
+import FooterNav from "@/components/site/FooterNav";
 import {
-  faNum,
   formatPhone,
   instagramHandle,
   instagramUrl,
@@ -10,8 +9,7 @@ import {
   telHref,
   whatsappHref,
 } from "@/lib/fa";
-import { categoryHref } from "@/lib/routes";
-import { MAIN_NAV, type NavCategory } from "@/lib/site-nav";
+import type { NavCategory } from "@/lib/site-nav";
 import type { SiteSettings } from "@/lib/types";
 
 interface Props {
@@ -111,49 +109,7 @@ export default function Footer({ settings, categories }: Props) {
           </div>
 
           {/* Column 3: Categories & site pages */}
-          <div className="grid grid-cols-2 gap-8 lg:col-span-4">
-            {categories.length > 0 && (
-              <nav aria-labelledby="footer-cats">
-                <h2 id="footer-cats" className="font-display text-caption font-medium text-brass">
-                  دسته‌ها
-                </h2>
-                <ul className="mt-4 space-y-1.5">
-                  {categories.map((c) => (
-                  <li key={c.id}>
-                    <Link
-                      href={categoryHref(c.slug)}
-                      className="inline-flex min-h-11 w-full items-center gap-2 text-small text-fg-2 transition-colors hover:text-fg active:text-brass"
-                    >
-                      <span>{c.title}</span>
-                      <span className="text-micro text-brass/80 tabular-nums">{faNum(c.count)}</span>
-                    </Link>
-                  </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-
-            <nav aria-label="صفحه‌های سایت">
-              <p className="font-display text-caption font-medium text-brass">صفحه‌ها</p>
-              <ul className="mt-4 space-y-1.5 text-small text-fg-2">
-                <li>
-                  <Link href="/" className="inline-flex min-h-11 w-full items-center transition-colors hover:text-fg active:text-brass">
-                    صفحه‌ی اول
-                  </Link>
-                </li>
-                {MAIN_NAV.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex min-h-11 w-full items-center transition-colors hover:text-fg active:text-brass"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
+          <FooterNav categories={categories} />
         </div>
 
         <div className="mt-12 flex items-center justify-between gap-4 border-t border-hair pt-6 text-caption text-fg-3">

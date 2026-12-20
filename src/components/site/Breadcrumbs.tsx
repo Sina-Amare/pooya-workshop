@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Fragment } from "react";
+import SiteLink from "@/components/site/SiteLink";
 
 export interface Crumb {
   label: string;
@@ -30,12 +30,12 @@ export default function Breadcrumbs({ items, className }: Props) {
             )}
             <li>
               {item.href ? (
-                <Link
+                <SiteLink
                   href={item.href}
                   className="hit inline-flex min-h-11 items-center text-fg-2 transition-colors duration-200 hover:text-fg"
                 >
                   {item.label}
-                </Link>
+                </SiteLink>
               ) : (
                 <span aria-current="page" className="inline-flex min-h-11 items-center">
                   {item.label}

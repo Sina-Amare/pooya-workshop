@@ -241,6 +241,31 @@ export default function WorksExplorer({ projects, categories }: Props) {
   );
 
   useEffect(() => {
+    const applySearch = (search: string) => {
+      const { slug, view: nextView, q: nextQ } = readParams(new URLSearchParams(search));
+      const known = chapters.some((c) => c.category.slug === slug) ? slug : "";
+      didSyncRef.current = true;
+      lastUrlRef.current = { slug: known, q: nextQ };
+      setActive(known);
+      setView(nextView);
+      setQ(nextQ);
+      setSynced(true);
+      requestAnimationFrame(() => revealChip(rowRef.current));
+    };
+    const onWorksNav = (e: Event) => {
+      const search = (e as CustomEvent<{ search?: string }>).detail?.search ?? window.location.search;
+      applySearch(search);
+    };
+    const onPop = () => applySearch(window.location.search);
+    window.addEventListener("works-navigate", onWorksNav);
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("works-navigate", onWorksNav);
+      window.removeEventListener("popstate", onPop);
+    };
+  }, [chapters]);
+
+  useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
     const io = new IntersectionObserver(([entry]) => {
@@ -262,7 +287,9 @@ export default function WorksExplorer({ projects, categories }: Props) {
   function selectCategory(slug: string) {
     localNavRef.current = true;
     setActive(slug);
-    window.history.replaceState(null, "", worksHref(slug, view, q));
+    const nextUrl = worksHref(slug, view, q);
+    window.history.replaceState(null, "", nextUrl);
+    window.dispatchEvent(new CustomEvent("works-state", { detail: { search: new URL(nextUrl, window.location.origin).search } }));
     keepPlace();
   }
 

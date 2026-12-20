@@ -141,6 +141,7 @@ export default async function HomePage() {
                 category={catById.get(p.categoryId)}
                 meta="catalogue"
                 frame="square"
+                loading="eager"
                 sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 96vw"
               />
             ))}

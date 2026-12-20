@@ -13,6 +13,7 @@ import {
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { hasUnsavedChanges, Notice, Spinner } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/client/api";
+import { smoothScrollTop } from "@/lib/client/scroll";
 import type { StorageMode } from "@/lib/storage";
 
 interface Props {
@@ -54,7 +55,12 @@ export default function AdminShell({
   const isActive = (item: (typeof NAV)[number]) => pathname.startsWith(item.href);
 
   function guard(e: React.MouseEvent, target: string) {
-    if (target === pathname || !hasUnsavedChanges()) return false;
+    if (target === pathname) {
+      e.preventDefault();
+      smoothScrollTop(320);
+      return true;
+    }
+    if (!hasUnsavedChanges()) return false;
     e.preventDefault();
     setPending(target);
     return true;

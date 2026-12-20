@@ -53,9 +53,9 @@ export default async function AboutPage() {
 
         {portrait && (
           <div className="col-span-full lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-stretch">
-            <div className="lg:sticky lg:top-10">
+            <div className="lg:sticky lg:top-24">
               <div
-                className="plate-photo aspect-(--plate) max-h-[76svh] sm:max-w-(--max-w) lg:w-[min(100%,calc(76svh*var(--plate)),var(--max-w))]"
+                className="plate-photo aspect-(--plate) max-h-[76svh] sm:max-w-(--max-w) lg:max-h-[calc(100svh-8rem)] lg:w-[min(100%,calc((100svh-8rem)*var(--plate)),var(--max-w))]"
                 style={plateVars(portrait)}
               >
                 <SmartImage
@@ -95,7 +95,7 @@ export default async function AboutPage() {
                 <span>دیدن همه‌ی نمونه‌کارها</span>
                 <ArrowForwardIcon size={16} className="transition-transform duration-300 group-hover:-translate-x-1" />
               </Link>
-              <Link href="/contact" className="link font-display text-small text-fg-2">
+              <Link href="/contact" className="link inline-flex min-h-11 items-center font-display text-small text-fg-2">
                 راه‌های تماس
               </Link>
             </div>

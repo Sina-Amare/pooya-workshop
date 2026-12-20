@@ -88,8 +88,8 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
     return (
       <div className="mx-auto max-w-2xl">
         <PageHeader title="کارها" />
-        <div className="rounded-3xl bg-surface px-6 py-14 text-center shadow-card">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-cream text-espresso-2">
+        <div className="rounded-[3px] border border-line bg-surface px-6 py-14 text-center">
+          <span className="mx-auto grid size-14 place-items-center rounded-[3px] bg-cream text-espresso-2">
             <ImageIcon size={26} />
           </span>
           <p className="mt-4 text-lg font-medium text-espresso">هنوز کاری نگذاشته‌اید.</p>
@@ -187,9 +187,9 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
             return (
               <li
                 key={project.id}
-                className="flex items-center gap-3.5 rounded-2xl bg-surface p-3 shadow-card"
+                className="flex items-center gap-3.5 rounded-[3px] border border-line bg-surface p-3"
               >
-                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-cream">
+                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-[2px] bg-cream">
                   {cover ? (
                     <Image
                       src={cover.src}
@@ -218,7 +218,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
                     type="button"
                     onClick={() => move(index, -1)}
                     disabled={index === 0 || savingOrder}
-                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-[3px] border border-line bg-cream text-espresso transition-colors hover:border-copper hover:bg-cream-hover disabled:opacity-30"
                     aria-label={`${project.title}: بالاتر`}
                     title="بالاتر"
                   >
@@ -228,7 +228,7 @@ export default function ProjectsManager({ initialProjects, categories }: Props) 
                     type="button"
                     onClick={() => move(index, 1)}
                     disabled={index === projects.length - 1 || savingOrder}
-                    className="grid size-10 place-items-center rounded-full bg-cream text-espresso transition-colors hover:bg-wash-hover disabled:opacity-30"
+                    className="grid size-10 place-items-center rounded-[3px] border border-line bg-cream text-espresso transition-colors hover:border-copper hover:bg-cream-hover disabled:opacity-30"
                     aria-label={`${project.title}: پایین‌تر`}
                     title="پایین‌تر"
                   >

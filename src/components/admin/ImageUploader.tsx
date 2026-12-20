@@ -241,10 +241,10 @@ export default function ImageUploader({
     return (
       <div>
         {image || busy ? (
-          <div className="flex items-center gap-4 rounded-2xl bg-cream p-3.5">
+          <div className="flex items-center gap-4 rounded-[3px] border border-line bg-cream/65 p-3.5">
             {thumbBox(
               busy ? undefined : image,
-              "plate-photo size-22 shrink-0 sm:size-24",
+              "plate-photo size-22 shrink-0 bg-cream sm:size-24",
               <>
                 {image && thumbnail(image, "96px")}
                 {busy && (
@@ -264,7 +264,7 @@ export default function ImageUploader({
                   <button
                     type="button"
                     onClick={openPicker}
-                    className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium text-espresso shadow-card transition-colors hover:bg-espresso-2 hover:text-surface"
+                    className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-line-strong bg-surface px-4 text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
                   >
                     <CameraIcon size={16} />
                     عوض کردن عکس
@@ -274,7 +274,7 @@ export default function ImageUploader({
                       type="button"
                       onClick={() => setFramingSrc(image.src)}
                       aria-label={name ? `تنظیم کادر ${name}` : undefined}
-                      className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium text-espresso shadow-card transition-colors hover:bg-wash-hover"
+                      className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-line-strong bg-surface px-4 text-sm font-medium text-espresso transition-colors hover:border-copper hover:text-copper"
                     >
                       <FocusIcon size={15} />
                       تنظیم کادر
@@ -283,7 +283,7 @@ export default function ImageUploader({
                   <button
                     type="button"
                     onClick={() => remove(0)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-[#a83226]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[3px] px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-[#a83226]"
                   >
                     <TrashIcon size={15} />
                     حذف عکس
@@ -298,10 +298,10 @@ export default function ImageUploader({
             onClick={openPicker}
             aria-label={name ? `افزودن ${name}` : undefined}
             {...dropHandlers}
-            className={`flex min-h-20 w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-5 text-sm font-medium transition-colors ${
+            className={`flex min-h-20 w-full items-center justify-center gap-2.5 rounded-[3px] border border-dashed border-line-strong px-4 py-5 text-sm font-medium transition-colors ${
               dragOver
-                ? "bg-wash-hover text-espresso"
-                : "bg-cream text-espresso hover:bg-wash-hover"
+                ? "bg-cream-hover text-espresso"
+                : "bg-cream/60 text-espresso hover:bg-cream-hover"
             }`}
           >
             <CameraIcon size={18} className="text-muted" />
@@ -426,7 +426,7 @@ export default function ImageUploader({
       )}
 
       {uploading.length > 0 && (
-        <div className="mb-4 rounded-2xl bg-cream p-3.5">
+        <div className="mb-4 rounded-[3px] border border-line bg-cream/70 p-3.5">
           <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted" aria-live="polite">
             <Spinner />
             در حال فرستادن عکس‌ها…
@@ -436,7 +436,7 @@ export default function ImageUploader({
             {uploading.map((item) => (
               <li
                 key={item.id}
-                className="relative aspect-square overflow-hidden rounded-xl bg-surface"
+                className="relative aspect-square overflow-hidden rounded-[2px] bg-surface"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.previewUrl} alt="" className="h-full w-full object-cover opacity-50" />

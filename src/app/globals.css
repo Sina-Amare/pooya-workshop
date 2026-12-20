@@ -115,6 +115,7 @@
   --color-paper: #f7f5f1;
   --color-surface: #ffffff;
   --color-cream: #efece6;
+  --color-cream-hover: #e5e0d7;
   --color-muted: #666058;
   --color-line: #e6e1d9;
   --color-line-strong: #cbc4b9;
@@ -195,12 +196,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -235,10 +230,18 @@
   .search-panel {
     animation: menu-in 240ms var(--ease-atelier) both;
   }
+  .page-arrive {
+    animation: page-arrive 220ms var(--ease-atelier) both;
+  }
+  .nav-progress-bar {
+    width: 100%;
+    animation: nav-progress 1400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
   @media (prefers-reduced-motion: reduce) {
     .menu-overlay,
     .toast-in,
-    .search-panel {
+    .search-panel,
+    .page-arrive {
       animation-name: menu-fade;
     }
   }
@@ -386,6 +389,27 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0.72;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nav-progress {
+  0% {
+    transform: scaleX(0.08);
+  }
+  65% {
+    transform: scaleX(0.76);
+  }
+  100% {
+    transform: scaleX(0.88);
   }
 }
 @keyframes gloss-sweep {

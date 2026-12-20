@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowForwardIcon, CloseIcon, SearchIcon } from "@/components/site/SiteIcons";
+import SiteLink from "@/components/site/SiteLink";
 import SmartImage from "@/components/site/SmartImage";
+import { notifyNavStart, notifyWorksNavigate, smoothScrollTop } from "@/lib/client/scroll";
 import { catalogueLabel } from "@/lib/catalogue";
 import { faNum } from "@/lib/fa";
 import { projectHref } from "@/lib/routes";
@@ -161,6 +162,14 @@ export default function SearchDialog({ index, onClose }: Props) {
 
   function go(href: string) {
     onClose();
+    const target = new URL(href, window.location.origin);
+    if (window.location.pathname === "/works" && target.pathname === "/works") {
+      window.history.pushState(null, "", `${target.pathname}${target.search}`);
+      notifyWorksNavigate(target.search);
+      smoothScrollTop(340);
+      return;
+    }
+    notifyNavStart();
     router.push(href);
   }
 
@@ -273,7 +282,7 @@ export default function SearchDialog({ index, onClose }: Props) {
                   const active = i === selected;
                   return (
                     <li key={doc.slug} role="presentation">
-                      <Link
+                      <SiteLink
                         id={`${listId}-${i}`}
                         role="option"
                         aria-selected={active}
@@ -301,7 +310,7 @@ export default function SearchDialog({ index, onClose }: Props) {
                         <ArrowForwardIcon
                           className={`shrink-0 transition-colors ${active ? "text-brass" : "text-fg-3"}`}
                         />
-                      </Link>
+                      </SiteLink>
                     </li>
                   );
                 })}
@@ -324,7 +333,7 @@ export default function SearchDialog({ index, onClose }: Props) {
 
         {/* Foot */}
         <div className="flex shrink-0 items-center justify-between gap-4 border-t border-hair px-margin pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6">
-          <Link
+          <SiteLink
             href={worksSearchHref(query)}
             onClick={onClose}
             className="group inline-flex min-h-11 items-center gap-2 text-ui text-fg-2 transition-colors hover:text-fg"
@@ -333,7 +342,7 @@ export default function SearchDialog({ index, onClose }: Props) {
               {q && results.length > 0 ? "همه‌ی نتایج در صفحه‌ی نمونه‌کارها" : "دیدن همه‌ی نمونه‌کارها"}
             </span>
             <ArrowForwardIcon size={18} className="text-brass" />
-          </Link>
+          </SiteLink>
         </div>
       </div>
     </div>

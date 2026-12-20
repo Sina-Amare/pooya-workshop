@@ -159,7 +159,15 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
               key={s.id}
               href={`#${s.id}`}
               aria-current={active ? "true" : undefined}
-              onClick={() => setActiveSection(s.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveSection(s.id);
+                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                document.getElementById(s.id)?.scrollIntoView({
+                  behavior: reduce ? "auto" : "smooth",
+                  block: "start",
+                });
+              }}
               className={`-mb-px flex min-h-10 shrink-0 items-center border-b-2 font-display text-sm transition-colors ${
                 active
                   ? "border-copper font-medium text-espresso"
@@ -172,7 +180,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         })}
       </nav>
 
-      <div id="s-contact" className="scroll-mt-4">
+      <div id="s-contact" className="scroll-mt-24">
         <Section title="اطلاعات تماس">
           <div className="space-y-7">
             <div>
@@ -278,7 +286,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         </Section>
       </div>
 
-      <div id="s-more" className="scroll-mt-4">
+      <div id="s-more" className="scroll-mt-24">
         <Section
           title="راه‌های ارتباطی دیگر"
           description="مثلاً تلگرام، ایتا، ایمیل یا جای کارگاه روی نقشه. هر کدام را که اضافه کنید، در صفحه‌ی تماس و پایین همه‌ی صفحه‌های سایت می‌آید."
@@ -301,7 +309,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         </Section>
       </div>
 
-      <div id="s-about" className="scroll-mt-4">
+      <div id="s-about" className="scroll-mt-24">
         <Section title={`درباره‌ی ${owner}`}>
           <div className="space-y-7">
             <Field
@@ -358,7 +366,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         </Section>
       </div>
 
-      <div id="s-photos" className="scroll-mt-4">
+      <div id="s-photos" className="scroll-mt-24">
         <Section title="عکس‌ها">
           <div className="space-y-7">
             <div>
@@ -401,7 +409,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         </Section>
       </div>
 
-      <div id="s-site" className="scroll-mt-4">
+      <div id="s-site" className="scroll-mt-24">
         <Section
           title="اسم سایت و صفحه‌ی اول"
           description="این‌ها کمتر عوض می‌شوند."
