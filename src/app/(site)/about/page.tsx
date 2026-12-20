@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "درباره‌ی من",
     description: tagline
       ? `درباره‌ی ${settings.businessName}؛ ${tagline}.`
-      : `درباره‌ی ${settings.businessName} و کابینت‌ها و کمدهایی که در آن می‌سازم.`,
+      : `درباره‌ی ${settings.businessName}؛ جایی که کابینت و کارهای چوبی سفارشی می‌سازم.`,
   };
 }
 

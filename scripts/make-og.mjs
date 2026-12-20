@@ -15,7 +15,7 @@ const pub = (p) => pathToFileURL(path.join(root, "public", p)).href;
 
 // Text from the seed (src/lib/seed.ts): business name, tagline, category titles.
 const NAME = "کارگاه پویا";
-const TAGLINE = "ساخت کابینت و کمد دیواری در لشت‌نشا، گیلان";
+const TAGLINE = "طراحی و ساخت کابینت و دکور چوبی در لشت‌نشا، گیلان";
 const CATEGORIES = ["کابینت آشپزخانه", "کمد دیواری", "کافی‌بار", "پاتختی"];
 const PHOTO = "works-photos/coffee-bar-neo-niche.webp";
 
@@ -37,7 +37,7 @@ body {
 .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: "Estedad Variable", sans-serif; font-size: 20px; font-weight: 500; color: #c8a87b; margin-bottom: 14px; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #c8a87b; }
 .mark { font-family: "Estedad Variable", sans-serif; font-weight: 700; font-synthesis: none; font-size: 92px; line-height: 1.25; letter-spacing: 0; color: #f2ece3; }
-.tag { margin-top: 18px; font-size: 27px; font-weight: 400; line-height: 1.65; color: #b5aca0; }
+.tag { margin-top: 18px; font-size: 24px; font-weight: 400; line-height: 1.65; color: #b5aca0; }
 .cats { margin-top: 38px; padding-top: 22px; border-top: 1px solid rgba(242, 236, 227, 0.14); font-family: "Estedad Variable", sans-serif; font-size: 21px; line-height: 1.7; color: #8f867b; }
 .cats i { font-style: normal; color: #c8a87b; margin: 0 .55em; }
 </style></head>

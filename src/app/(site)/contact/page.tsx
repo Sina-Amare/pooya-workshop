@@ -97,7 +97,9 @@ export default async function ContactPage() {
           }`}
         >
           <p className="type-card text-fg">
-            {settings.ownerName?.trim() ? `${settings.ownerName.trim()}، کابینت‌ساز` : settings.businessName}
+            {settings.ownerName?.trim()
+              ? `${settings.ownerName.trim()}، سازنده‌ی کابینت و کارهای چوبی`
+              : settings.businessName}
           </p>
           {who.length > 0 && (
             <p className="mt-1 text-small leading-[1.7] text-fg-2">

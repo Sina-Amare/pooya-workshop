@@ -429,7 +429,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             </Field>
             <Field
               label="یک خط زیر اسم سایت"
-              hint="پایین همه‌ی صفحه‌ها زیر اسم سایت می‌آید و در جستجوی گوگل هم دیده می‌شود. مثلاً: ساخت کابینت و کمد دیواری در لشت‌نشا، گیلان"
+              hint="پایین همه‌ی صفحه‌ها زیر اسم سایت می‌آید و در جستجوی گوگل هم دیده می‌شود. مثلاً: طراحی و ساخت کابینت و دکور چوبی در لشت‌نشا، گیلان"
             >
               <TextInput value={form.tagline} onChange={(e) => set("tagline", e.target.value)} />
             </Field>

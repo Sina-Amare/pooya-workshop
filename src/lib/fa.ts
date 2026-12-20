@@ -109,7 +109,7 @@ export function formatExperience(raw: string): string {
 }
 
 /** Default meta description, built from owner-editable fields:
- *  «ساخت کابینت و کمد دیواری در لشت‌نشا، گیلان. عکس و شرح نمونه‌کارهای کارگاه پویا.» */
+ *  «طراحی و ساخت کابینت و دکور چوبی در لشت‌نشا، گیلان. عکس و شرح نمونه‌کارهای کارگاه پویا.» */
 export function siteDescription(settings: Pick<SiteSettings, "businessName" | "tagline">): string {
   const tagline = settings.tagline.trim().replace(/[.،؛]+$/, "");
   return tagline

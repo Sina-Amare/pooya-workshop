@@ -223,6 +223,8 @@ This section is the project's own, as the guide above asks. Where `docs/persian-
 | «کار یک نجار در تهران» (tagline) | Awkward | «ساخت کابینت و کمد دیواری در تهران» |
 | «پویا چوب» (business name) | Not interesting | «کارگاه پویا» |
 | «تماس و سفارش» | Sales language on a portfolio | «راه‌های تماس» |
+| «سلام، پویا هستم. کابینت آشپزخانه و کمد دیواری می‌سازم.» | Too narrow, boxes his work into kitchens and wardrobes | «طراحی و ساخت سفارشی کابینت و دکور چوبی» + «سلام، پویا هستم. از اندازه‌گیری تا ساخت و نصب، همه‌ی کار با خودم است.» |
+| «کارگاهم در لشت‌نشای گیلان است. بیشتر کابینت آشپزخانه و کمد دیواری می‌سازم.» + checklist About body | Flat and robotic, uninteresting | Natural first-person craftsman prose explaining breadth of custom woodwork, attention to long-term daily-use details, and personal start-to-finish work |
 
 **Glossary:**
 
