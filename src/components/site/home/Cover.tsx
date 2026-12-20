@@ -32,7 +32,7 @@ export default function Cover({ settings, categories, totalWorks }: Props) {
       <div className="page-wrap grid grid-cols-1 lg:min-h-[min(calc(100svh-4.75rem),44rem)] lg:grid-cols-12 lg:items-stretch">
         {/* Pooya's workshop portrait (right on top on mobile, left cinematic half on desktop) */}
         {portrait && (
-          <div className="relative -mx-[var(--spacing-margin)] aspect-[4/4.3] max-h-[54svh] overflow-hidden bg-tile sm:mx-0 sm:mt-4 sm:aspect-[4/3] sm:rounded-[3px] lg:order-2 lg:col-span-6 lg:my-6 lg:aspect-auto lg:max-h-none lg:min-h-[34rem]">
+          <div className="relative -mx-[var(--spacing-margin)] aspect-[4/4.3] w-[calc(100%+2*var(--spacing-margin))] max-h-[54svh] overflow-hidden bg-tile sm:mx-0 sm:mt-4 sm:aspect-[4/3] sm:w-full sm:rounded-[3px] lg:order-2 lg:col-span-6 lg:my-6 lg:aspect-auto lg:max-h-none lg:min-h-[34rem]">
             <SmartImage
               image={portrait}
               fill

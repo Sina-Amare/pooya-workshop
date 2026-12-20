@@ -65,6 +65,22 @@ const faToEn = (s) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹"
   } catch (e) {
     bad("no sticky contact bar", firstLine(e));
   }
+
+  // Hero portrait spans full viewport width even on shorter mobile screens (where max-h-[54svh] clamps height)
+  try {
+    await page.setViewportSize({ width: 390, height: 667 });
+    await page.goto(base, { waitUntil: "networkidle" });
+    const box = await page.evaluate(() => {
+      const r = document.querySelector("main img")?.parentElement?.getBoundingClientRect();
+      return r ? { left: Math.round(r.left), right: Math.round(r.right), winW: window.innerWidth } : null;
+    });
+    if (!box || box.left !== 0 || box.right !== box.winW) {
+      throw new Error(`hero portrait gap: ${JSON.stringify(box)}`);
+    }
+    ok("hero portrait fills full phone width on short viewports");
+  } catch (e) {
+    bad("hero portrait mobile width", firstLine(e));
+  }
   await page.close();
 }
 
