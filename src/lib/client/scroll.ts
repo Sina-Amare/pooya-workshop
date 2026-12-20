@@ -1,28 +1,68 @@
 "use client";
 
+export type NavScrollMode = "instant" | "smooth";
+
 let cancelActiveScroll: (() => void) | null = null;
+let pendingNavScroll: { mode: NavScrollMode; ts: number } | null = null;
+
+const NAV_SCROLL_TTL_MS = 8000;
+
+/** Unconditionally reset document scroll position across all scroll roots. */
+export function scrollTopImmediate() {
+  if (typeof window === "undefined") return;
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
+}
+
+export function cancelSmoothScroll() {
+  cancelActiveScroll?.();
+  cancelActiveScroll = null;
+}
+
+/** Remember how the next cross-page arrival should reset scroll. */
+export function queueNavScroll(mode: NavScrollMode) {
+  pendingNavScroll = { mode, ts: Date.now() };
+}
+
+export function clearNavScroll() {
+  pendingNavScroll = null;
+}
+
+export function consumeNavScroll(): NavScrollMode | null {
+  const entry = pendingNavScroll;
+  pendingNavScroll = null;
+  if (!entry || Date.now() - entry.ts > NAV_SCROLL_TTL_MS) return null;
+  return entry.mode;
+}
+
+function currentScrollY(): number {
+  return Math.max(
+    window.scrollY,
+    document.documentElement.scrollTop,
+    document.body?.scrollTop ?? 0,
+  );
+}
 
 /**
  * Snappy, silky cubic ease-out scroll to top (max ~360ms regardless of page height).
- * Uses instant per-frame updates so CSS scroll-behavior never fights it, respects
- * prefers-reduced-motion, and cancels immediately if the user touches/wheels/keys.
+ * Reads startY on the first animation frame (after any route/filter layout commit so
+ * shrinking pages never stall), uses instant per-frame updates so CSS scroll-behavior
+ * never fights it, respects prefers-reduced-motion, and cancels on user input.
  */
 export function smoothScrollTop(durationMs = 360) {
   if (typeof window === "undefined") return;
-  cancelActiveScroll?.();
-  cancelActiveScroll = null;
-
-  const startY = window.scrollY;
-  if (startY <= 2) return;
+  cancelSmoothScroll();
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    scrollTopImmediate();
     return;
   }
 
   let rafId = 0;
   let stopped = false;
-  const start = performance.now();
+  let start = 0;
+  let startY = -1;
 
   const stop = () => {
     if (stopped) return;
@@ -41,14 +81,25 @@ export function smoothScrollTop(durationMs = 360) {
 
   const step = (now: number) => {
     if (stopped) return;
+    if (startY < 0) {
+      startY = currentScrollY();
+      if (startY <= 2) {
+        scrollTopImmediate();
+        stop();
+        return;
+      }
+      start = now;
+    }
     const t = Math.min(1, (now - start) / durationMs);
     const eased = 1 - (1 - t) ** 3;
-    window.scrollTo({ top: Math.round(startY * (1 - eased)), behavior: "instant" });
-    if (t < 1) {
-      rafId = requestAnimationFrame(step);
-    } else {
+    const nextTop = Math.round(startY * (1 - eased));
+    if (t >= 1 || nextTop <= 0) {
+      scrollTopImmediate();
       stop();
+      return;
     }
+    window.scrollTo({ top: nextTop, behavior: "instant" });
+    rafId = requestAnimationFrame(step);
   };
 
   rafId = requestAnimationFrame(step);

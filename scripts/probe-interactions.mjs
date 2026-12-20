@@ -173,6 +173,38 @@ const faToEn = (s) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹"
     bad("works filter", firstLine(e));
   }
 
+  // Footer links from home: first click on a category or page link scrolls smoothly to top and blurs footer focus
+  try {
+    for (const [label, sel, expectPath] of [
+      ["category", 'footer nav[aria-labelledby="footer-cats"] a >> nth=0', "/works"],
+      ["about", 'footer nav[aria-label="صفحه‌های سایت"] a:has-text("درباره‌ی من")', "/about"],
+      ["contact", 'footer nav[aria-label="صفحه‌های سایت"] a:has-text("تماس")', "/contact"],
+    ]) {
+      await page.goto(base, { waitUntil: "networkidle" });
+      await page.waitForSelector('footer nav[aria-labelledby="footer-cats"] a svg', { timeout: 6000 });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        window.__scrollSteps = 0;
+        window.addEventListener("scroll", () => { window.__scrollSteps++; }, { passive: true });
+      });
+      await page.locator(sel).first().click();
+      await page.waitForFunction((p) => location.pathname === p, expectPath, { timeout: 8000 });
+      await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 4000 });
+      const res = await page.evaluate(() => ({
+        y: window.scrollY,
+        steps: window.__scrollSteps,
+        inFooter: Boolean(document.activeElement?.closest("footer")),
+      }));
+      if (res.y !== 0) throw new Error(`${label}: scrollY=${res.y}`);
+      if (res.steps < 2) throw new Error(`${label}: expected smooth scroll, got ${res.steps} step(s)`);
+      if (res.inFooter) throw new Error(`${label}: focus stayed trapped in footer`);
+    }
+    ok("footer links from home smoothly scroll to top on first click");
+  } catch (e) {
+    bad("footer scroll from home", firstLine(e));
+  }
+
   // Keyboard: the skip link comes first, then focus moves on
   try {
     await page.goto(base, { waitUntil: "networkidle" });

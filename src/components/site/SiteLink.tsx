@@ -2,7 +2,13 @@
 
 import Link, { type LinkProps } from "next/link";
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
-import { notifyNavStart, notifyWorksNavigate, smoothScrollTop } from "@/lib/client/scroll";
+import {
+  type NavScrollMode,
+  notifyNavStart,
+  notifyWorksNavigate,
+  queueNavScroll,
+  smoothScrollTop,
+} from "@/lib/client/scroll";
 
 type Props = LinkProps &
   Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps> & {
@@ -10,6 +16,8 @@ type Props = LinkProps &
     children: ReactNode;
     /** Set false to disable smooth scroll-to-top on same-page clicks. */
     scrollTopOnSamePage?: boolean;
+    /** How cross-page arrival scrolls to top: "instant" (default) or "smooth" (e.g. footer links). */
+    scrollMode?: NavScrollMode;
   };
 
 /**
@@ -18,13 +26,16 @@ type Props = LinkProps &
  * 2. Same `/works` route with changed query (including `/works?cat=X` -> `/works` reset) ->
  *    updates history + WorksExplorer synchronously in 0ms and smoothly glides to top,
  *    bypassing Next.js 16's static-route query-reset bug.
- * 3. Cross-page navigation -> lights up the top brass progress indicator immediately
- *    for unmistakable tactile feedback on slow mobile networks.
+ * 3. Cross-page navigation -> blurs persistent shell links (so focus never stays trapped
+ *    in the footer), queues reliable arrival scroll-to-top, and lights up the top brass
+ *    progress indicator immediately.
  */
 export default function SiteLink({
   href,
   onClick,
   scrollTopOnSamePage = true,
+  scrollMode = "instant",
+  scroll,
   children,
   ...rest
 }: Props) {
@@ -55,6 +66,7 @@ export default function SiteLink({
 
     if (samePath && sameSearch && !target.hash) {
       e.preventDefault();
+      e.currentTarget.blur();
       onClick?.(e);
       if (scrollTopOnSamePage) smoothScrollTop(360);
       return;
@@ -63,6 +75,7 @@ export default function SiteLink({
     // Same /works pathname with different query (e.g. /works?cat=X -> /works or -> /works?cat=Y)
     if (samePath && target.pathname === "/works" && !target.hash && !target.searchParams.has("focus")) {
       e.preventDefault();
+      e.currentTarget.blur();
       onClick?.(e);
       const nextUrl = `${target.pathname}${target.search}`;
       window.history.pushState(null, "", nextUrl);
@@ -71,12 +84,18 @@ export default function SiteLink({
       return;
     }
 
+    e.currentTarget.blur();
     onClick?.(e);
+    if (!target.hash) queueNavScroll(scrollMode);
     notifyNavStart();
   }
 
+  // For smooth cross-page links (e.g. footer), disable Next.js's instant scroll jump
+  // so RouteProgress smoothly glides from the footer to top once the new page commits.
+  const linkScroll = scroll ?? (scrollMode === "smooth" ? false : undefined);
+
   return (
-    <Link href={href} onClick={handleClick} {...rest}>
+    <Link href={href} scroll={linkScroll} onClick={handleClick} {...rest}>
       {children}
     </Link>
   );

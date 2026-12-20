@@ -22,7 +22,7 @@ export default function Footer({ settings, categories }: Props) {
   const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   return (
-    <footer id="contact" className="border-t border-hair bg-footer text-fg">
+    <footer id="contact" className="border-t border-hair bg-footer text-fg [overflow-anchor:none]">
       <div className="page-wrap py-14 lg:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
           {/* Column 1: Workshop identity */}

@@ -82,6 +82,7 @@ function FooterNavInner({ categories }: Props) {
                 <li key={c.id}>
                   <SiteLink
                     href={href}
+                    scrollMode="smooth"
                     aria-current={active ? "page" : undefined}
                     onClick={() => {
                       if (pathname !== "/works") setPendingHref(href);
@@ -117,6 +118,7 @@ function FooterNavInner({ categories }: Props) {
           <li>
             <SiteLink
               href="/"
+              scrollMode="smooth"
               aria-current={pathname === "/" ? "page" : undefined}
               onClick={() => {
                 if (pathname !== "/") setPendingHref("/");
@@ -149,6 +151,7 @@ function FooterNavInner({ categories }: Props) {
               <li key={item.href}>
                 <SiteLink
                   href={item.href}
+                  scrollMode="smooth"
                   aria-current={active ? "page" : undefined}
                   onClick={() => {
                     if (pathname !== item.href) setPendingHref(item.href);
